@@ -1,0 +1,9 @@
+0 Fixture: the same axle, with a bush against each face of the beam.
+0 Expected: clean. Round holes do not snap, so the bushes are what
+0 stop the axle walking out.
+0
+1 1 0 0 0 0 0 1 1 0 0 0 1 0 32524.dat
+1 0 0 0 0 0 0 1 0 1 0 -1 0 0 3705.dat
+1 4 0 0 -20 1 0 0 0 1 0 0 0 1 3713.dat
+1 4 0 0 20 1 0 0 0 1 0 0 0 1 3713.dat
+0 STEP

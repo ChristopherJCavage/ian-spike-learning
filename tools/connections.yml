@@ -561,6 +561,11 @@
 # y=8 -- same convention as every other single-tile annotation above.
 98138.dat:
   role: decorative
+  # The printed eye is the flat face, local -Y. Identity sits that face
+  # pointing up. A model with FRONT must turn the tile so the eye looks
+  # along FRONT, the same way the drone and the chameleon already do.
+  facing: -Y
+  faces_front: true
   features:
     - {kind: pin_hole, gender: female, origin: [0, 8, 0], axis: [0, -1, 0], depth: 8}
 # Antenna -- LDraw emits the underside tube; it clutches a stud.

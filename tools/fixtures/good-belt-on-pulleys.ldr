@@ -28,14 +28,14 @@
 0
 0 Two 6M axles through the holes at x = -40 and x = +40, turned to run
     30|0 along Z by 0 0 -1 / 0 1 0 / 1 0 0.
-1 4 -40 10 0 0 0 -1 0 1 0 1 0 0 3706.dat
-1 4 40 10 0 0 0 -1 0 1 0 1 0 0 3706.dat
+1 0 -40 10 10 0 0 -1 0 1 0 1 0 0 3705.dat
+1 0 40 10 10 0 0 -1 0 1 0 1 0 0 3705.dat
 0
 0 A D24 pulley on each axle, outboard of the beam and coplanar with each
 0 other. Native axis is already Z, so no rotation.
-1 15 -40 10 40 1 0 0 0 1 0 0 0 1 4185b.dat
-1 15 40 10 40 1 0 0 0 1 0 0 0 1 4185b.dat
+1 15 -40 10 20 1 0 0 0 1 0 0 0 1 4185b.dat
+1 15 40 10 20 1 0 0 0 1 0 0 0 1 4185b.dat
 0
 0 The belt, centred between them.
-    40|1 14 0 10 40 1 0 0 0 1 0 0 0 1 85546.dat
+    40|1 14 0 10 20 1 0 0 0 1 0 0 0 1 85546.dat
 0 STEP

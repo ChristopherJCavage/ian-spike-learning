@@ -1,0 +1,7 @@
+0 Fixture: two beams on a 3M peg with air between them.
+0 Expected: problems. The peg joins them, but they do not sit flush.
+0
+1 1 0 0 20 0 0 1 0 1 0 -1 0 0 42924.dat
+1 322 0 0 0 0 0 1 1 0 0 0 1 0 32524.dat
+1 322 0 0 40 0 0 1 1 0 0 0 1 0 32524.dat
+0 STEP

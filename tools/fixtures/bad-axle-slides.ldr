@@ -1,0 +1,8 @@
+0 Fixture: an axle through a round hole, bushed on one side only.
+0 Expected: problems. The bush grips, so the axle is retained, but the
+0 other direction is open and the axle slides straight out of the beam.
+0
+1 1 0 0 0 0 0 1 1 0 0 0 1 0 32524.dat
+1 0 0 0 0 0 0 1 0 1 0 -1 0 0 3705.dat
+1 4 0 0 20 1 0 0 0 1 0 0 0 1 3713.dat
+0 STEP

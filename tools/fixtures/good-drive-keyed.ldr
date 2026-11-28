@@ -1,0 +1,16 @@
+0 Fixture: a finger keyed to the motor through a hub.
+0 Expected: clean. The axle end of the black axle-pin goes through the
+0 motor's output and the grey Z28's cross hole, so the gear turns with
+0 the motor. The finger's top hole is on the pin end, and a black peg
+0 through its next hole goes into the gear. Two pins: the finger turns
+0 with the gear and cannot swivel. The sweep closes it 45 degrees.
+0
+0 !LDRCHECK PIVOT 18651.dat +Z
+0 !LDRCHECK SWEEP 18651.dat +Z -45 0
+0
+1 15 0 -40 200 1 0 0 0 0 -1 0 -1 0 68488.dat
+1 0 0 -40 260 0 0 1 0 1 0 -1 0 0 18651.dat
+1 71 0 -40 260 0.906308 -0.422618 0 0.422618 0.906308 0 0 0 1 46372.dat
+1 322 -25.3571 14.3785 280 -0.906308 0 -0.422618 -0.422618 0 0.906308 0 1 0 32524.dat
+1 0 -8.4524 -21.8738 270 0 0 1 0 1 0 -1 0 0 61332.dat
+0 STEP
