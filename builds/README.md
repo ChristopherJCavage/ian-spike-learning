@@ -115,7 +115,7 @@ builds/<slug>/
 ## Tags (README header)
 
 ```
-category: machine | vehicle | creature | story | scenery | circuit
+category: machine | vehicle | creature | story | scenery | circuit | math
 venue:    class | home
 hub:      essential | prime | none           # circuit builds: none
 kits:     45345, 45678          # set number, or a slug for a non-LEGO kit
@@ -124,6 +124,7 @@ coding:   icon | word | python | none
 age-fit:  6
 project:  <project-slug>          # one idea; may be one build or several
 role:     main | companion        # companion = supports the main build
+rungs:    ratio-count, ...        # math builds: which ladder steps this one covers
 ```
 
 `kits:` is a comma-separated list. A LEGO® set uses its set number
@@ -149,6 +150,17 @@ to work in, like `rainforest-drop-zone`. It still gets the full treatment
 renders) because a baseplate diorama is exactly where stud-grid parity
 mistakes hide: two plates can look joined in a render and hinge apart on the
 table. It skips `code.md`, `program.spike` and the `blocks.py` steps.
+
+`math` is a home build with no hub and no code, same skip as `scenery`,
+plus `challenges.md`. Ian builds the model with Chris, then answers the
+cards by turning it or changing it. Each card names its solution models
+and its claims: a `RATIO` line one of them must carry word for word, or
+a `fit` worked out from tooth counts. `pages.py check` runs `ldrcheck`
+on every solution and fails a card that no solution backs up;
+`pages.py render` draws each solution as `renders/solution-*.png`. The
+ladder and the card format are in `context/math-program.md`. `rungs:`
+names which steps of that ladder this build covers. It is not a score
+and it does not say where he is.
 
 Class = Essential hub and Essential-only parts. Home = mix allowed; `45681`
 only when the brief says so. `halfpipe-swing` does -- its ramp is the

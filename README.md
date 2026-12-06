@@ -69,6 +69,7 @@ exists. Pretty instruction pages: LDraw/LeoCAD PNGs + Figma chrome --
 - [`context/instruction-screens.md`](context/instruction-screens.md) -- Figma BI chrome
 - [`context/spike-blocks.md`](context/spike-blocks.md) -- Word/Icon/Python blocks; shape is the contract
 - [`context/snap-circuits.md`](context/snap-circuits.md) -- Snap Circuits: both boxes, the Spark Detectives comic, the water-park analogy, lesson arc, `tools/snap.py`
+- [`context/math-program.md`](context/math-program.md) -- home math: one rung past what he can do, gear fractions first
 
 ## Setup
 

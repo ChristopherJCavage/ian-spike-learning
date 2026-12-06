@@ -1,0 +1,135 @@
+0 Sully's Slow Clock
+0 Name: model.ldr
+0 Author: ian-spike-learning
+0 !LICENSE Licensed as content of this repo; parts from LDraw library
+0 !LDRCHECK GROUND 8
+0 !LDRCHECK FRONT +Z
+0 !LDRCHECK PIVOT 44294.dat +Z
+0 !LDRCHECK PIVOT 3705.dat +Z
+0 !LDRCHECK SWEEP 32524.dat +Z 360
+0 !LDRCHECK SWEEP 44294.dat +Z 360
+0 !LDRCHECK JOINS 15535.dat 61332.dat
+0 !LDRCHECK MESH 32270.dat 18575.dat 40
+0 !LDRCHECK MESH 18575.dat 46372.dat 60
+0 !LDRCHECK MESH 46372.dat 32498.dat 80
+0 !LDRCHECK RATIO 32270.dat 32498.dat 1/3 reverse
+0 !LDRCHECK RATIO 32270.dat 18575.dat 3/5 reverse
+0 !LDRCHECK RATIO 32270.dat 46372.dat 3/7 same
+0 !PAGES WHEEL 32270.dat
+0 !PAGES ARM 32498.dat
+
+0 // Sully's Slow Clock. Four friends are four gears in a row behind a
+0 // yellow board: Pip 12 teeth, Tika 20, Coco 28, Sully 36. Each pair is
+0 // (T1 + T2) / 16 studs apart: 2, 3, 4. Pip's axle carries the white crank
+0 // wheel and its green knob in front. Sully's carries a white hub and the
+0 // blue arm. Everything in front is at least 16 LDU from everything else
+0 // that turns. One turn of Pip is 1/3 turn of Sully, the other way.
+0 // All four gears sit at 0 degrees: at these spacings that phase is a
+0 // tooth in a gap for every pair.
+
+0 // Step 1 -- the base.
+0 // The white 8x16 plate. Studs on top at y = -4.
+1 15 0 0 0 1 0 0 0 1 0 0 0 1 92438.dat
+0 STEP
+0 // Step 2 -- the green brick.
+0 // Green 1x16 Technic brick on the back stud row (z = -30).
+0 // Its holes are at y = -14, pointing front to back.
+1 10 0 -24 -30 1 0 0 0 1 0 0 0 1 3703.dat
+0 STEP
+0 // Step 3 -- four pegs.
+0 // Black pegs in holes x = -140, -60, 60, 140, half out the front.
+1 0 -140 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 -60 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 60 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 140 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+0 STEP
+0 // Step 4 -- the clock face.
+0 // Yellow 11x19 panel, standing up, its bottom row of holes
+0 // on the four pegs. Face z = -20..0. Its axle row is local
+0 // x = -20, world y = -134. The bottom edge rests on the studs.
+1 14 0 -114 -10 0 0 1 1 0 0 0 1 0 39369.dat
+0 STEP
+0 // Step 5 -- pip's axle.
+0 // Long yellow axle, so the crank wheel has room in front.
+1 14 -120 -134 10 0 0 -1 0 1 0 1 0 0 44294.dat
+1 71 -120 -134 10 1 0 0 0 1 0 0 0 1 3713.dat
+0 STEP
+0 // Step 6 -- pip's gear.
+0 // Pip, 12 teeth, behind the board, bush first.
+1 71 -120 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+1 0 -120 -134 -50 1 0 0 0 1 0 0 0 1 32270.dat
+0 STEP
+0 // Step 7 -- tika's axle.
+0 // Black 4M axle, bush on the front.
+1 0 -80 -134 -20 0 0 -1 0 1 0 1 0 0 3705.dat
+1 71 -80 -134 10 1 0 0 0 1 0 0 0 1 3713.dat
+0 STEP
+0 // Step 8 -- tika's gear.
+0 // Tika, 20 teeth, behind the board, bush first.
+1 71 -80 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+1 19 -80 -134 -50 1 0 0 0 1 0 0 0 1 18575.dat
+0 STEP
+0 // Step 9 -- coco's axle.
+0 // Black 4M axle, bush on the front.
+1 0 -20 -134 -20 0 0 -1 0 1 0 1 0 0 3705.dat
+1 71 -20 -134 10 1 0 0 0 1 0 0 0 1 3713.dat
+0 STEP
+0 // Step 10 -- coco's gear.
+0 // Coco, 28 teeth, behind the board, bush first.
+1 71 -20 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 -20 -134 -50 1 0 0 0 1 0 0 0 1 46372.dat
+0 STEP
+0 // Step 11 -- sully's axle.
+0 // Black 4M axle. No front bush: the white hub goes there.
+1 0 60 -134 -20 0 0 -1 0 1 0 1 0 0 3705.dat
+1 71 60 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+0 STEP
+0 // Step 12 -- sully's gear.
+0 // Sully, 36 teeth, behind the board.
+1 0 60 -134 -50 1 0 0 0 1 0 0 0 1 32498.dat
+0 STEP
+0 // Step 13 -- Sully's hub.
+0 // White 43 mm wheel on Sully's axle, z 0..35.
+1 15 60 -134 17.5 1 0 0 0 1 0 0 0 1 65834.dat
+0 STEP
+0 // Step 14 -- two pegs.
+0 // Black pegs in the hub's holes above and below the middle.
+1 0 60 -114 35 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 60 -154 35 0 0 -1 0 1 0 1 0 0 61332.dat
+0 STEP
+0 // Step 15 -- Sully's arm.
+0 // Blue 7M beam on both pegs, hanging straight down. The axle stops
+0 // inside the hub.
+1 1 60 -94 45 -1 0 0 0 0 1 0 1 0 32524.dat
+0 STEP
+0 // Step 16 -- two spacer bushes.
+0 // The crank wheel sits clear of the other bushes.
+1 71 -120 -134 30 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 -120 -134 50 1 0 0 0 1 0 0 0 1 3713.dat
+0 STEP
+0 // Step 17 -- Pip's wheel.
+0 // White 43 mm wheel on the yellow axle, z 60..95.
+1 15 -120 -134 77.5 1 0 0 0 1 0 0 0 1 65834.dat
+0 STEP
+0 // Step 18 -- the knob.
+0 // Tan peg in the wheel's hole 20 below the middle, and a
+0 // dark green round brick on it, studs out. Fingers go here.
+1 19 -120 -114 95 0 0 -1 0 1 0 1 0 0 6562.dat
+1 288 -120 -114 119 1 0 0 0 0 1 0 -1 0 6143.dat
+0 STEP
+0 // Step 19 -- friends watching.
+0 // A frog and two grass stems. Decoration.
+1 288 130 0 60 -1 0 0 0 1 0 0 0 -1 33320.dat
+1 10 -150 0 70 1 0 0 0 1 0 0 0 1 15279.dat
+1 10 150 0 -70 1 0 0 0 1 0 0 0 1 15279.dat
+0 STEP
+0 // Step 20 -- two home dots.
+0 // A black peg five holes below each axle, an orange 2x2 round tile
+0 // on each, z 12..20. Both sit outside the hubs' reach (54), and the
+0 // arm (z 35..55) passes over its dot. The knob points down at one
+0 // and the arm lies on the other when the clock is home.
+1 0 -120 -34 0 0 0 -1 0 1 0 1 0 0 61332.dat
+1 25 -120 -34 20 1 0 0 0 0 1 0 -1 0 15535.dat
+1 0 60 -34 0 0 0 -1 0 1 0 1 0 0 61332.dat
+1 25 60 -34 20 1 0 0 0 0 1 0 -1 0 15535.dat
+0 STEP

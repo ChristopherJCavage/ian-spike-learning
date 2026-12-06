@@ -1,0 +1,44 @@
+# BOM -- Sully's Slow Clock
+#
+# QTY | COLOR | NAME | KIT | ELEMENT_ID | LDRAW
+#
+# Home build, two boxes: Essential 45345 and Prime 45678. No hub, no motor.
+# Kit design IDs that LDraw draws under another number: the grey bush is
+# 42798 in the kit and 3713.dat, the frog 28841 and 33320.dat, the grass
+# 31576 and 15279.dat, the azure 1x2 40147 and 60483.dat.
+
+## The frame
+1 | White | PLATE 8X16 | 45345 | 4598523 | 92438.dat
+1 | Bright Green | TECHNIC BRICK 1X16, D4.9 | 45345 | 6282104 | 3703.dat
+4 | Black | CONNECTOR PEG W. FRICTION -- board to brick | 45678 | 6279875 | 61332.dat
+1 | Bright Yellow | PANEL 11X19 -- the clock face | 45678 | 6252630 | 39369.dat
+
+## The four friends, behind the board
+1 | Black | DOUBLE CONICAL WHEEL Z12 1M -- Pip | 45678 | 4177431 | 32270.dat
+1 | Brick Yellow | DOUBLE CONICAL WHEEL Z20 1M -- Tika | 45678 | 6346517 | 18575.dat
+1 | Medium Stone Grey | ANGLED GEAR WHEEL Z28 -- Coco | 45678 | 6259270 | 46372.dat
+1 | Black | DOUBLE CONICAL WHEEL Z36 -- Sully | 45678 | 4255563 | 32498.dat
+1 | Bright Yellow | CROSS AXLE 7M -- Pip's long axle | 45678 | 6130009 | 44294.dat
+3 | Black | CROSS AXLE 4M -- Tika, Coco, Sully | 45678 | 370526 | 3705.dat
+9 | Medium Stone Grey | BUSH FOR CROSS AXLE -- 4 behind, 3 in front, 2 spacers | 45678 | 6275844 | 3713.dat
+
+## Sully's arm
+1 | White | WHEEL DIA.43 -- the hub | 45345 | 6285433 | 65834.dat
+2 | Black | CONNECTOR PEG W. FRICTION -- arm to hub | 45678 | 6279875 | 61332.dat
+1 | Bright Blue | TECHNIC 7M BEAM -- the arm | 45345 | 4506043 | 32524.dat
+
+## Pip's wheel
+1 | White | WHEEL DIA.43 -- the crank wheel | 45345 | 6285433 | 65834.dat
+1 | Brick Yellow | CONNECTOR PEG/CROSS AXLE -- knob peg | 45678 | 4666579 | 6562.dat
+1 | Dark Green | BRICK D16 W. CROSS -- the knob | 45345 | 4251378 | 6143.dat
+
+## The two homes
+2 | Black | CONNECTOR PEG W. FRICTION -- dot pegs | 45678 | 6279875 | 61332.dat
+2 | Bright Orange | FLAT TILE 2X2 ROUND W. HOLE -- the orange dots | 45345 | 6147052 | 15535.dat
+
+## Friends watching
+1 | Dark Green | FROG | 45345 | 6171101 | 33320.dat
+2 | Bright Green | GRASS, W/ 3.2 TUBE | 45345 | 6188693 | 15279.dat
+
+## Card 4 only
+1 | Medium Azur | BEAM 1X2 W/CROSS AND HOLE -- the short arm | 45678 | 6344813 | 60483.dat

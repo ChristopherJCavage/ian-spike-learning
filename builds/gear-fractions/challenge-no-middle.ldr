@@ -1,0 +1,75 @@
+0 Sully's Slow Clock -- no Tika, no Coco
+0 Name: challenge-no-middle.ldr
+0 Author: ian-spike-learning
+0 !LICENSE Licensed as content of this repo; parts from LDraw library
+0 !LDRCHECK GROUND 8
+0 !LDRCHECK FRONT +Z
+0 !LDRCHECK PIVOT 44294.dat +Z
+0 !LDRCHECK PIVOT 3705.dat +Z
+0 !LDRCHECK SWEEP 60483.dat +Z 360
+0 !LDRCHECK SWEEP 44294.dat +Z 360
+0 !LDRCHECK JOINS 15535.dat 61332.dat
+0 !LDRCHECK MESH 32270.dat 32498.dat 60
+0 !LDRCHECK RATIO 32270.dat 32498.dat 1/3 reverse
+0 !PAGES WHEEL 32270.dat
+0 !PAGES ARM 32498.dat SHORT
+
+0 // Card: take Tika and Coco out and put Sully three studs from Pip.
+0 // 12 + 36 = 48 teeth = 3 studs. Still 1/3, the other way. The long
+0 // arm would reach Pip's axle, 60 away, so the short azure arm goes on.
+0 // The arm's home dot moves with Sully, five holes below its axle.
+
+0 // the base.
+0 // The white 8x16 plate. Studs on top at y = -4.
+1 15 0 0 0 1 0 0 0 1 0 0 0 1 92438.dat
+0 // the green brick.
+0 // Green 1x16 Technic brick on the back stud row (z = -30).
+0 // Its holes are at y = -14, pointing front to back.
+1 10 0 -24 -30 1 0 0 0 1 0 0 0 1 3703.dat
+0 // four pegs.
+0 // Black pegs in holes x = -140, -60, 60, 140, half out the front.
+1 0 -140 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 -60 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 60 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 140 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+0 // the clock face.
+0 // Yellow 11x19 panel, standing up, its bottom row of holes
+0 // on the four pegs. Face z = -20..0. Its axle row is local
+0 // x = -20, world y = -134. The bottom edge rests on the studs.
+1 14 0 -114 -10 0 0 1 1 0 0 0 1 0 39369.dat
+0 // pip's axle.
+0 // Long yellow axle, so the crank wheel has room in front.
+1 14 -120 -134 10 0 0 -1 0 1 0 1 0 0 44294.dat
+1 71 -120 -134 10 1 0 0 0 1 0 0 0 1 3713.dat
+0 // pip's gear.
+0 // Pip, 12 teeth, behind the board, bush first.
+1 71 -120 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+1 0 -120 -134 -50 1 0 0 0 1 0 0 0 1 32270.dat
+0 // sully's axle.
+0 // Black 4M axle, three holes from Pip's. No front bush: the arm goes there.
+1 0 -60 -134 -20 0 0 -1 0 1 0 1 0 0 3705.dat
+1 71 -60 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+0 // sully's gear.
+0 // Sully, 36 teeth, behind the board.
+1 0 -60 -134 -50 1 0 0 0 1 0 0 0 1 32498.dat
+0 // the short arm.
+0 // Azure 1x2 keyed on Sully's axle, pointing down.
+1 322 -60 -134 10 -1 0 0 0 0 1 0 1 0 60483.dat
+0 // two spacer bushes.
+0 // The crank wheel sits clear of the other bushes.
+1 71 -120 -134 30 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 -120 -134 50 1 0 0 0 1 0 0 0 1 3713.dat
+0 // Pip's wheel.
+0 // White 43 mm wheel on the yellow axle, z 60..95.
+1 15 -120 -134 77.5 1 0 0 0 1 0 0 0 1 65834.dat
+0 // the knob.
+0 // Tan peg in the wheel's hole 20 below the middle, and a
+0 // dark green round brick on it, studs out. Fingers go here.
+1 19 -120 -114 95 0 0 -1 0 1 0 1 0 0 6562.dat
+1 288 -120 -114 119 1 0 0 0 0 1 0 -1 0 6143.dat
+0 // the two home dots, five holes below each axle.
+1 0 -120 -34 0 0 0 -1 0 1 0 1 0 0 61332.dat
+1 25 -120 -34 20 1 0 0 0 0 1 0 -1 0 15535.dat
+1 0 -60 -34 0 0 0 -1 0 1 0 1 0 0 61332.dat
+1 25 -60 -34 20 1 0 0 0 0 1 0 -1 0 15535.dat
+0 STEP
