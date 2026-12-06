@@ -15,7 +15,7 @@ Reports, per model:
   - unsupported parts (jointless and nothing underneath)
   - port access (room for a cable plug, from `ports:` in connections.yml)
   - `0 !LDRCHECK` assertions (CLEARANCE, FACES, RESTS, JOINS, GRIP, PROXY,
-    MESH, SWEEP)
+    MESH, RATIO, SWEEP)
   - every intermediate step (`steps`): transients must clear by the next page
 
 Parts are resolved out of the official LDraw complete.zip, read in place.
@@ -32,6 +32,7 @@ Usage:
     tools/ldrcheck.py connections model.ldr
     tools/ldrcheck.py measure 45601 54675 68488
     tools/ldrcheck.py fixtures
+    tools/ldrcheck.py gears
 """
 
 from __future__ import annotations
@@ -465,42 +466,52 @@ def load_model(path: Path, lib: Library, through_step: int | None) -> list[Place
     return placed
 
 
-def solid_voxels(part: Placed) -> set[tuple[int, int, int]]:
-    """Fill the part's interior on a grid shared by every part in the model.
-
-    Casts a ray along +X through the centre of each (y, z) cell, collects where
-    it crosses the part's surface, and fills between crossing pairs. LDraw
-    parts are closed surfaces, so the crossings come in pairs.
-    """
+def _fill_along(tris, a: int) -> set[tuple[int, int, int]]:
+    """Cast a ray along axis `a` through the centre of every cell of the
+    other two axes, collect where it crosses the surface, and fill between
+    crossing pairs."""
+    b, c = [k for k in range(3) if k != a]
     crossings: dict[tuple[int, int], list[float]] = defaultdict(list)
-    for (ax, ay, az), (bx, by, bz), (cx, cy, cz) in part.tris:
-        y_lo, y_hi = min(ay, by, cy), max(ay, by, cy)
-        z_lo, z_hi = min(az, bz, cz), max(az, bz, cz)
-        for jy in range(int(math.floor(y_lo / VOXEL)), int(math.ceil(y_hi / VOXEL)) + 1):
-            py = (jy + 0.5) * VOXEL
-            for jz in range(int(math.floor(z_lo / VOXEL)), int(math.ceil(z_hi / VOXEL)) + 1):
-                pz = (jz + 0.5) * VOXEL
-                # Barycentric test in the YZ plane.
-                d = (by - cy) * (az - cz) + (cz - bz) * (ay - cy)
-                if abs(d) < 1e-12:
-                    continue
-                u = ((by - cy) * (pz - cz) + (cz - bz) * (py - cy)) / d
-                v = ((cy - ay) * (pz - cz) + (az - cz) * (py - cy)) / d
+    for p, q, r in tris:
+        d = (q[b] - r[b]) * (p[c] - r[c]) + (r[c] - q[c]) * (p[b] - r[b])
+        if abs(d) < 1e-12:
+            continue
+        b_lo, b_hi = min(p[b], q[b], r[b]), max(p[b], q[b], r[b])
+        c_lo, c_hi = min(p[c], q[c], r[c]), max(p[c], q[c], r[c])
+        for jb in range(int(math.floor(b_lo / VOXEL)), int(math.ceil(b_hi / VOXEL)) + 1):
+            pb = (jb + 0.5) * VOXEL
+            for jc in range(int(math.floor(c_lo / VOXEL)), int(math.ceil(c_hi / VOXEL)) + 1):
+                pc = (jc + 0.5) * VOXEL
+                u = ((q[b] - r[b]) * (pc - r[c]) + (r[c] - q[c]) * (pb - r[b])) / d
+                v = ((r[b] - p[b]) * (pc - r[c]) + (p[c] - r[c]) * (pb - r[b])) / d
                 w = 1.0 - u - v
                 if u < 0.0 or v < 0.0 or w < 0.0:
                     continue
-                crossings[(jy, jz)].append(u * ax + v * bx + w * cx)
-
+                crossings[(jb, jc)].append(u * p[a] + v * q[a] + w * r[a])
     filled: set[tuple[int, int, int]] = set()
-    for (jy, jz), xs in crossings.items():
+    for (jb, jc), xs in crossings.items():
         xs.sort()
         for k in range(0, len(xs) - 1, 2):
-            start, end = xs[k], xs[k + 1]
-            for jx in range(
-                int(math.floor(start / VOXEL)), int(math.ceil(end / VOXEL))
-            ):
-                filled.add((jx, jy, jz))
+            for ja in range(int(math.floor(xs[k] / VOXEL)), int(math.ceil(xs[k + 1] / VOXEL))):
+                cell = [0, 0, 0]
+                cell[a], cell[b], cell[c] = ja, jb, jc
+                filled.add((cell[0], cell[1], cell[2]))
     return filled
+
+
+def solid_voxels(part: Placed) -> set[tuple[int, int, int]]:
+    """Fill the part's interior on a grid shared by every part in the model.
+
+    Fills along X, Y and Z separately and keeps a cell two of the three
+    agree on. One direction alone needs a closed surface, and LDraw parts
+    are not always closed: a ray through a seam, or along an edge two
+    triangles share, crosses an odd number of times and fills a strip of
+    air. Which rays do that depends on how the part is turned, so the
+    white 43 mm wheel lost a peg out of its hole at 270 degrees and kept
+    it at 90 (fixture good-wheel-peg-turned).
+    """
+    x, y, z = (_fill_along(part.tris, a) for a in range(3))
+    return (x & y) | (x & z) | (y & z)
 
 
 def interior(cells: set[tuple[int, int, int]]) -> set[tuple[int, int, int]]:
@@ -582,6 +593,12 @@ def sweep_checks(
     MIRROR, every copy of the shaft turns at once and a copy on the +X
     side turns the opposite way, so two fingers closing are checked
     against each other as well as against the frame.
+
+    The first argument may also name the part that turns instead of its
+    shaft: `SWEEP 32524.dat +Z 360` turns the clock's blue arm on the one
+    axle its group is keyed to, where `SWEEP 3705.dat` would turn all
+    three gear axles. Gears meshed with it stay where the model drew
+    them, so name the part whose path matters.
     """
     if not directives.sweeps:
         return 0
@@ -600,6 +617,22 @@ def sweep_checks(
             if (axis := _shaft_axis(p, found)) is not None
             and abs(v_dot(v_norm(axis), v_norm(declared))) >= AXIS_DOT
         ]
+        if not shafts:
+            # Named the part that turns (the clock's arm) rather than its
+            # shaft: sweep the axle its rigid group is keyed to. One kind
+            # of axle often carries several gears, and naming it would
+            # sweep every copy.
+            riders = {membership[p.index] for p in _instances(parts, name)}
+            carriers: dict[int, Placed] = {}
+            for joint in found:
+                if (joint.kind, joint.female_kind) != ("cross_axle", "axle_hole"):
+                    continue
+                if membership[joint.female_part] not in riders:
+                    continue
+                if abs(v_dot(v_norm(joint.axis), turn_axis)) < AXIS_DOT:
+                    continue
+                carriers.setdefault(joint.male_part, by_index[joint.male_part])
+            shafts = list(carriers.values())
         if not shafts:
             problems += 1
             print(f"  FAIL  {name} does not turn about {axis_name(declared)}")
@@ -651,6 +684,10 @@ def sweep_checks(
             cluster, centre = next(iter(keyed.items()))
             members = {i for i, c in enumerate(membership) if c == cluster}
             riders: set[int] = set()
+            # A round part spinning on a pin through its own middle (the
+            # crank's knob on its peg) goes round with the group, and its
+            # spin changes nothing, so it is posed with the group.
+            carried: set[int] = set()
             excused = set(members) | {shaft.index}
             for joint in found:
                 ends = (joint.male_part, joint.female_part)
@@ -665,6 +702,12 @@ def sweep_checks(
                         if part_role(by_index[o].part) == "connector"
                         else [o]
                     )
+                    held = [
+                        j for j in found
+                        if o in (j.male_part, j.female_part)
+                        and members.intersection((j.male_part, j.female_part))
+                        and j.kind in HINGE_KINDS
+                    ]
                     for p in reach:
                         if p in members or p in on_this:
                             continue
@@ -672,7 +715,14 @@ def sweep_checks(
                             continue
                         if part_role(by_index[p].part) == "decorative":
                             continue
+                        if _turns_in_place(by_index[p], held):
+                            carried |= {o} | {
+                                i for i, c in enumerate(membership) if c == membership[p]
+                            }
+                            continue
                         riders.add(p)
+            members |= carried
+            excused |= carried
             if riders:
                 problems += 1
                 print(
@@ -1326,6 +1376,84 @@ def part_rotates(part: str) -> bool:
     return bool(_annot(part).get("rotates", False))
 
 
+def part_round(part: str) -> bool:
+    """True if turning this part about its own axis changes nothing: a
+    round brick. Unlike `rotates`, it says nothing about how the part is
+    meant to be fixed."""
+    return bool(_annot(part).get("round", False))
+
+
+def _turns_in_place(part: Placed, pin_joints: list[Joint]) -> bool:
+    """A `rotates: true` or `round: true` part held only by pins through
+    its own middle spins without going anywhere: a round tile on a peg, an
+    idler gear on a pin, a crank's knob on its peg. Pinned off-centre, the
+    same part swings, and that is still a hinge."""
+    if not pin_joints:
+        return False
+    if not (part_rotates(part.part) or part_round(part.part)):
+        return False
+    for joint in pin_joints:
+        off = v_sub(part.offset, joint.origin)
+        if v_len(v_cross(off, v_norm(joint.axis))) > RADIAL_TOL:
+            return False
+    return True
+
+
+# Pitch radius of a Technic gear is 1.25 LDU per tooth (module 2.5 LDU).
+# Two parallel gears mesh when their centres are (T1 + T2) * 1.25 apart,
+# which lands on a stud exactly when T1 + T2 is a multiple of 16.
+TOOTH_PITCH = 1.25
+
+
+def part_teeth(part: str) -> int | None:
+    teeth = _annot(part).get("teeth")
+    if isinstance(teeth, int) and teeth > 0:
+        return teeth
+    return None
+
+
+def part_mesh(part: str) -> str:
+    mesh = _annot(part).get("mesh")
+    return mesh if isinstance(mesh, str) else ""
+
+
+def _reduce(num: int, den: int) -> tuple[int, int]:
+    g = math.gcd(abs(num), abs(den))
+    return num // g, den // g
+
+
+def _split_gear_ref(token: str) -> tuple[str, int | None]:
+    """`32270.dat#2` is the second 32270 in file order. No # means the
+    only one."""
+    raw, _, index = token.partition("#")
+    if not index:
+        return dat_name(raw), None
+    return dat_name(raw), int(index)
+
+
+def _pick_gear(parts: list[Placed], token: str) -> tuple[Placed | None, str | None]:
+    try:
+        name, index = _split_gear_ref(token)
+    except ValueError:
+        return None, f"{token} is not a part"
+    found = _instances(parts, name)
+    if index is None:
+        if len(found) != 1:
+            return None, (
+                f"{name} appears {len(found)} times; name one with #1"
+            )
+        return found[0], None
+    if index < 1 or index > len(found):
+        return None, f"{name}#{index} is out of range ({len(found)} in the model)"
+    return found[index - 1], None
+
+
+def _axes_parallel(a: Placed, b: Placed) -> bool:
+    ax = v_norm(rotate_vec(a.matrix, (0.0, 0.0, 1.0)))
+    bx = v_norm(rotate_vec(b.matrix, (0.0, 0.0, 1.0)))
+    return abs(v_dot(ax, bx)) >= AXIS_DOT
+
+
 def part_ground_contact(part: str) -> bool:
     """True if this part is allowed to touch the ground plane (a wheel)."""
     return bool(_annot(part).get("ground_contact", False))
@@ -1941,6 +2069,10 @@ def _boundary_verdict(
         if part_role(only) == "connector" or part_rotates(only):
             axle_like = []
             exempted = True
+    if pin_like and len(smaller_members) == 1:
+        if _turns_in_place(by_index[smaller_members[0]], pin_like):
+            pin_like = []
+            exempted = True
     rigidity_joints = pin_like + axle_like
     if not rigidity_joints:
         return "articulated", None
@@ -2148,7 +2280,254 @@ def _assertion_subjects(verb: str, args: tuple[str, ...]) -> list[str]:
         return [args[0]]
     if verb == "MESH":
         return list(args[:2])
+    if verb == "RATIO":
+        names = []
+        for token in args[:2]:
+            name, _, _index = token.partition("#")
+            names.append(name)
+        return names
     return []
+
+
+def _mesh_teeth(
+    parts: list[Placed], gear: str, partner: str, distance: float
+) -> str | None:
+    """None when the declared centre distance matches the tooth counts.
+
+    Only parallel meshes are checked, and only when the two axes really
+    are parallel. A right-angle bevel keeps whatever distance the model
+    declared. A partner with no tooth count (a rack, a ring) is skipped.
+    """
+    left = part_teeth(gear)
+    right = part_teeth(partner)
+    if not left or not right:
+        return None
+    if part_mesh(gear) != "parallel" or part_mesh(partner) != "parallel":
+        return None
+    gears = _instances(parts, gear)
+    partners = _instances(parts, partner)
+    parallel = any(
+        _axes_parallel(g, p)
+        for g in gears
+        for p in partners
+        if g.index != p.index
+    )
+    if not parallel:
+        return None
+    expect = (left + right) * TOOTH_PITCH
+    if abs(distance - expect) <= MESH_DISTANCE_TOLERANCE:
+        return None
+    return (
+        f"centre distance {distance:g} does not match {left}+{right} teeth "
+        f"({expect:g} LDU)"
+    )
+
+
+def _gear_train(
+    parts: list[Placed],
+    found: list[Joint],
+    meshes: list[tuple[str, str, float]],
+    start: int,
+    goal: int,
+) -> tuple[int, int, bool, bool] | str:
+    """Turns of `goal` for one turn of `start`:
+    (numerator, denominator, reversed, turned_a_corner).
+
+    Keyed gears on one axle turn together. Meshed gears turn by the tooth
+    ratio, the other way. Two paths that disagree are an error, not an average.
+    A pair that meets at a right angle still sets the fraction, but "the
+    same way" stops meaning anything once the axles are not parallel.
+    """
+    by_index = {p.index: p for p in parts}
+    adj: dict[int, list[tuple[int, int, int, bool, bool]]] = defaultdict(list)
+
+    on_axle: dict[int, list[int]] = defaultdict(list)
+    for joint in found:
+        if (joint.kind, joint.female_kind) != ("cross_axle", "axle_hole"):
+            continue
+        female = by_index.get(joint.female_part)
+        if female is not None and part_teeth(female.part):
+            on_axle[joint.male_part].append(joint.female_part)
+    for members in on_axle.values():
+        uniq = list(dict.fromkeys(members))
+        for i, a in enumerate(uniq):
+            for b in uniq[i + 1:]:
+                adj[a].append((b, 1, 1, False, False))
+                adj[b].append((a, 1, 1, False, False))
+
+    for gear, partner, distance in meshes:
+        pairs, _loose = _mesh_pairs(parts, gear, partner, distance)
+        for i, j in pairs:
+            ti = part_teeth(by_index[i].part)
+            tj = part_teeth(by_index[j].part)
+            if not ti or not tj:
+                continue
+            skew = not _axes_parallel(by_index[i], by_index[j])
+            adj[i].append((j, ti, tj, True, skew))
+            adj[j].append((i, tj, ti, True, skew))
+
+    best: dict[int, tuple[int, int, bool, bool]] = {start: (1, 1, False, False)}
+    queue = [start]
+    while queue:
+        cur = queue.pop(0)
+        num, den, flips, bent = best[cur]
+        for nxt, en, ed, flip, skew in adj[cur]:
+            nn, nd = _reduce(num * en, den * ed)
+            nf = flips ^ flip
+            nb = bent or skew
+            if nxt in best:
+                if best[nxt][:2] != (nn, nd) or (
+                    not nb and not best[nxt][3] and best[nxt][2] != nf
+                ):
+                    return "two paths through the gear train disagree"
+                continue
+            best[nxt] = (nn, nd, nf, nb)
+            queue.append(nxt)
+    if goal not in best:
+        return "the two gears are not in the same train"
+    return best[goal]
+
+
+def _eval_ratio(
+    parts: list[Placed],
+    found: list[Joint],
+    meshes: list[tuple[str, str, float]],
+    args: tuple[str, ...],
+    partial: bool,
+) -> str | None:
+    """`RATIO driver driven p/q same|reverse`.
+
+    One turn of the driver makes the driven turn p/q turns, the same way
+    or the other way. `#2` picks the second copy of that part in the file.
+    """
+    if len(args) < 4:
+        return "need a driver, a driven gear, a fraction, and same or reverse"
+    driver, driver_msg = _pick_gear(parts, args[0])
+    if driver_msg:
+        if partial and "appears 0" in driver_msg:
+            return None
+        return driver_msg
+    driven, driven_msg = _pick_gear(parts, args[1])
+    if driven_msg:
+        if partial and "appears 0" in driven_msg:
+            return None
+        return driven_msg
+    assert driver is not None and driven is not None
+    fraction, _, direction = args[2].partition("/")
+    if not direction or not fraction.isdigit() or not direction.isdigit():
+        return f"{args[2]} is not a fraction"
+    want_n, want_d = _reduce(int(fraction), int(direction))
+    if want_d == 0 or want_n == 0:
+        return f"{args[2]} is not a fraction"
+    way = args[3].lower()
+    if way not in ("same", "reverse"):
+        return "direction must be same or reverse"
+    got = _gear_train(parts, found, meshes, driver.index, driven.index)
+    if isinstance(got, str):
+        if partial:
+            return None
+        return got
+    got_n, got_d, flips, bent = got
+    if (got_n, got_d) != (want_n, want_d):
+        return f"the train gives {got_n}/{got_d}, claimed {want_n}/{want_d}"
+    if bent:
+        return (
+            "the train turns a corner at a right-angle mesh, so same or "
+            "reverse does not apply"
+        )
+    got_way = "reverse" if flips else "same"
+    if got_way != way:
+        return f"the driven gear turns the {got_way} way, claimed {way}"
+    return None
+
+
+def gears_report() -> int:
+    """Every toothed part we own, and which pairs land on the stud grid."""
+    lib = Library(LIBRARY)
+    owned: dict[str, dict] = {}
+    for path in sorted(KITS_DIR.glob(LEGO_KIT_GLOB)):
+        kit = path.parent.name.split("-")[0]
+        for line in path.read_text().splitlines():
+            if line.startswith("#") or line.count("|") != 5:
+                continue
+            fields = [f.strip() for f in line.split("|")]
+            if not fields[0].isdigit():
+                continue
+            qty, _color, name, _cat, design, _elem = fields
+            ldraw, _why = resolve_design(design, lib)
+            if ldraw is None or part_teeth(ldraw) is None:
+                continue
+            entry = owned.setdefault(
+                ldraw, {"name": name, "qty": 0, "kits": set()}
+            )
+            entry["qty"] += int(qty)
+            entry["kits"].add(kit)
+
+    print("GEARS WE OWN  (one line per design ID in the kit lists)")
+    rows = []
+    for path in sorted(KITS_DIR.glob(LEGO_KIT_GLOB)):
+        kit = path.parent.name.split("-")[0]
+        for line in path.read_text().splitlines():
+            if line.startswith("#") or line.count("|") != 5:
+                continue
+            fields = [f.strip() for f in line.split("|")]
+            if not fields[0].isdigit():
+                continue
+            qty, _color, name, _cat, design, _elem = fields
+            ldraw, why = resolve_design(design, lib)
+            if ldraw is None or part_teeth(ldraw) is None:
+                continue
+            note = ""
+            mapped = aliases().get(design)
+            if isinstance(mapped, dict) and mapped.get("ldraw") not in (None, f"{design}.dat"):
+                note = f"  (drawn as {mapped['ldraw']})"
+            rows.append((
+                int(part_teeth(ldraw) or 0),
+                design,
+                ldraw,
+                int(qty),
+                part_mesh(ldraw),
+                kit,
+                name,
+                note,
+            ))
+    for teeth, design, ldraw, qty, mesh, kit, name, note in sorted(rows):
+        print(
+            f"  {teeth:>3}  {design:<8} {ldraw:<14} x{qty:<3} "
+            f"{mesh:<10} {kit:<8} {name}{note}"
+        )
+
+    parallel = [
+        (int(info["teeth"]), part)
+        for part, info in annotations().items()
+        if isinstance(info, dict)
+        and info.get("mesh") == "parallel"
+        and info.get("teeth")
+        and owned.get(part, {}).get("qty", 0) > 0
+    ]
+    parallel.sort()
+    print("\nSIDE-BY-SIDE PAIRS ON THE GRID")
+    print("  spacing is (T1 + T2) / 16 studs. Whole studs fit a straight beam;")
+    print("  half studs need an offset. Fraction is driver teeth / driven teeth.")
+    any_pair = False
+    for i, (ta, pa) in enumerate(parallel):
+        for tb, pb in parallel[i:]:
+            total = ta + tb
+            if total % 8 != 0:
+                continue
+            any_pair = True
+            studs = total / 16
+            grid = "studs" if total % 16 == 0 else "studs (half)"
+            forth = _reduce(ta, tb)
+            back = _reduce(tb, ta)
+            print(
+                f"  {pa} ({ta}) + {pb} ({tb})"
+                f"  {studs:g} {grid}"
+                f"  {forth[0]}/{forth[1]} one way, {back[0]}/{back[1]} the other"
+            )
+    if not any_pair:
+        print("  (none)")
+    return 0
 
 
 def assertion_checks(
@@ -2176,7 +2555,7 @@ def assertion_checks(
             continue
         msg = _eval_assertion(
             verb, args, parts, ground, front, supported_by, adj, found,
-            partial=partial,
+            partial=partial, meshes=directives.meshes,
         )
         if msg is None:
             print(f"  ok    {verb} {' '.join(args)}")
@@ -2196,6 +2575,7 @@ def _eval_assertion(
     adj: list[set[int]],
     found: list[Joint] | None = None,
     partial: bool = False,
+    meshes: list[tuple[str, str, float]] | None = None,
 ) -> str | None:
     """None means pass; a string is the failure reason. `partial` is a
     page of `steps` before the last."""
@@ -2349,6 +2729,12 @@ def _eval_assertion(
             return f"{dat_name(args[0])} is not in the model"
         if not _instances(parts, args[1]):
             return f"{dat_name(args[1])} is not in the model"
+        # Before the position check. A declared distance that is not what
+        # the teeth require fails here even when the gears are too far
+        # apart to count as "in plane".
+        teeth_msg = _mesh_teeth(parts, args[0], args[1], distance)
+        if teeth_msg:
+            return teeth_msg
         _, loose = _mesh_pairs(parts, dat_name(args[0]), dat_name(args[1]), distance)
         if partial:
             # Mid-build, a gear whose rail is not on yet is waiting, not
@@ -2368,6 +2754,8 @@ def _eval_assertion(
                 f"{dat_name(args[1])} in its plane"
             )
         return None
+    if verb == "RATIO":
+        return _eval_ratio(parts, found or [], meshes or [], args, partial)
     if verb == "SWEEP":
         # The turning itself is sweep_checks. This only rejects a claim
         # that names an axis, an angle, or a shaft the model does not have.
@@ -2989,7 +3377,7 @@ def _hard_messages(
             continue
         msg = _eval_assertion(
             verb, args, parts, ground, front, supported_by, adj, found,
-            partial=partial_assertions,
+            partial=partial_assertions, meshes=directives.meshes,
         )
         if msg is not None:
             msgs.append(f"ASSERTION  {verb} {' '.join(args)} -- {msg}")
@@ -3340,14 +3728,17 @@ def connection_checks(
         if not pin_axes:
             continue
         if len(pin_axes) == 1 or _collinear(pin_axes):
+            if _turns_in_place(part, pin_joints):
+                hinges.append((part, "rotates: true, pinned through its middle"))
+                continue
             declared = all(
                 _carries_declared_pivot(j, by_index, pivots or []) for j in pin_joints
             )
-            hinges.append((part, declared))
+            hinges.append((part, "declared PIVOT" if declared else ""))
     if hinges:
-        for part, declared in hinges:
-            if declared:
-                print(f"  ok    {part.label}  (declared PIVOT)")
+        for part, excuse in hinges:
+            if excuse:
+                print(f"  ok    {part.label}  ({excuse})")
             else:
                 problems += 1
                 print(f"  {part.label}")
@@ -3758,6 +4149,10 @@ def main() -> int:
     )
 
     sub.add_parser("fixtures", help="run tools/fixtures good-* / bad-* cases")
+    sub.add_parser(
+        "gears",
+        help="list owned gears and the pairs that land on the stud grid",
+    )
 
     kits_cmd = sub.add_parser(
         "kits",
@@ -3780,6 +4175,8 @@ def main() -> int:
         return steps_check(args.model, args.ground)
     if args.command == "fixtures":
         return run_fixtures()
+    if args.command == "gears":
+        return gears_report()
     if args.command == "kits":
         return kits_audit(args.strict)
     return measure(args.parts)

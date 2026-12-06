@@ -1,0 +1,32 @@
+0 Fixture: good-sweep-carries-knob with the round knob swapped for an
+0 azure 1x2 beam (60483) keyed on the tan peg's axle end. The beam spins
+0 with the peg in the wheel's round hole, and it is not round.
+0 Expected: problems. Only a round part spinning on its own middle can be
+0 carried round with the wheel; a lever that can flop to any angle is a
+0 linkage the sweep cannot pose.
+0
+0 !LDRCHECK PIVOT 44294.dat +Z
+0 !LDRCHECK PIVOT 3705.dat +Z
+0 !LDRCHECK SWEEP 44294.dat +Z 360
+0
+1 15 0 0 0 1 0 0 0 1 0 0 0 1 92438.dat
+1 10 0 -24 -30 1 0 0 0 1 0 0 0 1 3703.dat
+1 0 -140 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 -60 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 60 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 140 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 14 0 -114 -10 0 0 1 1 0 0 0 1 0 39369.dat
+1 0 60 -134 -20 0 0 -1 0 1 0 1 0 0 3705.dat
+1 71 60 -134 10 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 60 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 60 -134 -50 1 0 0 0 1 0 0 0 1 46372.dat
+1 14 -120 -134 10 0 0 -1 0 1 0 1 0 0 44294.dat
+1 71 -120 -134 10 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 -120 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+1 0 -120 -134 -50 1 0 0 0 1 0 0 0 1 32270.dat
+1 71 -120 -134 30 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 -120 -134 50 1 0 0 0 1 0 0 0 1 3713.dat
+1 15 -120 -134 77.5 1 0 0 0 1 0 0 0 1 65834.dat
+1 19 -120 -114 95 0 0 -1 0 1 0 1 0 0 6562.dat
+1 322 -120 -114 105 -1 0 0 0 0 1 0 1 0 60483.dat
+0 STEP

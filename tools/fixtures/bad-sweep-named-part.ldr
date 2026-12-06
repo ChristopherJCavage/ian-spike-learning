@@ -1,0 +1,16 @@
+0 Fixture: bad-sweep-crank's long yellow angle beam, with the sweep
+0 naming the beam (32140) instead of its axle, and the witness at x = 60
+0 the same black 4M (3705) as the crank axle.
+0 Expected: problems. Naming the part must still turn it: a quarter turn
+0 lays the arm across the witness axle.
+0
+0 !LDRCHECK PIVOT 3705.dat +Z
+0 !LDRCHECK SWEEP 32140.dat +Z -180 180
+0
+1 322 0 0 0 0 0 1 1 0 0 0 1 0 32524.dat
+1 0 0 0 0 0 0 1 0 1 0 -1 0 0 3705.dat
+1 4 0 0 -25 1 0 0 0 1 0 0 0 1 3713.dat
+1 14 0 0 20 -1 0 0 0 0 1 0 1 0 32140.dat
+1 0 60 0 0 0 0 1 0 1 0 -1 0 0 3705.dat
+1 4 60 0 -25 1 0 0 0 1 0 0 0 1 3713.dat
+0 STEP

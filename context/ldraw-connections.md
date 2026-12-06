@@ -288,6 +288,27 @@ See `tools/fixtures/bad-collinear-subassembly.ldr` for the failing shape
 and `tools/fixtures/good-wheel-rotates.ldr` for the legal one it must not
 also catch.
 
+The same goes for a `rotates: true` part on one pin, as long as the pin
+goes through the part's own middle: the clock's orange round tiles on
+their pegs turn and nothing moves (`good-round-tile-on-peg`). The same
+gear pinned through a side hole swings like a door and is still a hinge
+(`bad-gear-pinned-off-centre`). `round: true` says only that turning
+about its own axis changes nothing (the 2x2 round brick), so a SWEEP can
+carry a crank's knob round with the wheel even though the knob spins on
+its own peg (`good-sweep-carries-knob`). A lever that spins on its peg
+is not round, and the sweep still refuses it (`bad-sweep-spinning-lever`).
+
+SWEEP can name the part that turns instead of its shaft. `SWEEP
+32524.dat +Z 360` turns the clock's blue arm on the one axle its group is
+keyed to; `SWEEP 3705.dat` would turn every black 4M in the model, and
+the clock has three (`good-sweep-named-part`, `bad-sweep-named-part`).
+
+Every check above reads plastic off a voxel fill of each part. The fill
+casts rays along X, Y and Z and keeps a cell two of the three agree on.
+One direction alone needs a closed surface, and LDraw parts have seams:
+filled along X only, the white 43 mm wheel lost a peg out of its hole at
+270 degrees and kept it at 90 (`good-wheel-peg-turned`).
+
 ## Kit names versus LDraw names
 
 LEGO's design ID on the box is often not the LDraw file name. The Prime
@@ -496,11 +517,22 @@ bore. These are not, and today they are invisible -- not wrong, *absent*:
   solid -- teeth interleave so shallowly (3.8 LDU for a Z28 in the
   43038 ring) that tip-on-tip overlaps less than OVERLAP_TOLERANCE.
   Pitch radius is 1.25 LDU per tooth, so centre distances come from tooth
-  counts. Mid-build pages forgive a gear whose partner is not on yet.
-  It does not know gear ratios or which gear drives; `tools/swing.py
-  --roll` turns a carried gear for a swing. Fixtures:
-  `good-gear-mesh-rack`, `bad-gear-mesh-undeclared`,
-  `bad-gear-short-of-rack`, `bad-gear-tooth-on-tooth`.
+  counts. When both parts are `mesh: parallel` and their axes are
+  parallel, the declared distance has to be `(T1 + T2) * 1.25` or MESH
+  fails even if the gears are too far apart to count as in plane.
+  Mid-build pages forgive a gear whose partner is not on yet.
+  `0 !LDRCHECK RATIO <driver> <driven> <p/q> <same|reverse>` follows
+  MESH pairs and gears keyed to the same axle. One turn of the driver
+  makes the driven turn p/q turns. `#2` picks the second copy of that
+  part in the file. A right-angle mesh still sets the fraction, but RATIO
+  refuses same or reverse through one (no fixture yet: no model has a
+  right-angle pair). `tools/ldrcheck.py gears` lists what we own.
+  `tools/swing.py --roll` still turns a carried gear for a swing.
+  Fixtures: `good-gear-mesh-rack`, `bad-gear-mesh-undeclared`,
+  `bad-gear-short-of-rack`, `bad-gear-tooth-on-tooth`,
+  `good-ratio-12-36`, `good-ratio-idler`, `good-ratio-compound`,
+  `bad-ratio-wrong-fraction`, `bad-ratio-wrong-direction`,
+  `bad-ratio-unmeshed`, `bad-mesh-wrong-distance`.
 - **Rack and pinion**, which adds a travel direction and end stops.
 - **Belt and pulley.** The V-belts are marked `decorative`, which means
   "excused from needing a joint" -- a placeholder, not understanding.

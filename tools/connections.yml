@@ -489,9 +489,12 @@
 # 2x2 round brick with an axle hole. LDraw emits a 2x2 stud group on top
 # but nothing underneath, because the single stud4a it does draw is the
 # axle-hole liner, not a grip. The real part grips four studs, so a stack
-# of these is a rigid trunk rather than a pole that spins.
+# of these is a rigid trunk rather than a pole that spins. It is round, so
+# spinning on its own axis changes nothing: a SWEEP carries the clock's
+# knob round with the crank wheel (round: true, not rotates).
 6143.dat:
   role: structural
+  round: true
   features:
     - {kind: anti_stud, gender: female, origin: [-10, 24, -10], axis: [0, -1, 0], depth: 8}
     - {kind: anti_stud, gender: female, origin: [-10, 24, 10], axis: [0, -1, 0], depth: 8}
@@ -706,19 +709,71 @@
   shafts:
     - {type: cross_axle, origin: [0, 0, 0], axis: [1, 0, 0], t0: -79.5, t1: 70}
 
-# --- Gears whose centre bore is mesh only. Native gear axis is Z.
-# --- Gears are driven members, so a lone axle reaching one is not a hinge.
+# --- Gears, one entry per design ID in kits/*/parts.txt. The tooth count
+# --- is that part's LDraw title, and the measured tip radius sits about
+# --- 2 LDU outside pitch radius (teeth * 1.25). Native gear axis is Z.
+# --- `mesh: parallel` is a double bevel: axes side by side, centre
+# --- distance (T1 + T2) * 1.25. `mesh: bevel` is a single bevel and only
+# --- meets another gear at a right angle, so that formula does not apply.
+# --- A gear is a driven member: a lone axle reaching one is not a hinge.
+# --- Teeth reach a partner with no joint at all -- see MESH and RATIO.
+# 32270 DOUBLE CONICAL WHEEL Z12 1M. Prime x3, Expansion x2. Keyed.
+# LDraw: Gear 12 Tooth Double Bevel. Tip radius 17.0, pitch 15.
 32270.dat:
   role: structural
   rotates: true
+  teeth: 12
+  mesh: parallel
   features:
     - {kind: axle_hole, gender: female, origin: [0, 0, 0], axis: [0, 0, 1], depth: 20}
 
-# Z28 double bevel. LDraw emits the cross bore, so only the spin is said
-# here. Its teeth reach a partner with no joint at all -- see MESH.
+# 18575 DOUBLE CONICAL WHEEL Z20 1M. Prime x3, Expansion x2. Keyed.
+# LDraw: Gear 20 Tooth Double Bevel Reinforced. Tip 27.0, pitch 25.
+18575.dat:
+  role: structural
+  rotates: true
+  teeth: 20
+  mesh: parallel
+# 32498 DOUBLE CONICAL WHEEL Z36. Prime x3, Expansion x2. Keyed.
+# LDraw: Gear 36 Tooth Double Bevel. Tip 47.0, pitch 45.
+32498.dat:
+  role: structural
+  rotates: true
+  teeth: 36
+  mesh: parallel
+
+# 35185 ANGLED GEAR WHEEL Z20, W/ 4.85 HOLE. Expansion x2.
+# LDraw: Gear 20 Tooth Double Bevel with Clutch on Both Sides.
+# The 4.85 hole is round, so an axle does not key it. Same 20-tooth
+# double bevel as 18575 (tip 27.0). It spins free and can be an idler.
+35185.dat:
+  role: structural
+  rotates: true
+  teeth: 20
+  mesh: parallel
+
+# Single bevels. Right-angle mesh only. Not the double-bevel family.
+# 6589 CONICAL WHEEL Z12. Expansion x4. LDraw: Gear 12 Tooth Bevel.
+6589.dat:
+  role: structural
+  rotates: true
+  teeth: 12
+  mesh: bevel
+# 32198 BEVEL GEAR Z20. Expansion x2. The file redirects to 32198a,
+# "Gear 20 Tooth Bevel with Two Axlehole Slots". Tip 26.1, pitch 25.
+32198.dat:
+  role: structural
+  rotates: true
+  teeth: 20
+  mesh: bevel
+
+# 46372 ANGLED GEAR WHEEL Z28. Prime x3, Expansion x2. Keyed.
+# LDraw: Gear 28 Tooth Double Bevel. Tip 36.8, pitch 35.
 46372.dat:
   role: structural
   rotates: true
+  teeth: 28
+  mesh: parallel
 
 # --- Wheels and rims.
 # The 88mm expansion wheel takes a cross axle straight through the hub.
@@ -741,21 +796,36 @@
   role: decorative
   ground_contact: true
 
-# --- Turntables. Both halves are real Technic parts with pin holes that
-# --- LDraw already emits; the point of annotating them is that the top
-# --- is meant to spin relative to the base.
+# --- Turntables. Both halves spin on each other. The tooth count below is
+# --- the ring on that half, checked against its outside radius, not a spur
+# --- you can pair with the stud-grid formula.
+# 18938 UPPER PART FOR TURNTABLE Z60, and the stand-in for 88738
+# (Z60 NO. 2, the straight-tooth mould; LDraw has no file of its own).
+# Outside radius 76.9; a 60-tooth pitch circle is 75.
 18938.dat:
   role: structural
   rotates: true
+  teeth: 60
+  mesh: turntable
+# 18939 LOWER PART FOR TURNTABLE Z60. Outside radius 67.7, which is not
+# a 60-tooth ring. The teeth are on the top. No tooth count here.
 18939.dat:
   role: structural
   rotates: true
+# 99009 LOWER PART FOR TURNTABLE Z28. The base. The kit names both halves
+# "Z28" because they make one Z28 turntable; the teeth are on the top,
+# the same as the Z60 pair above. No tooth count here.
 99009.dat:
   role: structural
   rotates: true
+# 99010 is the LDraw file for kit 39892, UPPER PART FOR TURNTABLE Z28.
+# Outside radius 37.3; a 28-tooth pitch circle is 35. No build meshes a
+# gear with it yet, so treat the count as the part's name, not a test.
 99010.dat:
   role: structural
   rotates: true
+  teeth: 28
+  mesh: turntable
 
 # --- Tiles: no stud on top, and the underside clutch is mesh only.
 3069.dat:
@@ -768,8 +838,11 @@
 # a single centre tube (stud4h), and a centre tube grips studs at the four
 # CORNERS -- nothing ever sits at a 2x2's centre. Annotating the tube where
 # LDraw draws it gave a part that could not clutch to anything.
+# It is round, so pressed on a peg through that hole it turns in place
+# and nothing moves (rotates: true; the clock's two home dots).
 15535.dat:
   role: structural
+  rotates: true
   features:
     - {kind: anti_stud, gender: female, origin: [10, 8, 10], axis: [0, -1, 0], depth: 8}
     - {kind: anti_stud, gender: female, origin: [10, 8, -10], axis: [0, -1, 0], depth: 8}
