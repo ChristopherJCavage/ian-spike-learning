@@ -16,9 +16,10 @@ An optional `parts.md` makes the build a deck of parts, each its own
 folder with its own model, steps and cards, played one after another in
 one preview (see `parse_parts`).
 
-An optional `lesson.md` in a part (or a single build) adds 2-4 worked-
-example pages between "Meet the gears" and the challenge cards: a
-character avatar, a short line of copy, and a static SVG diagram.
+An optional `comic.md` is a Spark Detectives chapter per part
+(`tools/gearcomic.py`): why it matters, worked examples, a stop sign,
+then the reveal. It plays before that part's build. The cards after
+the build are the problems.
 
     python3 tools/pages.py check builds/mining-drill-truck
     python3 tools/pages.py preview builds/mining-drill-truck
@@ -42,6 +43,8 @@ import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+
+import gearcomic
 
 REPO = Path(__file__).resolve().parent.parent
 LEOCAD = Path("/Applications/LeoCAD.app/Contents/MacOS/LeoCAD")
@@ -826,7 +829,9 @@ def check_story(build: Path, problems: list[str]) -> list[Slide]:
     slides = parse_story(build / "story.md")
     on_disk = sorted((build / "renders").glob("story-*.png"))
     if not slides:
-        if on_disk:
+        # A comic.md build retired the old story slides. Leftover
+        # renders/story-*.png are the previous openers, not a broken deck.
+        if on_disk and not (build / "comic.md").is_file():
             problems.append(
                 f"renders/ has story art but no story.md: "
                 f"{[p.name for p in on_disk]}"
@@ -871,6 +876,9 @@ def check_deck(build: Path, parts: list[Part]) -> int:
     the build it is, with its cards numbered on from the part before."""
     problems: list[str] = []
     slides = check_story(build, problems)
+    comic = gearcomic.parse_comic(build / "comic.md")
+    if (build / "comic.md").is_file():
+        problems.extend(gearcomic.check_comic(build, comic, [p.number for p in parts]))
     _contiguous([p.number for p in parts], "parts.md", problems)
     first = 1
     cards = 0
@@ -888,9 +896,13 @@ def check_deck(build: Path, parts: list[Part]) -> int:
         cards += n
         print()
     print(f"{build}")
-    if slides:
+    if comic.chapters:
+        nslides = sum(len(c.slides) for c in comic.chapters)
+        print(f"  comic.md     {len(comic.chapters)} chapters, {nslides} slides")
+    elif slides:
         print(f"  story.md     {len(slides)} slides before part 1")
-    print(f"  parts.md     {len(parts)} parts, {lesson_n} lesson pages, {cards} cards")
+    lesson_bit = f", {lesson_n} lesson pages" if lesson_n else ""
+    print(f"  parts.md     {len(parts)} parts{lesson_bit}, {cards} cards")
     if problems:
         print(f"\n{len(problems)} problem(s)")
         for p in problems:
@@ -2046,10 +2058,10 @@ def step_pages(build: Path, rel: str = "", part_label: str = "") -> list[str]:
 
 
 def card_section(build: Path, rel: str = "", met: set[str] | None = None) -> list[str]:
-    """Meet the gears, the worked-example lesson, then every card.
-    In a deck, `met` holds the gears earlier parts already introduced: a
-    part that brings no new ones skips the meet page and goes to its
-    lesson (if any) and cards."""
+    """Meet the gears, then every card. The comic, when there is one,
+    already played before the build. In a deck, `met` holds the gears
+    earlier parts already introduced: a part that brings no new ones
+    skips the meet page."""
     cards = parse_challenges(build / "challenges.md")
     write_dials(build, cards)
     start_shot = ""
@@ -2063,7 +2075,6 @@ def card_section(build: Path, rel: str = "", met: set[str] | None = None) -> lis
             pages.append(meet)
     if met is not None:
         met |= gears
-    pages.extend(lesson_pages(build, rel))
     for card in cards:
         pages.extend(card_pages(build, card, start_shot, rel))
     return pages
@@ -2077,7 +2088,7 @@ def part_title_page(part: Part) -> str:
     <h1>{_esc(part.title)}</h1>
   </div>
   <footer>
-    <p class="check">Build it first. Then the lesson. Then the cards.</p>
+    <p class="check">The comic is done. Build it. Then the cards.</p>
     <div class="nav">
       <button type="button" class="back">Back</button>
       <button type="button" class="next">Next</button>
@@ -2087,13 +2098,20 @@ def part_title_page(part: Part) -> str:
 
 
 def write_preview(build: Path) -> Path:
-    pages = story_pages(build)
     parts = parse_parts(build / "parts.md")
+    comic = gearcomic.parse_comic(build / "comic.md")
+    # The comic replaced the old story slides. A build with no comic
+    # still opens on story.md.
+    pages = [] if comic.chapters else story_pages(build)
+    by_part = {ch.part: ch for ch in comic.chapters}
     if parts:
         met: set[str] = set()
         for part in parts:
-            folder, rel = build / part.folder, f"{part.folder}/"
+            chapter = by_part.get(part.number)
+            if chapter:
+                pages.extend(gearcomic.chapter_pages(comic, chapter))
             pages.append(part_title_page(part))
+            folder, rel = build / part.folder, f"{part.folder}/"
             pages.extend(step_pages(folder, rel, f"Part {ROMAN.get(part.number, part.number)}"))
             pages.extend(card_section(folder, rel, met))
     else:
@@ -2209,6 +2227,7 @@ def _html_doc(title: str, pages: list[str]) -> str:
   }}
 {CARD_CSS}
 {LESSON_CSS}
+{gearcomic.COMIC_CSS}
 </style>
 </head>
 <body>
@@ -2228,11 +2247,23 @@ function show(n) {{
     next.disabled = i === pages.length - 1;
     next.textContent = i === pages.length - 1 ? 'Done' : (pages[i].dataset.nextLabel || 'Next');
   }}
+  if (pages[i].classList.contains('spark')) {{
+    pages[i].querySelectorAll('.beat').forEach(b => b.classList.remove('shown'));
+  }}
   if (pages[i].classList.contains('answer-page')) {{ setupAnswer(pages[i]); showGuess(pages[i]); }}
 }}
+function advanceSpark() {{
+  const page = pages[i];
+  if (!page.classList.contains('spark')) return false;
+  const beat = page.querySelector('.beat:not(.shown)');
+  if (!beat) return false;
+  beat.classList.add('shown');
+  return true;
+}}
 document.body.addEventListener('click', e => {{
-  if (e.target.classList.contains('next')) return show(i + 1);
+  if (e.target.classList.contains('next')) return advanceSpark() || show(i + 1);
   if (e.target.classList.contains('back')) return show(i - 1);
+  if (pages[i].classList.contains('spark')) return advanceSpark() || show(i + 1);
   // Buttonless pages still need a way forward on screen.
   if (pages[i].classList.contains('slide')) show(i + 1);
 }});
@@ -2241,7 +2272,7 @@ document.addEventListener('keydown', e => {{
     document.body.classList.toggle('dad-on');
     return;
   }}
-  if (e.key === 'ArrowRight' || e.key === ' ') {{ e.preventDefault(); show(i + 1); }}
+  if (e.key === 'ArrowRight' || e.key === ' ') {{ e.preventDefault(); advanceSpark() || show(i + 1); }}
   if (e.key === 'ArrowLeft') {{ e.preventDefault(); show(i - 1); }}
 }});
 show(0);
@@ -2330,7 +2361,8 @@ def _stacked_html(src: str) -> str:
     """Flipbook HTML -> one long booklet: every page visible, no Next/Back."""
     text = re.sub(
         r"<style>.*?</style>",
-        "<style>\n" + STACKED_STYLE + "\n</style>",
+        "<style>\n" + STACKED_STYLE + "\n" + gearcomic.COMIC_CSS
+        + "\n  .spark .beat { opacity: 1; scale: 1; }\n</style>",
         src,
         count=1,
         flags=re.S,

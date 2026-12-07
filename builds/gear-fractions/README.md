@@ -17,24 +17,21 @@ gears live behind it. You wind a green knob on a little azure crank at
 the front. Orange dots on the board mark home: where the knob points and
 where each hand points. Nothing is printed.
 
-The clock is built three times, one part each, and each part has its
-own lesson and cards (see `parts.md`). Each part starts from the clock
-the part before left. After the build, a short comic lesson (Coco and
-Tika) works the idea before any card asks him to guess.
+The clock is built three times, one part each (see `parts.md`). Each
+part starts from the clock the part before left. Before the build, a
+Spark Detectives comic (`comic.md`) teaches the idea: why gears matter,
+a worked example, a stop sign he answers out loud, then the crew's
+answer. The cards after the build are the problems.
 
-- **Part 1, the small gear and the big gear** (`part-1/`). Pip (12 teeth)
-  turns Sully (36) directly, and Sully's short azure arm goes a third of
-  the way round each turn, the other way. Lesson: push, 12 into 36, home
-  in 3. Cards 1-2: which way, and how many turns.
-- **Part 2, four friends in a row** (`part-2/`). Tika (20) and Coco (28)
-  go between them, and Sully gets the long blue arm at the far end.
-  Lesson: middle gears pass teeth along; still 3; then knob on tan.
-  Cards 3-4: still 3 turns; knob on the tan gear, 9 turns.
-- **Part 3, two hands** (`part-3/`). A second small gear on the big
-  gear's axle turns a second big gear. The fast hand goes round once in
-  3 turns, the slow hand once in 9, and the slow hand turns the same way
-  as the knob. Lesson: stuck gears, even pushes, 1/3 of 1/3. Cards 5-7:
-  which way, 9 turns, and why 1/9.
+- **Part 1, the mixer, then the small gear and the big gear** (`part-1/`).
+  Pip (12 teeth) turns Sully (36) directly, the other way, home in 3.
+  Cards 1-2.
+- **Part 2, the wind-up duck, then four friends in a row** (`part-2/`).
+  Middle gears only pass the teeth. Then the knob moves to the tan
+  gear: home in 9. Cards 3-4.
+- **Part 3, the kitchen clock, then two hands** (`part-3/`). Stuck gears
+  are not a push, so the slow hand goes the same way. 1/3 of 1/3 is
+  1/9. Cards 5-7.
 
 No motor and no hub. Essential gives the plate, the green brick, the
 white hub, the blue arm, the red 6M axle, the knob, the orange dots and
@@ -43,6 +40,7 @@ bushes, the pegs and the azure 1x2s. Press G in the preview for the
 checker's answer.
 
 ```
+python3 builds/gear-fractions/comic_art.py
 python3 tools/ldrcheck.py check builds/gear-fractions/part-1/model.ldr
 python3 tools/ldrcheck.py steps builds/gear-fractions/part-1/model.ldr
 python3 tools/pages.py render builds/gear-fractions

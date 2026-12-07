@@ -9,9 +9,10 @@ he is on a ladder is kept in the planning chat, not in this repo.
 1. Open with the last card he solved, cold. If he solves it with no
    help, go to the next card. If he gets stuck, stay on that rung and
    try it another way.
-2. See it. Build the machine together from the step pages.
-3. Read the lesson pages for that part (worked examples: Coco shows,
-   Tika checks). Point at the real clock while you read.
+2. Read the comic for that part. The crew works an example. A stop
+   sign means wait until he says an answer out loud. The next page is
+   their answer. Nothing marks him right or wrong.
+3. Build the machine together from the step pages.
 4. He guesses before anyone turns anything.
 5. Try it. He turns it, or changes it, to answer the card.
 6. He says why, out loud. Pointing at the machine counts. Writing does
@@ -82,14 +83,16 @@ clock built three times (`parts.md`), each part with its own cards.
 Every home is an orange round tile on a peg; nothing is printed.
 
 Part 1, the small gear and the big gear: Pip 12 turns Sully 36 directly.
-Lesson (`part-1/lesson.md`): teeth push teeth; 12, 24, 36; home in 3.
+Comic first (`comic.md`, chapter 1): a mixer, why gears, one push, then
+12 + 12 + 12. Stop signs before each answer.
 
 1. `ratio-direction`: which way. One push, so the other way.
 2. `ratio-count`: how many turns. 1/3, 2/3, 3/3: home in 3. Why 3 is in
    the answer: 12, 24, 36 teeth.
 
 Part 2, four friends in a row: Pip 12, Tika 20, Coco 28, Sully 36.
-Lesson: middle gears pass the 12 teeth along; still 3; knob on tan is 5/9.
+Comic: a wind-up duck. Middle gears pass the 12 teeth along; still 3;
+knob on tan is 5/9.
 
 3. `ratio-idler`: faster or slower? Still 3. The middle gears only pass
    the teeth along.
@@ -97,7 +100,8 @@ Lesson: middle gears pass the 12 teeth along; still 3; knob on tan is 5/9.
    arm went round 5 times.
 
 Part 3, two hands: a 12 stacked on the big gear's axle turns a second 36.
-Lesson: stuck gears are not a push; even pushes, same way; 1/3 of 1/3.
+Comic: a kitchen clock. Stuck gears are not a push; even pushes, same
+way; 1/3 of 1/3.
 
 5. `compound-direction`: the slow hand turns the same way as the knob.
 6. `compound-count`: the fast hand is home every 3 turns, the slow hand
