@@ -9,7 +9,7 @@
 0 genuine rigid pair). 68488's axle_hole (annotated, y=-50) takes the
 0 4519 axle, which drives the wheel's own axle_hole at the far end.
 1 16 0 0 0 1 0 0 0 1 0 0 0 1 68488.dat
-1 14 -50 0 -20 0 1 0 0 0 1 1 0 0 32523.dat
+1 14 -40 0 -20 0 1 0 0 0 1 1 0 0 32523.dat
 1 0 -40 -20 -20 1 0 0 0 1 0 0 0 1 61332.dat
 1 0 -40 20 -20 1 0 0 0 1 0 0 0 1 61332.dat
 1 16 0 -70 0 0 1 0 -1 0 0 0 0 1 4519.dat

@@ -1,0 +1,18 @@
+0 Fixture: a link riding on a keyed crank wheel.
+0 Expected: problems. The gear is keyed and turns with the motor. The
+0 link hangs from one of its pin holes on a declared pivot peg, so it is
+0 meant to swing. A sweep can only turn rigid parts. It would leave the
+0 link where it is drawn, and a clean answer would describe a machine
+0 that cannot exist, so the sweep fails and says to check the other pose
+0 as its own model. The grabber's old crank had both links on its pin.
+0
+0 !LDRCHECK PIVOT 18651.dat +Z
+0 !LDRCHECK PIVOT 61332.dat +Z
+0 !LDRCHECK SWEEP 18651.dat +Z 90
+0
+1 15 0 -40 200 1 0 0 0 0 -1 0 -1 0 68488.dat
+1 0 0 -40 260 0 0 1 0 1 0 -1 0 0 18651.dat
+1 71 0 -40 260 1 0 0 0 1 0 0 0 1 46372.dat
+1 0 0 -20 270 0 0 1 0 1 0 -1 0 0 61332.dat
+1 322 0 40 280 -1 0 0 0 0 1 0 1 0 32524.dat
+0 STEP

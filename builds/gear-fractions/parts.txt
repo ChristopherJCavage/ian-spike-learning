@@ -1,0 +1,49 @@
+# BOM -- Sully's Slow Clock
+#
+# QTY | COLOR | NAME | KIT | ELEMENT_ID | LDRAW
+#
+# Home build, two boxes: Essential 45345 and Prime 45678. No hub, no motor.
+# Kit design IDs that LDraw draws under another number: the grey bush is
+# 42798 in the kit and 3713.dat, the frog 28841 and 33320.dat, the grass
+# 31576 and 15279.dat, the azure 1x2 40147 and 60483.dat.
+#
+# The clock is built three times (parts.md). Each count is the most that
+# one part uses at once; the part that needs it is named after the --.
+
+## The frame (all parts)
+1 | White | PLATE 8X16 | 45345 | 4598523 | 92438.dat
+1 | Bright Green | TECHNIC BRICK 1X16, D4.9 | 45345 | 6282104 | 3703.dat
+4 | Black | CONNECTOR PEG W. FRICTION -- board to brick | 45678 | 6279875 | 61332.dat
+1 | Bright Yellow | PANEL 11X19 -- the clock face | 45678 | 6252630 | 39369.dat
+
+## The gears, behind the board
+2 | Black | DOUBLE CONICAL WHEEL Z12 1M -- Pip; the second is part 3's stacked gear | 45678 | 4177431 | 32270.dat
+1 | Brick Yellow | DOUBLE CONICAL WHEEL Z20 1M -- Tika, part 2 | 45678 | 6346517 | 18575.dat
+1 | Medium Stone Grey | ANGLED GEAR WHEEL Z28 -- Coco, part 2 | 45678 | 6259270 | 46372.dat
+2 | Black | DOUBLE CONICAL WHEEL Z36 -- Sully; two big gears in part 3 | 45678 | 4255563 | 32498.dat
+
+## Axles and bushes
+1 | Bright Yellow | CROSS AXLE 7M -- Pip's long axle, the crank's | 45678 | 6130009 | 44294.dat
+3 | Black | CROSS AXLE 4M -- Tika, Coco, Sully; part 2 | 45678 | 370526 | 3705.dat
+1 | Medium Stone Grey | CROSS AXLE 5M -- the fast hand's, part 3 | 45678 | 4211639 | 32073.dat
+1 | Bright Red | CROSS AXLE 6M -- the slow hand's, part 3 | 45345 | 6130002 | 3706.dat
+9 | Medium Stone Grey | BUSH FOR CROSS AXLE -- part 2: 4 on Pip, 2 each on Tika and Coco, 1 on Sully | 45678 | 6275844 | 3713.dat
+
+## The crank (all parts)
+1 | Medium Azur | BEAM 1X2 W/CROSS AND HOLE -- the crank | 45678 | 6344813 | 60483.dat
+1 | Brick Yellow | CONNECTOR PEG/CROSS AXLE -- knob peg | 45678 | 4666579 | 6562.dat
+1 | Dark Green | BRICK D16 W. CROSS -- the knob | 45345 | 4251378 | 6143.dat
+
+## The hands
+2 | Medium Azur | BEAM 1X2 W/CROSS AND HOLE -- the short arm (part 1), the two hands (part 3) | 45678 | 6344813 | 60483.dat
+1 | White | WHEEL DIA.43 -- Sully's hub, part 2 | 45345 | 6285433 | 65834.dat
+2 | Black | CONNECTOR PEG W. FRICTION -- long arm to hub, part 2 | 45678 | 6279875 | 61332.dat
+1 | Bright Blue | TECHNIC 7M BEAM -- the long arm, part 2 | 45345 | 4506043 | 32524.dat
+
+## The homes
+3 | Black | CONNECTOR PEG W. FRICTION -- dot pegs; 3 in part 3 | 45678 | 6279875 | 61332.dat
+3 | Bright Orange | FLAT TILE 2X2 ROUND W. HOLE -- the orange dots; 3 in part 3 | 45345 | 6147052 | 15535.dat
+
+## Friends watching
+1 | Dark Green | FROG | 45345 | 6171101 | 33320.dat
+2 | Bright Green | GRASS, W/ 3.2 TUBE | 45345 | 6188693 | 15279.dat

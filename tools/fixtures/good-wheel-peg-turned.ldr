@@ -1,0 +1,13 @@
+0 Fixture: the clock's hub and arm, turned 270 degrees about the axle.
+0 The white 43 mm wheel (65834) carries two pegs, and a 7M beam sits on
+0 both. Expected: clean. Filling the wheel with rays along X alone
+0 stitched a strip of air across one peg hole at this angle (its surface
+0 has seams), so the peg read 2.5 LDU deep instead of 12.5, lost its
+0 joint, and came back as 920 LDU^3 of interpenetration. The same body
+0 at 90 degrees was clean. solid_voxels now fills along all three axes
+0 and keeps what two agree on.
+1 15 0 0 17.5 0 1 0 -1 0 0 0 0 1 65834.dat
+1 0 20 0 35 0 1 0 0 0 1 1 0 0 61332.dat
+1 0 -20 0 35 0 1 0 0 0 1 1 0 0 61332.dat
+1 1 40 0 45 0 0 1 1 0 0 0 1 0 32524.dat
+0 STEP

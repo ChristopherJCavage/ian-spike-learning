@@ -1,0 +1,24 @@
+0 Fixture: a long crank that clears its neighbour until it turns.
+0 Expected: problems. At rest the yellow arm hangs down, short of the
+0 axle 60 LDU to the side. A quarter turn lays that arm across and the
+0 arm is solid there. The still picture is clean. The travel is not.
+0
+0 !LDRCHECK PIVOT 3705.dat +Z
+0 !LDRCHECK SWEEP 3705.dat +Z -180 180
+0 !LDRCHECK PIVOT 3708.dat +Z
+0
+0 Frame. Length along X, holes along Z. The crank uses the centre hole.
+0 The witness axle uses the hole at x = 60.
+1 322 0 0 0 0 0 1 1 0 0 0 1 0 32524.dat
+0
+0 Crank axle through the centre hole.
+1 0 0 0 0 0 0 1 0 1 0 -1 0 0 3705.dat
+1 4 0 0 -25 1 0 0 0 1 0 0 0 1 3713.dat
+0
+0 Yellow angle beam. Axle hole on the shaft, arm hanging down.
+1 14 0 0 20 -1 0 0 0 0 1 0 1 0 32140.dat
+0
+0 Witness axle. Clear of the arm in this pose.
+1 4 60 0 0 0 0 1 0 1 0 -1 0 0 3708.dat
+1 4 60 0 -25 1 0 0 0 1 0 0 0 1 3713.dat
+0 STEP

@@ -1,0 +1,19 @@
+0 Fixture: the same frame with a crank too short to reach the neighbour.
+0 Expected: clean. 22961 locks to the axle and its body stays inside
+0 a 30 LDU radius, so a half turn never meets the axle at x = 60.
+0
+0 !LDRCHECK PIVOT 3705.dat +Z
+0 !LDRCHECK SWEEP 3705.dat +Z -180 180
+0
+1 322 0 0 0 0 0 1 1 0 0 0 1 0 32524.dat
+1 0 0 0 0 0 0 1 0 1 0 -1 0 0 3705.dat
+1 4 0 0 -25 1 0 0 0 1 0 0 0 1 3713.dat
+0
+0 Axle hole at local (10, 0, 0) along +X, turned onto world Z.
+0 The hole sits at z = 30, clear of the frame's bore.
+1 15 0 0 40 0 0 1 0 1 0 -1 0 0 22961.dat
+1 4 60 0 0 0 0 1 0 1 0 -1 0 0 3706.dat
+1 4 60 0 -25 1 0 0 0 1 0 0 0 1 3713.dat
+1 14 0 0 15 1 0 0 0 1 0 0 0 1 32123b.dat
+1 14 60 0 15 1 0 0 0 1 0 0 0 1 32123b.dat
+0 STEP

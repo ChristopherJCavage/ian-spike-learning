@@ -34,10 +34,9 @@ The next two cards sit side by side under the wide Seed Mission card.
 Card: single, left of the row. No Club-Ready tag on this page. Photo:
 `photos/rainforest-chameleon/hero`. Kit badge: Essential only.
 
-A chameleon that looks at a color and changes its back to match. Show it
-red and it flashes a warning instead of hiding.
+Show it red, yellow, blue, or green blocks and it mimics the color.
 
-Print the PDF · Click Through the Steps
+[Open the Project](/builds/rainforest-chameleon)
 
 ### Hot Press
 
@@ -48,7 +47,7 @@ A motor with big eyes brings a red press head down onto two plates of
 old wood and lifts it again. The wood stays thick. Red bricks and a red
 light stand in for the heat.
 
-Print the PDF · Click Through the Steps
+[Open the Project](/builds/hot-press)
 
 ## Elenco® Snap Circuits®
 
@@ -62,4 +61,4 @@ Kit badge: Beginner and Jr.
 The Spark Detectives, Chapter 1. Five short cases about one loop of
 electricity, snapped on a real board. A grown-up puts the batteries in.
 
-[Start Chapter 1](/builds/night-skate-cases)
+[Open the Project](/builds/night-skate-cases)

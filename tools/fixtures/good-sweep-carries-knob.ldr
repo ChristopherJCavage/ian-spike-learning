@@ -1,0 +1,35 @@
+0 Fixture: the clock's frame and crank. The green round brick (6143) is
+0 the knob, on a tan peg (6562) whose pin end sits in a round hole of the
+0 white wheel, so the knob spins on its own peg.
+0 Expected: clean. A sweep of the yellow axle carries the knob round
+0 with the wheel: it is `round: true` and its peg goes through its
+0 middle, so its spin changes nothing. Before, the knob read as a part
+0 riding on the wheel without being fixed to it, and the sweep failed.
+0 A second gear axle through the board, as in the clock, keeps the board
+0 a frame rather than a one-pivot finger (BARE TIP).
+0
+0 !LDRCHECK PIVOT 44294.dat +Z
+0 !LDRCHECK PIVOT 3705.dat +Z
+0 !LDRCHECK SWEEP 44294.dat +Z 360
+0
+1 15 0 0 0 1 0 0 0 1 0 0 0 1 92438.dat
+1 10 0 -24 -30 1 0 0 0 1 0 0 0 1 3703.dat
+1 0 -140 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 -60 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 60 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 140 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 14 0 -114 -10 0 0 1 1 0 0 0 1 0 39369.dat
+1 0 60 -134 -20 0 0 -1 0 1 0 1 0 0 3705.dat
+1 71 60 -134 10 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 60 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 60 -134 -50 1 0 0 0 1 0 0 0 1 46372.dat
+1 14 -120 -134 10 0 0 -1 0 1 0 1 0 0 44294.dat
+1 71 -120 -134 10 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 -120 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+1 0 -120 -134 -50 1 0 0 0 1 0 0 0 1 32270.dat
+1 71 -120 -134 30 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 -120 -134 50 1 0 0 0 1 0 0 0 1 3713.dat
+1 15 -120 -134 77.5 1 0 0 0 1 0 0 0 1 65834.dat
+1 19 -120 -114 95 0 0 -1 0 1 0 1 0 0 6562.dat
+1 288 -120 -114 119 1 0 0 0 0 1 0 -1 0 6143.dat
+0 STEP

@@ -1,0 +1,25 @@
+0 Fixture: two fingers that close into each other.
+0 Expected: problems. Each finger is keyed to its own motor, 80 LDU
+0 apart. Turned one at a time, either finger clears the other one, which
+0 is still open. MIRROR turns both at once, the way the claw closes, and
+0 by 20 degrees in the two tips meet in the middle.
+0
+0 !LDRCHECK PIVOT 18651.dat +Z
+0 !LDRCHECK SWEEP 18651.dat +Z -50 0 MIRROR
+0
+1 322 0 -40 160 0 0 1 1 0 0 0 1 0 32524.dat
+1 0 -60 -40 170 0 0 1 0 1 0 -1 0 0 61332.dat
+1 0 -20 -40 170 0 0 1 0 1 0 -1 0 0 61332.dat
+1 0 20 -40 170 0 0 1 0 1 0 -1 0 0 61332.dat
+1 0 60 -40 170 0 0 1 0 1 0 -1 0 0 61332.dat
+1 15 -40 -40 200 1 0 0 0 0 -1 0 -1 0 68488.dat
+1 15 40 -40 200 1 0 0 0 0 -1 0 -1 0 68488.dat
+1 0 -40 -40 260 0 0 1 0 1 0 -1 0 0 18651.dat
+1 71 -40 -40 260 0.906308 -0.422618 0 0.422618 0.906308 0 0 0 1 46372.dat
+1 322 -65.3571 14.3785 280 -0.906308 0 -0.422618 -0.422618 0 0.906308 0 1 0 32524.dat
+1 0 -48.4524 -21.8738 270 0 0 1 0 1 0 -1 0 0 61332.dat
+1 0 40 -40 260 0 0 1 0 1 0 -1 0 0 18651.dat
+1 71 40 -40 260 0.906308 0.422618 0 -0.422618 0.906308 0 0 0 1 46372.dat
+1 322 65.3571 14.3785 280 -0.906308 0 0.422618 0.422618 0 0.906308 0 1 0 32524.dat
+1 0 48.4524 -21.8738 270 0 0 1 0 1 0 -1 0 0 61332.dat
+0 STEP

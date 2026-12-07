@@ -1,0 +1,10 @@
+0 Fixture: a crank held on by friction, not keyed to the motor.
+0 Expected: problems. The black axle-pin's axle end is in the motor and
+0 its friction-pin end is in the yellow 3M beam. Every hole in that beam
+0 is round, so the beam is a stiff pivot on the pin. Push on it and the
+0 motor turns while the beam stays put. This was the grabber's crank.
+0
+1 15 0 -40 200 1 0 0 0 0 -1 0 -1 0 68488.dat
+1 0 0 -40 260 0 0 1 0 1 0 -1 0 0 18651.dat
+1 14 0 -40 280 -1 0 0 0 0 1 0 1 0 32523.dat
+0 STEP

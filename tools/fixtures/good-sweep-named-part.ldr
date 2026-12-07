@@ -1,0 +1,21 @@
+0 Fixture: the good-sweep-crank frame with a short azure 1x2 (60483) as
+0 the crank, and a witness axle at x = 60 that is the same black 4M
+0 (3705) as the crank's. Expected: clean.
+0 SWEEP names the crank, not its axle, so only the axle that crank is
+0 keyed to turns. `SWEEP 3705.dat` would turn the witness too, and
+0 nothing is keyed to that one -- the clock has three gear axles of one
+0 kind and only one carries the arm. The 1x2 reaches 29 LDU, short of
+0 the witness 60 away.
+0
+0 !LDRCHECK PIVOT 3705.dat +Z
+0 !LDRCHECK SWEEP 60483.dat +Z -180 180
+0
+1 322 0 0 0 0 0 1 1 0 0 0 1 0 32524.dat
+1 0 0 0 0 0 0 1 0 1 0 -1 0 0 3705.dat
+1 4 0 0 -25 1 0 0 0 1 0 0 0 1 3713.dat
+1 14 0 0 15 1 0 0 0 1 0 0 0 1 32123b.dat
+1 322 0 0 30 -1 0 0 0 0 1 0 1 0 60483.dat
+1 0 60 0 0 0 0 1 0 1 0 -1 0 0 3705.dat
+1 4 60 0 -25 1 0 0 0 1 0 0 0 1 3713.dat
+1 14 60 0 15 1 0 0 0 1 0 0 0 1 32123b.dat
+0 STEP

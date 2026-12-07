@@ -1,0 +1,18 @@
+0 Fixture: the second part of a build told in parts. Step 1 is the clock
+0 frame the first part left behind -- 7 pieces of 4 kinds, too much for one
+0 page -- and step 2 is a page of new parts on it.
+0 Expected: clean. `CARRIED 1` says step 1 is not a page of new parts, so
+0 the page budget skips it; the build-order and every other check still
+0 run on it. Without the line, step 1 fails PAGE BUDGET.
+0 !LDRCHECK CARRIED 1
+1 15 0 0 0 1 0 0 0 1 0 0 0 1 92438.dat
+1 10 0 -24 -30 1 0 0 0 1 0 0 0 1 3703.dat
+1 0 -140 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 -60 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 60 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 140 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 14 0 -114 -10 0 0 1 1 0 0 0 1 0 39369.dat
+0 STEP
+1 0 60 -34 0 0 0 -1 0 1 0 1 0 0 61332.dat
+1 25 60 -34 20 1 0 0 0 0 1 0 -1 0 15535.dat
+0 STEP
