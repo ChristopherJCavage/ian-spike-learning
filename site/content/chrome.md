@@ -2,8 +2,9 @@
 
 ## Header
 
-Wordmark: **Galaxy Moose Software** (moose mark) with the small label
-**STEM Builds**. No LEGO® word in the header.
+Wordmark: **Galaxy Moose Software** (moose mark). The header shows
+**STEM Builds**, then **Galaxy Moose Software** on one line, set a
+little smaller so it stays under the moose. No LEGO® word in the header.
 
 Nav (in order): Projects · Kits · How It's Made · About
 
@@ -64,8 +65,11 @@ Four layouts. The first three have a photo (Photo frame / Card), the kit
 badge on the photo, a Club-Ready or Home Build tag, the name, and one or
 two sentences. Compact is the short one, for the home page strip.
 
-- **Single:** links are Print the PDF · Click Through the Steps. Used for
-  a project of one.
+- **Single:** one link, Open the Project. It opens that project's page.
+  Print the PDF and Click Through the Steps live on the project page,
+  not on this card. A SPIKE™ project page also has the code blocks.
+  The Night Skate Cases has no PDF, so its page links Click Through
+  the Cases. Used for a project of one.
 - **Pair:** a "2 builds" tag next to the name, then one row per build (name
   and role) and an Open the Project button. The kit badge is the union of
   the builds. A build that mixes kit families shows one badge per family.
@@ -148,6 +152,7 @@ PDF is grayscale-friendly.
 
 ## Shared Small Strings
 
+- "See the Code Blocks"
 - "Print the PDF"
 - "Click Through the Steps"
 - "Open the Project"

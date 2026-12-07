@@ -25,10 +25,13 @@ NAV = [
 FOOTER = """
 <footer class="footer">
   <p class="links">Galaxy Moose Software · Everything on this site is free · <a href="/legal/">CC BY 4.0</a> · <a href="/legal/">Legal</a> · <a href="https://github.com/ChristopherJCavage/ian-spike-learning">GitHub</a></p>
-  <p class="fine">LEGO® is a trademark of the LEGO Group of companies which does not sponsor, authorize or endorse this site. SPIKE™, LEGO® Education, the Minifigure, and Technic® are trademarks of the LEGO Group. This site is unofficial.</p>
-  <p class="fine">Elenco® and Snap Circuits® are registered trademarks of Elenco Electronics, LLC, which does not sponsor, authorize or endorse this site.</p>
+  <p class="fine">LEGO® is a trademark of the <a href="https://www.lego.com/en-us/aboutus/lego-group">LEGO Group of companies</a> which does not sponsor, authorize or endorse this site. SPIKE™, LEGO® Education, the Minifigure, and Technic® are trademarks of the LEGO Group. This site is unofficial.</p>
+  <p class="fine">Elenco® and Snap Circuits® are registered trademarks of <a href="https://www.elenco.com/about-us/">Elenco Electronics, LLC</a>, which does not sponsor, authorize or endorse this site.</p>
 </footer>
 """
+
+# Public site token from Cloudflare Web Analytics. It is meant to be in the page.
+ANALYTICS = """<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "a891a11358cc44b289e2594b004eb9ab"}'></script><!-- End Cloudflare Web Analytics -->"""
 
 
 def page(path: str, title: str, description: str, active: str, main: str, image: str) -> None:
@@ -64,7 +67,7 @@ def page(path: str, title: str, description: str, active: str, main: str, image:
         <img class="brand-icon" src="/media/moose.png" alt="">
         <span class="brand-text">
           <span class="brand-mark">STEM Builds</span>
-          <span class="brand-sub">Galaxy Moose</span>
+          <span class="brand-sub">Galaxy Moose Software</span>
         </span>
       </a>
       <ol class="nav-list">
@@ -78,6 +81,7 @@ def page(path: str, title: str, description: str, active: str, main: str, image:
       {FOOTER}
     </div>
   </div>
+  {ANALYTICS}
 </body>
 </html>
 """
@@ -171,6 +175,10 @@ def copy_lessons() -> None:
             shutil.rmtree(steps)
         shutil.copytree(src / "renders", steps / "renders")
         shutil.copy2(src / "preview.html", steps / "index.html")
+        lesson = (steps / "index.html").read_text(encoding="utf-8")
+        if "cloudflareinsights.com/beacon.min.js" not in lesson:
+            lesson = lesson.replace("</body>", f"{ANALYTICS}\n</body>", 1)
+            (steps / "index.html").write_text(lesson, encoding="utf-8")
         if pdf_name and public_pdf:
             shutil.copy2(src / pdf_name, DIST / "builds" / slug / public_pdf)
         print(f"lesson {slug}")
@@ -260,12 +268,9 @@ def projects() -> None:
       <div class="photo-card taken"><img src="/media/chameleon-card.jpg" alt="The Chameleon Color-Match on our kitchen table, light on and eyes down."></div>
       <div class="card-copy">
         <h3>Chameleon Color-Match</h3>
-        <p>A chameleon that looks at a color and changes its back to match. Show it red and it flashes a warning instead of hiding.</p>
+        <p>Show it red, yellow, blue, or green blocks and it mimics the color.</p>
         {spike_badge()}
-        <div class="actions">
-          <a class="btn btn-primary" href="/builds/rainforest-chameleon/rainforest-chameleon.pdf">Print the PDF</a>
-          <a class="btn btn-ghost" href="/builds/rainforest-chameleon/steps/">Click Through the Steps</a>
-        </div>
+        <a class="btn btn-primary" href="/builds/rainforest-chameleon/">Open the Project</a>
       </div>
     </article>
     <article class="card">
@@ -274,10 +279,7 @@ def projects() -> None:
         <h3>Hot Press</h3>
         <p>A motor with big eyes brings a red press head down onto two plates of old wood and lifts it again. The wood stays thick. Red bricks and a red light stand in for the heat.</p>
         {spike_badge()}
-        <div class="actions">
-          <a class="btn btn-primary" href="/builds/hot-press/hot-press.pdf">Print the PDF</a>
-          <a class="btn btn-ghost" href="/builds/hot-press/steps/">Click Through the Steps</a>
-        </div>
+        <a class="btn btn-primary" href="/builds/hot-press/">Open the Project</a>
       </div>
     </article>
   </div>
@@ -289,7 +291,7 @@ def projects() -> None:
     <h3>The Night Skate Cases</h3>
     <p>The Spark Detectives, Chapter 1. Five short cases about one loop of electricity, snapped on a real board. A grown-up puts the batteries in.</p>
     {snap_badge()}
-    <a class="btn btn-primary" href="/builds/night-skate-cases/">Start Chapter 1</a>
+    <a class="btn btn-primary" href="/builds/night-skate-cases/">Open the Project</a>
   </div>
 </article>
 """
@@ -325,7 +327,11 @@ def mission() -> None:
       <h3>Seed Drone</h3>
       <p>The main build. A handheld drone with a color sensor underneath. When it sees red, a motor tips its tray and a seed rolls out.</p>
       <p class="facts">58 parts · 34 steps · Icon Blocks</p>
-      <a class="btn btn-primary" href="/builds/seed-drone/">Open the Build</a>
+      <div class="actions">
+        <a class="btn btn-primary" href="/builds/seed-drone/">Open the Build</a>
+        <a class="btn btn-ghost" href="/builds/seed-drone/seed-drone.pdf">Print the PDF</a>
+        <a class="btn btn-ghost" href="/builds/seed-drone/steps/">Click Through the Steps</a>
+      </div>
     </div>
   </article>
   <article class="card">
@@ -334,7 +340,11 @@ def mission() -> None:
       <h3>Rainforest Drop Zone</h3>
       <p>The companion build. A strip of forest with trees, a frog, a ranger, and a red band where the tree used to be. No electronics.</p>
       <p class="facts">17 parts · 9 steps · no program</p>
-      <a class="btn btn-primary" href="/builds/rainforest-drop-zone/">Open the Build</a>
+      <div class="actions">
+        <a class="btn btn-primary" href="/builds/rainforest-drop-zone/">Open the Build</a>
+        <a class="btn btn-ghost" href="/builds/rainforest-drop-zone/rainforest-drop-zone.pdf">Print the PDF</a>
+        <a class="btn btn-ghost" href="/builds/rainforest-drop-zone/steps/">Click Through the Steps</a>
+      </div>
     </div>
   </article>
 </div>
@@ -365,6 +375,7 @@ def build_page(
     drawn: str | None,
     body: str,
     image: str,
+    eyebrow: str = "",
 ) -> None:
     thumb = ""
     if drawn:
@@ -375,6 +386,7 @@ def build_page(
   <div class="split">
     <div class="build-copy">
       <div class="hero-rule" style="width:100%">
+        {f'<p class="eyebrow">{eyebrow}</p>' if eyebrow else ''}
         <h1>{title}</h1>
       </div>
       <div class="meta-row">{badge} {tag(kind)}</div>
@@ -398,15 +410,18 @@ def build_page(
 
 
 def builds() -> None:
-    pdf = lambda slug, note: (
-        f'<a class="btn btn-primary" href="/builds/{slug}/{slug}.pdf">Print the PDF</a>'
-        f'<a class="btn btn-ghost" href="/builds/{slug}/steps/">Click Through the Steps</a>',
-        f'<p class="pdf-note">{note}</p>',
-    )
-    seed_actions, seed_note = pdf("seed-drone", "41 pages · US Letter · print in color · 15 MB")
+    def pdf(slug: str, note: str, code: bool = False) -> tuple[str, str]:
+        code_btn = '<a class="btn btn-ghost" href="#code">See the Code Blocks</a>' if code else ""
+        actions = (
+            f"{code_btn}"
+            f'<a class="btn btn-primary" href="/builds/{slug}/{slug}.pdf">Print the PDF</a>'
+            f'<a class="btn btn-ghost" href="/builds/{slug}/steps/">Click Through the Steps</a>'
+        )
+        return actions, f'<p class="pdf-note">{note}</p>'
+    seed_actions, seed_note = pdf("seed-drone", "41 pages · US Letter · print in color · 15 MB", code=True)
     drop_actions, drop_note = pdf("rainforest-drop-zone", "10 pages · US Letter · print in color · 9 MB")
-    cham_actions, cham_note = pdf("rainforest-chameleon", "32 pages · US Letter · print in color · 16 MB")
-    hot_actions, hot_note = pdf("hot-press", "27 pages · US Letter · print in color · 15 MB")
+    cham_actions, cham_note = pdf("rainforest-chameleon", "32 pages · US Letter · print in color · 16 MB", code=True)
+    hot_actions, hot_note = pdf("hot-press", "27 pages · US Letter · print in color · 15 MB", code=True)
     mission_crumbs = '<p class="crumbs"><a href="/projects/">Projects</a> &gt; <a href="/projects/rainforest-seed-mission/">Rainforest Seed Mission</a> &gt; {name}</p>'
     one_crumbs = '<p class="crumbs"><a href="/projects/">Projects</a> &gt; {name}</p>'
 
@@ -428,6 +443,7 @@ def builds() -> None:
         f"""
         <h2>How It Works</h2>
         <p>A color sensor points down from under the body. When it sees red, a small motor tips the little tray on the tail and a loose red ball, the seed, rolls out. The big two-blade rotor on top spins when you flick it but isn't powered. The Small Hub only has two ports, and the sensor and the tray motor use both.</p>
+        <h2 id="code">The Code Blocks</h2>
         <figure class="photo-screenshot"><img src="/media/seed-drone-program.jpg" alt="The Seed Drone program in the SPIKE App, cropped to the blocks."></figure>
         <p>The program is one stack. When the sensor on port A sees red, the motor on port B turns a quarter turn to tip the tray, the hub plays a sound while the seed rolls out, and the motor turns back so the tray is level for the next one.</p>
         <h2>What You Need</h2>
@@ -473,11 +489,11 @@ def builds() -> None:
     build_page(
         "rainforest-chameleon",
         "Chameleon Color-Match",
-        "A chameleon that looks at a color and changes its back to match.",
+        "Show it red, yellow, blue, or green blocks and it mimics the color.",
         one_crumbs.format(name="Chameleon Color-Match"),
         spike_badge(),
         "club",
-        "A chameleon that looks at a color and changes its back to match. Show it red and it flashes a warning instead of hiding.",
+        "Show it red, yellow, blue, or green blocks and it mimics the color.",
         "54 parts · 26 steps · Icon Blocks · about one session",
         cham_actions,
         cham_note,
@@ -487,19 +503,21 @@ def builds() -> None:
         "/media/chameleon-drawn.png",
         f"""
         <h2>How It Works</h2>
-        <p>Its head, looking down, is the color sensor, and its back is the 3x3 light matrix. Between them they use both of the hub's ports, so there's no motor. Hold a colored pad under its head and its back lights the same color. That's a fair first explanation of camouflage. Hold a red pad under it and the back goes red anyway, because some animals shout "don't eat me" instead of hiding. It has ball-joint legs, round white eyes, and a tail that turns a corner.</p>
+        <p>Its head, looking down, is the color sensor, and its back is the 3x3 light matrix. Between them they use both of the hub's ports, so there's no motor. Show it a red, yellow, blue, or green block and its back lights the same color. It has ball-joint legs, round white eyes, and a tail that turns a corner.</p>
+        <h2 id="code">The Code Blocks</h2>
         <figure class="photo-screenshot"><img src="/media/chameleon-program.jpg" alt="The Chameleon program in the SPIKE App, cropped to the blocks."></figure>
-        <p>The program is four short stacks, one for each pad color, because Icon Blocks don't have an if-else. Each stack waits for its color and sets the matrix to match. Nothing turns the light off when the pad slides away, so the last color stays lit. That's how Icon Blocks work, not a mistake.</p>
+        <p>The program is four short stacks, one for each color, because Icon Blocks don't have an if-else. Each stack waits for its color and sets the matrix to match. Nothing turns the light off when the block slides away, so the last color stays lit.</p>
         <h2>What You Need</h2>
         {indicator(SPIKE_ROWS, "Small Hub (Essential)")}
         <ul>
           <li>One SPIKE™ Essential set: the Small Hub (charged), the color sensor, and the light matrix.</li>
           <li>A tablet or laptop with the official SPIKE™ App.</li>
-          <li>Five color pads, made ahead from the same box: one 2x4 tile each in blue, red, yellow, dark green, and azure, each on a plate so it slides.</li>
+          <li>Four color blocks, made ahead from the same box: one 2x4 tile each in red, yellow, blue, and green, each on a plate so it slides.</li>
         </ul>
         <p class="small">Small print: Original model, not one of the official SPIKE™ lesson units. It started as the club's first rainforest lesson.</p>
         """,
         "/media/chameleon-hero.jpg",
+        eyebrow="Project",
     )
     build_page(
         "hot-press",
@@ -517,19 +535,25 @@ def builds() -> None:
         "The Hot Press model on our kitchen table.",
         "/media/hot-press-drawn.png",
         f"""
+        <h2>Background</h2>
+        <p>Rainforests were the theme for Bioglow, the club's fall 2026 semester. The kids were looking for ways to save the rainforest. The coach and the kids chose reclaimed wood. The coach explained Superwood, wood made from recycled wood, and how a hot press is what strengthens it.</p>
+        <p>Ian was in charge of the hot press for that session. He came up with the idea and built a prototype. I used AI to make a simpler version and shared it with the coach as a general direction. The build the kids finished was still theirs. They took ideas from the version on this page, like the two poles that keep the press steady as it comes down.</p>
         <h2>How It Works</h2>
         <p>The motor sits high on a red tower, pinned by two pegs through its back. One peg in the motor's own hub is the crank. It pulls a blue beam, and the beam pushes a green plate down two black axles. The red brick under the plate is the press head. It stops just over the wood, so the motor never jams on it.</p>
+        <h2 id="code">The Code Blocks</h2>
         <figure class="photo-screenshot"><img src="/media/hot-press-program.jpg" alt="The Hot Press program in the SPIKE App, cropped to the blocks."></figure>
-        <p>The program is one stack. The 3x3 matrix turns red, the motor turns half a turn and the press comes down, the hub plays a sound, the motor turns half a turn more and the press goes back up, and the matrix turns green. The wood doesn't get thinner. The single thin plate in front of the press is the picture of wood after a real press. The red bricks, a red crystal, and the red matrix stand in for heat. Nothing is heated.</p>
+        <p>The program is one stack. The motor turns half a turn and the press comes down, the hub plays a sound, the motor turns half a turn more, and the press goes back up. The wood doesn't get thinner. The single thin plate in front of the press is the picture of wood after a real press. The red bricks and a red crystal stand in for heat.</p>
+        <p>There was a version of this that also had a 3x3 light matrix, and that one isn't shown. Plug the matrix into the hub's other port and the light can turn on and off with the motor.</p>
         <h2>What You Need</h2>
         {indicator(SPIKE_ROWS, "Small Hub (Essential)")}
         <ul>
-          <li>One SPIKE™ Essential set: the Small Hub (charged), one small motor, and the light matrix.</li>
+          <li>One SPIKE™ Essential set: the Small Hub (charged) and one small motor.</li>
           <li>A tablet or laptop with the official SPIKE™ App. Essential runs the program from the tablet, so keep it connected while kids play.</li>
         </ul>
         <p class="small">Small print: Original model, not one of the official SPIKE™ lesson units.</p>
         """,
         "/media/hot-press-hero.jpg",
+        eyebrow="Project",
     )
     build_page(
         "night-skate-cases",
@@ -566,6 +590,7 @@ def builds() -> None:
         <p class="small">Small print: Original lessons, not one of the official Snap Circuits® lessons.</p>
         """,
         "/media/night-skate-hero.jpg",
+        eyebrow="Project",
     )
 
 
@@ -705,14 +730,14 @@ def legal() -> None:
   </div>
 </header>
 <section class="prose">
-  <p>LEGO® is a trademark of the LEGO Group of companies which does not sponsor, authorize or endorse this site. SPIKE™, LEGO® Education, the Minifigure, and Technic® are trademarks of the LEGO Group.</p>
-  <p>Elenco® and Snap Circuits® are registered trademarks of Elenco Electronics, LLC, which does not sponsor, authorize or endorse this site.</p>
+  <p>LEGO® is a trademark of the <a href="https://www.lego.com/en-us/aboutus/lego-group">LEGO Group of companies</a> which does not sponsor, authorize or endorse this site. SPIKE™, LEGO® Education, the Minifigure, and Technic® are trademarks of the LEGO Group.</p>
+  <p>Elenco® and Snap Circuits® are registered trademarks of <a href="https://www.elenco.com/about-us/">Elenco Electronics, LLC</a>, which does not sponsor, authorize or endorse this site.</p>
   <p>I've read the LEGO Group's <a href="https://www.lego.com/en-us/legal/notices-and-policies/fair-play">Fair Play guidelines</a> for fan sites and I'm trying to follow them. In practice that means:</p>
   <ul>
     <li>The LEGO logo does not appear anywhere on this site.</li>
     <li>I use the word LEGO® only as an adjective, in the running text, with the ® mark, and I don't put it in the site's address or make it look like a brand of my own.</li>
     <li>There are no official product photos, box art, or scans of official building instructions here. Every picture is a rendering of my own model made with free software, a photo of that model on our kitchen table, a story drawing made with an AI image tool, or a screenshot of one of my own programs in the SPIKE™ App, cropped to the blocks. The story drawings star our own animal characters, not minifigures. The SPIKE™ App and its blocks are the LEGO Group's copyright.</li>
-    <li>Every model on this site is my own design. None of them is one of the official SPIKE™ lesson units, and nothing here is sold. The Snap Circuits® lessons are my own too. Elenco's manuals are linked, not copied.</li>
+    <li>Every model on this site is my own design. None of them is one of the official SPIKE™ lesson units, and nothing here is sold. The Snap Circuits® lessons are my own too. Elenco®'s manuals are not copied. The Kits page links to the official product pages.</li>
   </ul>
   <p>If you work for the LEGO Group or Elenco and think I've gotten something wrong, email <a href="mailto:cjcavage@gmail.com">cjcavage@gmail.com</a> and I'll fix it.</p>
   <h2>License for the Builds</h2>
@@ -727,13 +752,13 @@ def legal() -> None:
     <li><a href="https://www.leocad.org/">LeoCAD</a>, the editor and renderer for every step picture here. GNU General Public License, version 2.</li>
     <li>The <a href="https://www.ldraw.org/">LDraw parts library</a>, the part geometry those renders are built from. Creative Commons Attribution 2.0. LDraw.org states that rendered instruction images are not covered by the parts' copyright. LDraw is a trademark of the Estate of James Jessiman.</li>
     <li><a href="https://cursor.com">Cursor</a> and <a href="https://www.anthropic.com">Anthropic</a>'s Claude models, which I use to write the models and the Python. See <a href="/how/">How It's Made</a>.</li>
-    <li>Python is a trademark of the Python Software Foundation. Naming the language does not need a symbol on every use.</li>
+    <li>Python is a trademark of the Python Software Foundation.</li>
     <li>Grok is a trademark of xAI. Claude and Anthropic are trademarks of Anthropic, PBC. Anthropic's guidelines say to name Claude in plain text, without a trademark symbol.</li>
     <li>The typeface Poppins, under the <a href="https://openfontlicense.org/">SIL Open Font License</a>.</li>
-    <li>Hosted on Cloudflare.</li>
+    <li>Hosted on <a href="https://www.cloudflare.com/">Cloudflare</a>.</li>
   </ul>
   <h2>Privacy</h2>
-  <p>This is a static site. There are no accounts, no comments, no forms, no advertising, and I don't run analytics or set cookies. Cloudflare, which serves the pages, keeps the ordinary server logs any host keeps. If you email me, I have your email. That's all. The photos have their location and camera data stripped before they're published, and nobody's face is in them.</p>
+  <p>This is a static site. There are no accounts, no comments, no forms, no advertising, and I don't set cookies. <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> counts page views and which pages are opened. It does not set a cookie. Cloudflare, which serves the pages, also keeps the ordinary server logs any host keeps. If you email me, I have your email. The photos have their location and camera data stripped before they're published, and nobody's face is in them.</p>
   <h2>Not Affiliated With the School</h2>
   <p>The Contemporary Chinese School of Arizona is mentioned because that's where the Club-Ready builds get used. This is my personal site, and nothing on it is an official statement from the school.</p>
 </section>

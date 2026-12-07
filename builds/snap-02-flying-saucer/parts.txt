@@ -4,6 +4,13 @@
 1 | grid-big | - | Base grid | sc100
 1 | B1 | B1 | Battery holder (2 AA) | sc100
 1 | S2 | S2 | Press switch | both
+1 | L1 | L1 | 3 V lamp | sc100
 1 | M1 | M1 | Motor | sc100
-3 | wire3 | 3 | 3-snap wire | both
+2 | wire1 | 1 | 1-snap wire | sc100
+6 | wire3 | 3 | 3-snap wire | both
 1 | fan1 | - | Fan blade | sc100
+1 | B3B | B3B | Battery holder (3 AA) | scb20
+2 | S1 | S1 | Slide switch | both
+1 | D10 | D10 | Red/yellow LED | scb20
+1 | L4 | L4 | Lamp (white) | scb20
+1 | M7 | M7 | Light motor | scb20

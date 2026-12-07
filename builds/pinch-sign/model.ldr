@@ -1,0 +1,44 @@
+0 Pinch Sign
+0 Name: model.ldr
+0 Author: ian-spike-learning
+0 !LICENSE Licensed as content of this repo; parts from LDraw library
+0 !LDRCHECK GROUND 8
+0 !LDRCHECK FRONT +Z
+
+0 // A sign for Pinch to drive up to. The red face sits at the height of
+0 // the colour sensor on the robot, about 84 mm up. The red ball in front
+0 // is not clicked on. Pinch's cups close on it when the sensor reads red.
+0 //
+0 // +Y is down. The plate's underside is y=8, same as the drop zone.
+0 // Nothing here is in the grabber, so the robot and the sign can be on
+0 // the table together. The two red 2x4 tiles are the drop zone's, so
+0 // this sign uses red bricks instead.
+
+0 // Step 1 -- the ground.
+1 15 0 0 0 0 0 1 0 1 0 -1 0 0 92438.dat
+0 STEP
+
+0 // Step 2 -- two feet, holes pointing forward.
+1 25 -20 -24 74 1 0 0 0 1 0 0 0 1 3700.dat
+1 25 20 -24 74 1 0 0 0 1 0 0 0 1 3700.dat
+0 STEP
+
+0 // Step 3 -- left post. Bottom hole through the foot.
+1 26 -20 -114 54 1 0 0 0 0 -1 0 1 0 64290.dat
+1 0 -20 -14 64 0 0 1 0 1 0 -1 0 0 61332.dat
+0 STEP
+
+0 // Step 4 -- right post.
+1 26 20 -114 54 1 0 0 0 0 -1 0 1 0 64290.dat
+1 0 20 -14 64 0 0 1 0 1 0 -1 0 0 61332.dat
+0 STEP
+
+0 // Step 5 -- the red sign, on the posts, facing the robot.
+1 4 0 -194 42 1 0 0 0 0 1 0 -1 0 39789.dat
+1 0 -20 -194 40 0 0 1 0 1 0 -1 0 0 61332.dat
+1 0 20 -194 40 0 0 1 0 1 0 -1 0 0 61332.dat
+0 STEP
+
+0 // Step 6 -- the ball, set on the plate. Not clicked on.
+1 4 0 -25 -20 1 0 0 0 1 0 0 0 1 54821.dat
+0 STEP

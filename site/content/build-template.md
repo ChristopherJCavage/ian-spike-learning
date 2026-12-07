@@ -15,12 +15,13 @@ facts come from the build's `README.md`, `parts.txt`, `model.ldr`, and
 3. **Facts row.** `{parts} parts · {steps} steps · {program type}`, then
    either "about one session" (Club-Ready) or who builds the hard part
    (a Home Build).
-4. **Get It.** Print the PDF (print notes underneath) and Click Through
-   the Steps.
-5. **How It Works.** The mechanism in plain words, then the program
-   picture and two or three sentences on the code. The picture is a
-   screenshot of the program from the SPIKE™ App on the iPad, cropped to
-   the blocks, in slot `photos/<slug>/program` (Screenshot treatment).
+4. **Get It.** See the Code Blocks, when the build has a program. Then
+   Print the PDF (print notes underneath) and Click Through the Steps.
+5. **Background,** when the club story matters, then **How It Works.**
+   The mechanism in plain words, then a heading, The Code Blocks, the
+   program picture, and two or three sentences on the code. The picture
+   is a screenshot of the program from the SPIKE™ App on the iPad, cropped
+   to the blocks, in slot `photos/<slug>/program` (Screenshot treatment).
    Scenery builds use "What's on It" instead and have no program.
 6. **What You Need.** The kit indicator for the build's family. A SPIKE™
    build also lists the hub (charged) and the SPIKE™ App. Anything to make
