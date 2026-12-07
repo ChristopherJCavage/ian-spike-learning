@@ -16,6 +16,10 @@ An optional `parts.md` makes the build a deck of parts, each its own
 folder with its own model, steps and cards, played one after another in
 one preview (see `parse_parts`).
 
+An optional `lesson.md` in a part (or a single build) adds 2-4 worked-
+example pages between "Meet the gears" and the challenge cards: a
+character avatar, a short line of copy, and a static SVG diagram.
+
     python3 tools/pages.py check builds/mining-drill-truck
     python3 tools/pages.py preview builds/mining-drill-truck
     python3 tools/pages.py pdf builds/mining-drill-truck
@@ -41,7 +45,27 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 LEOCAD = Path("/Applications/LeoCAD.app/Contents/MacOS/LeoCAD")
-CHROME = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+
+
+def _find_chrome() -> Path:
+    """Mac app bundle first (Chris's machine), then common Linux binaries."""
+    mac = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+    if mac.is_file():
+        return mac
+    for name in ("google-chrome-stable", "google-chrome", "chromium-browser", "chromium"):
+        found = shutil_which(name)
+        if found:
+            return Path(found)
+    return mac
+
+
+def shutil_which(cmd: str) -> str | None:
+    from shutil import which
+
+    return which(cmd)
+
+
+CHROME = _find_chrome()
 VIEWPOINTS = {"front", "back", "left", "right", "top", "bottom", "home"}
 
 # Render recipe. The job of a step page is to answer one question for a
@@ -262,6 +286,76 @@ def parse_parts(path: Path) -> list[Part]:
             continue
         rows.append(Part(int(cells[0]), cells[1], cells[2].strip().strip('"')))
     return rows
+
+
+@dataclass
+class LessonPage:
+    number: int
+    who: str
+    title: str
+    copy: str
+    diagram: str
+
+
+CAST_FILES = {
+    "sully": "cast-sully.png",
+    "tika": "cast-tika.png",
+    "pip": "cast-pip.png",
+    "coco": "cast-coco.png",
+}
+
+LESSON_DIAGRAMS = {
+    "push",
+    "thirds",
+    "home",
+    "pass",
+    "still3",
+    "tan9",
+    "stuck",
+    "sameway",
+    "ninth",
+}
+
+
+def parse_lesson(path: Path) -> list[LessonPage]:
+    """Worked-example pages before the cards.
+
+    page | who | title | copy | diagram
+    """
+    if not path.is_file():
+        return []
+    rows: list[LessonPage] = []
+    in_fence = False
+    for line in path.read_text().splitlines():
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if not in_fence or "|" not in line:
+            continue
+        if line.lower().lstrip().startswith("page"):
+            continue
+        cells = [c.strip() for c in line.split("|")]
+        cells = [c for c in cells if c != ""]
+        if len(cells) < 5 or not cells[0].isdigit():
+            continue
+        rows.append(
+            LessonPage(
+                number=int(cells[0]),
+                who=cells[1].strip(),
+                title=cells[2].strip().strip('"'),
+                copy=cells[3].strip().strip('"'),
+                diagram=cells[4].strip().lower(),
+            )
+        )
+    return rows
+
+
+def _deck_root(build: Path) -> Path:
+    """A part folder's parent when that parent has `parts.md`, else `build`."""
+    parent = build.parent
+    if (parent / "parts.md").is_file():
+        return parent
+    return build
 
 
 def parse_story(path: Path) -> list[Slide]:
@@ -780,6 +874,7 @@ def check_deck(build: Path, parts: list[Part]) -> int:
     _contiguous([p.number for p in parts], "parts.md", problems)
     first = 1
     cards = 0
+    lesson_n = 0
     for part in parts:
         folder = build / part.folder
         if not (folder / "model.ldr").is_file():
@@ -788,13 +883,14 @@ def check_deck(build: Path, parts: list[Part]) -> int:
         if check_build(folder, first_card=first):
             problems.append(f"part {part.number} ({part.folder}) has problems, above")
         n = len(parse_challenges(folder / "challenges.md"))
+        lesson_n += len(parse_lesson(folder / "lesson.md"))
         first += n
         cards += n
         print()
     print(f"{build}")
     if slides:
         print(f"  story.md     {len(slides)} slides before part 1")
-    print(f"  parts.md     {len(parts)} parts, {cards} cards")
+    print(f"  parts.md     {len(parts)} parts, {lesson_n} lesson pages, {cards} cards")
     if problems:
         print(f"\n{len(problems)} problem(s)")
         for p in problems:
@@ -820,6 +916,7 @@ def check_build(build: Path, first_card: int = 1) -> int:
 
     problems: list[str] = []
     slides = check_story(build, problems)
+    lessons = check_lesson(build, problems)
     _contiguous([s.number for s in steps], "steps.md", problems)
     _contiguous([s.number for s in screens], "screens.md", problems)
     if len(steps) != len(screens):
@@ -881,6 +978,8 @@ def check_build(build: Path, first_card: int = 1) -> int:
     print(f"  screens.md   {len(screens)} rows")
     print(f"  model.ldr    {n_meta} STEP, parts through {max_part}")
     print(f"  renders/     {len(renders)} step PNGs")
+    if lessons:
+        print(f"  lesson.md    {len(lessons)} pages before the cards")
     if cards:
         print(f"  challenges.md  {len(cards)} cards")
     if problems:
@@ -895,6 +994,37 @@ def check_build(build: Path, first_card: int = 1) -> int:
 def _esc(s: str) -> str:
     return html.escape(s, quote=True)
 
+
+LESSON_CSS = """
+  /* Worked-example lesson pages between Meet the gears and the cards. */
+  .lesson { background: #fffdf6; }
+  .card-kind.lesson-badge { background: #8a6d1f; min-width: 120px; }
+  .lesson-body { flex: 1 1 auto; min-height: 0; display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); gap: 24px;
+    align-items: stretch; margin-top: 8px; }
+  .lesson-who { background: #fff8e8; border-radius: 18px; padding: 16px 18px;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    min-height: 0; overflow: auto; }
+  .lesson-cast { width: min(42%, 160px); aspect-ratio: 1; object-fit: cover;
+    border-radius: 50%; background: #fff; border: 4px solid #e6cf8f; }
+  .lesson-cast.missing { display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: #8a6d1f; }
+  .lesson-name { margin: 0; font-size: 22px; font-weight: 800; color: #8a6d1f; }
+  .lesson-copy { margin: 0; font-size: clamp(16px, 2.4vh, 22px); line-height: 1.35;
+    text-align: center; }
+  .lesson-art { min-width: 0; min-height: 0; display: flex; align-items: center;
+    justify-content: center; background: #fbfaf5; border-radius: 18px; padding: 12px; }
+  .lesson-svg { width: 100%; height: 100%; max-height: 100%; }
+  @media (max-width: 900px) {
+    .lesson-body { grid-template-columns: minmax(0, 1fr); }
+    .lesson-who { max-height: 34%; flex-direction: row; flex-wrap: wrap;
+      justify-content: center; }
+    .lesson-cast { width: 72px; }
+  }
+  @media print {
+    .lesson { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+"""
 
 
 CARD_CSS = '\n  /* Challenge cards: a question page, then an answer page. */\n  .challenge header h1 { font-size: clamp(20px, 3.2vh, 34px); }\n  .challenge header h1.small { font-size: clamp(16px, 2.4vh, 24px); color: #444; }\n  .kind-guess .card-kind { background: #5e60ce; }\n  .kind-try .card-kind { background: #f08a3c; }\n  .kind-why .card-kind { background: #2a9d8f; }\n  .kind-stretch .card-kind { background: #e5679f; }\n  .card-kind.answer-badge { background: #e63946; }\n  .qmark { font-size: 60px; font-weight: 900; color: #f4a261; line-height: 1;\n    animation: bob 1.6s ease-in-out infinite; }\n  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-8deg); }\n    50% { transform: translateY(-10px) rotate(8deg); } }\n  .qbody { flex: 1 1 auto; min-height: 0; display: grid;\n    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; align-items: center; }\n  .qart { min-height: 0; height: 100%; display: flex; flex-direction: column;\n    align-items: center; justify-content: center; gap: 12px; }\n  .qart > .qpic { flex: 1 1 auto; min-height: 0; }\n  .gear-strip { flex: none; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }\n  .gear-card { margin: 0; display: flex; flex-direction: column; align-items: center;\n    background: #fbfaf5; border-radius: 16px; padding: 8px 12px 6px; }\n  .gear-card { justify-content: flex-end; }\n  .gear-card img { height: calc(min(22vh, 170px) * var(--s, 1)); width: auto; }\n  .gear-card figcaption { font-size: 20px; text-align: center; }\n  .gear-role { display: block; font-size: 15px; font-weight: 800; color: #5e60ce;\n    text-transform: uppercase; letter-spacing: .06em; }\n  .gear-card figcaption b { font-size: 34px; color: #e63946; }\n  .gear-card.big { padding: 14px 18px 10px; }\n  .gear-card.big img { height: calc(min(40vh, 280px) * var(--s, 1)); width: auto; }\n  .gear-card.big figcaption { font-size: 26px; }\n  .gear-card.big figcaption b { font-size: 48px; }\n  .gear-missing { width: 96px; height: 72px; display: flex; align-items: center; justify-content: center;\n    font-size: 28px; font-weight: 800; background: #eee; border-radius: 50%; }\n  .meet-row { flex: 1 1 auto; min-height: 0; display: flex; gap: 18px; align-items: center;\n    justify-content: center; flex-wrap: wrap; }\n  .meet-note { flex: none; text-align: center; font-size: 22px; margin: 8px 0; }\n  .card-kind.meet-badge { background: #2a9d8f; }\n  .qpic { max-width: 100%; max-height: 100%; object-fit: contain; }\n  .qpic.dial { width: min(100%, 44vh); height: auto; }\n  .wiggle { animation: wiggle 3.2s ease-in-out infinite; }\n  @keyframes wiggle { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }\n  .guess { background: #f4f1ff; border-radius: 22px; padding: 20px 22px; }\n  .guess-title { font-size: 28px; font-weight: 800; margin: 0 0 14px; }\n  .chips { display: flex; flex-wrap: wrap; gap: 12px; }\n  .chip { --chip: #5e60ce; border: 4px solid var(--chip); background: #fff; color: #111;\n    font: 800 26px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; min-width: 60px; height: 60px;\n    border-radius: 30px; cursor: pointer; transition: transform .15s; }\n  .chip:hover { transform: scale(1.08); }\n  .chip.picked { background: var(--chip); color: #fff; transform: scale(1.15); animation: pop .35s; }\n  @keyframes pop { 0% { transform: scale(.8); } 60% { transform: scale(1.3); } 100% { transform: scale(1.15); } }\n  .chips.big .chip { height: 88px; border-radius: 22px; padding: 0 24px; display: flex;\n    align-items: center; gap: 12px; font-size: 26px; }\n  .chip svg { width: 46px; height: 46px; pointer-events: none; }\n  .chip span { pointer-events: none; }\n  .chip.way { --chip: #4ea8de; } .chip.yes { --chip: #2a9d8f; } .chip.no { --chip: #e63946; }\n  .chip.said { --chip: #f08a3c; padding: 0 22px; border-radius: 22px; }\n  .say-bubble { display: flex; flex-direction: column; gap: 14px; align-items: flex-start;\n    font-size: 24px; font-weight: 700; }\n  .say-bubble > span { background: #fff; border: 3px solid #f08a3c; border-radius: 22px;\n    padding: 14px 20px; position: relative; }\n  .guess-said { min-height: 1.4em; font-size: 22px; font-weight: 800; color: #5e60ce; margin: 14px 0 0; }\n  .your-guess { margin: 6px 0 0; font-size: 20px; font-weight: 800; color: #5e60ce; min-height: 1.2em; }\n  .abody { flex: 1 1 auto; min-height: 0; display: grid;\n    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; margin-top: 6px; }\n  .play { min-height: 0; display: flex; flex-direction: column; gap: 10px; }\n  .toys { flex: 1 1 auto; min-height: 0; display: flex; gap: 12px; }\n  .toy { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column;\n    align-items: center; justify-content: center; background: #fbfaf5; border-radius: 18px; padding: 8px; }\n  .toy-stack { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }\n  .toys:has(.toy-stack) > .toy[data-kind="machine"] { flex-grow: 1.8; }\n  .toy img.shot { max-width: 100%; max-height: 100%; object-fit: contain; width: auto; }\n  .toy-svg { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; }\n  .toy-caption { font-size: 17px; font-weight: 700; margin: 2px 0; text-align: center; }\n  .toy-count { font-size: 18px; text-align: center; min-height: 1.3em; }\n  .toy-verdict { font-size: 24px; font-weight: 900; min-height: 1.3em; }\n  .toy-verdict.jam { color: #e63946; } .toy-verdict.miss { color: #4ea8de; } .toy-verdict.fit { color: #2a9d8f; }\n  .toy-controls, .fit-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center;\n    justify-content: center; }\n  .go { font: 700 18px "Helvetica Neue", Helvetica, Arial, sans-serif; padding: 12px 18px;\n    border: 0; border-radius: 14px; cursor: pointer; color: #fff; background: #2a9d8f; }\n  .go.home { background: #5e60ce; } .go.reset { background: #8d8d8d; } .go.fitpick { background: #f08a3c; }\n  .go.fitpick.on { outline: 4px solid #222; }\n  .go:disabled { opacity: .45; cursor: default; }\n  .turns { font-size: 22px; margin-left: 6px; }\n  .turn-arrow { opacity: 0; transition: opacity .5s; }\n  .moved .turn-arrow { opacity: 1; }\n  .explain { min-height: 0; overflow: auto; background: #fff8e8; border-radius: 18px; padding: 14px 18px; }\n  .explain h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .07em; color: #8a6d1f; margin: 8px 0 4px; }\n  .explain ul { padding-left: 20px; margin: 4px 0 10px; }\n  .explain li, .explain p { margin: 4px 0; font-size: 16px; line-height: 1.4; }\n  .toy-svg circle, .toy-svg polygon { transform-box: fill-box; transform-origin: center; }\n  .lit { animation: pop .45s; }\n  .star { transform-box: fill-box; transform-origin: center; }\n  .star.home { animation: starspin 1s ease-out; }\n  @keyframes starspin { 0% { transform: scale(1) rotate(0); } 45% { transform: scale(2) rotate(200deg); }\n    100% { transform: scale(1) rotate(360deg); } }\n  .jam { animation: shake .4s; }\n  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); }\n    75% { transform: translateX(5px); } }\n  .confetti { position: fixed; width: 11px; height: 11px; border-radius: 3px; pointer-events: none;\n    z-index: 10; animation: fly 1.2s ease-out forwards; }\n  @keyframes fly { to { transform: translate(var(--dx), var(--dy)) rotate(600deg); opacity: 0; } }\n  @media (max-width: 900px) {\n    .qbody, .abody { grid-template-columns: minmax(0, 1fr); }\n  }\n  @media print {\n    .toy-controls, .fit-controls { display: none !important; }\n    .qmark, .wiggle { animation: none !important; }\n  }\n'
@@ -1068,6 +1198,494 @@ def _gear_figures(build: Path, parts: list, big: bool = False, rel: str = "") ->
             f"<figcaption><b>{teeth}</b> teeth{tag}</figcaption></figure>"
         )
     return "".join(figs)
+
+
+# Static lesson diagrams. Same tooth pitch as the toy clocks (K pixels per
+# tooth of pitch radius), drawn once into the HTML so the PDF shows them too.
+_LESSON_K = 2.0
+_LESSON_FILL = {12: "#2b2b2b", 20: "#d4a76a", 28: "#a3a8ad", 36: "#2b2b2b"}
+_LESSON_HI = "#f4a261"
+_LESSON_PUSH = "#e63946"
+_SAME_WAY = "#2a9d8f"
+_OTHER_WAY = "#9b5de5"
+
+
+def _lesson_at(r: float, deg: float) -> tuple[float, float]:
+    a = math.radians(deg)
+    return r * math.sin(a), -r * math.cos(a)
+
+
+def _lesson_gear_path(teeth: int, r: float) -> str:
+    k = _LESSON_K
+    ro, ri, step = r + 2 * k, r - 2.4 * k, 360 / teeth
+    pts: list[str] = []
+    for i in range(teeth):
+        c = i * step
+        for rr, dd in ((ri, -0.32), (ro, -0.14), (ro, 0.14), (ri, 0.32)):
+            x, y = _lesson_at(rr, c + dd * step)
+            pts.append(f"{'L' if pts else 'M'}{x:.2f},{y:.2f}")
+    return "".join(pts) + "Z"
+
+
+def _lesson_hi_teeth(
+    cx: float, cy: float, teeth: int, which: range, fill: str, phase_deg: float = 0.0
+) -> str:
+    """Paint a contiguous run of teeth on top of an already-drawn gear."""
+    r = teeth * _LESSON_K
+    k = _LESSON_K
+    ro, ri, step = r + 2 * k, r - 2.4 * k, 360 / teeth
+    pts: list[str] = []
+    for i in which:
+        c = i * step
+        for rr, dd in ((ri, -0.32), (ro, -0.14), (ro, 0.14), (ri, 0.32)):
+            x, y = _lesson_at(rr, c + dd * step)
+            pts.append(f"{'L' if pts else 'M'}{x:.2f},{y:.2f}")
+    if not pts:
+        return ""
+    return (
+        f'<g transform="translate({cx:.1f} {cy:.1f}) rotate({phase_deg:.2f})">'
+        f'<path d="{"".join(pts)}Z" fill="{fill}" stroke="#111" '
+        f'stroke-width="0.8" opacity="0.92"/></g>'
+    )
+
+
+def _lesson_gear(
+    cx: float,
+    cy: float,
+    teeth: int,
+    *,
+    fill: str | None = None,
+    hi_teeth: range | None = None,
+    hi_fill: str = _LESSON_HI,
+    label: bool = True,
+    phase_deg: float = 0.0,
+) -> str:
+    r = teeth * _LESSON_K
+    body = _LESSON_FILL.get(teeth, "#666") if fill is None else fill
+    ink = "#3b2a12" if teeth == 20 else "#fff"
+    bits = [
+        f'<g transform="translate({cx:.1f} {cy:.1f}) rotate({phase_deg:.2f})">',
+        f'<path d="{_lesson_gear_path(teeth, r)}" fill="{body}" stroke="#111" '
+        f'stroke-width="1.2"/>',
+        f'<circle r="{r * 0.58:.1f}" fill="none" stroke="rgba(255,255,255,.28)" '
+        f'stroke-width="2"/>',
+        "</g>",
+    ]
+    if hi_teeth is not None:
+        bits.append(_lesson_hi_teeth(cx, cy, teeth, hi_teeth, hi_fill, phase_deg))
+    if label:
+        bits.append(
+            f'<text x="{cx:.1f}" y="{cy + max(5, r * 0.12):.1f}" text-anchor="middle" '
+            f'font-size="{max(14, r * 0.38):.0f}" font-weight="800" fill="{ink}" '
+            f'font-family="Helvetica, Arial, sans-serif">{teeth}</text>'
+        )
+    return "\n".join(bits)
+
+
+def _lesson_arrow(cx: float, cy: float, r: float, cw: bool, color: str) -> str:
+    a0, a1 = (-40, 40) if cw else (40, -40)
+    x0, y0 = _lesson_at(r, a0)
+    x1, y1 = _lesson_at(r, a1)
+    sweep = 1 if cw else 0
+    t = math.radians(a1)
+    s = 1 if cw else -1
+    tx, ty = s * math.cos(t), s * math.sin(t)
+    nx, ny = math.sin(t), -math.cos(t)
+    pts = (
+        f"{x1 + tx * 10:.1f},{y1 + ty * 10:.1f} "
+        f"{x1 + nx * 7:.1f},{y1 + ny * 7:.1f} "
+        f"{x1 - nx * 7:.1f},{y1 - ny * 7:.1f}"
+    )
+    return (
+        f'<g transform="translate({cx:.1f} {cy:.1f})">'
+        f'<path d="M{x0:.1f},{y0:.1f} A{r:.1f},{r:.1f} 0 0 {sweep} {x1:.1f},{y1:.1f}" '
+        f'fill="none" stroke="{color}" stroke-width="4" stroke-linecap="round"/>'
+        f'<polygon points="{pts}" fill="{color}"/></g>'
+    )
+
+
+def _lesson_push_mark(x0: float, y0: float, x1: float, y1: float) -> str:
+    """A wide pill at the mesh so the word 'push' is never clipped."""
+    mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+    w, h = 52, 22
+    return (
+        f'<rect x="{mx - w / 2:.1f}" y="{my - h / 2:.1f}" width="{w}" height="{h}" '
+        f'rx="11" fill="{_LESSON_PUSH}" stroke="#7a1218" stroke-width="1"/>'
+        f'<text x="{mx:.1f}" y="{my + 5:.1f}" text-anchor="middle" font-size="13" '
+        f'font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">'
+        f"push</text>"
+    )
+
+
+def _lesson_caption(
+    x: float,
+    y: float,
+    text: str,
+    *,
+    size: int = 13,
+    fill: str = "#444",
+    anchor: str = "middle",
+) -> str:
+    return (
+        f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" font-size="{size}" '
+        f'font-weight="700" fill="{fill}" font-family="Helvetica, Arial, sans-serif">'
+        f"{_esc(text)}</text>"
+    )
+
+
+def lesson_diagram_svg(name: str) -> str:
+    """Inline SVG for one lesson diagram key. Unknown keys draw a blank."""
+    k = _LESSON_K
+    if name == "push":
+        # 12 next to 36, arrows opposite, one push mark. Extra pad so the
+        # turn arrows and foot captions stay inside the viewBox.
+        ra, rb = 12 * k, 36 * k
+        pad_x, pad_top, foot = 36, 28, 44
+        cy = pad_top + rb
+        gap = 56  # room for the push pill between the gears
+        xa = pad_x + ra
+        xb = xa + ra + gap + rb
+        w = xb + rb + pad_x
+        h = cy + rb + foot
+        body = (
+            _lesson_gear(xa, cy, 12, phase_deg=0)
+            + _lesson_gear(xb, cy, 36, phase_deg=180 / 36)
+            + _lesson_arrow(xa, cy, ra + 14, True, _SAME_WAY)
+            + _lesson_arrow(xb, cy, rb + 14, False, _OTHER_WAY)
+            + _lesson_push_mark(xa + ra + 4, cy, xb - rb - 4, cy)
+            + _lesson_caption(xa, cy + rb + 28, "knob · clock way", size=14, fill=_SAME_WAY)
+            + _lesson_caption(xb, cy + rb + 28, "arm · other way", size=14, fill=_OTHER_WAY)
+        )
+        return (
+            f'<svg viewBox="0 0 {w:.0f} {h:.0f}" class="lesson-svg" role="img" '
+            f'aria-label="one push flips the turn">{body}</svg>'
+        )
+
+    if name in ("thirds", "still3"):
+        # Big 36 with three groups of 12 highlighted; small 12 on the left.
+        r = 36 * k
+        ra = 12 * k
+        pad_x, pad_top, foot = 24, 20, 58 if name == "still3" else 44
+        gap = 56
+        xa = pad_x + ra
+        cx = xa + ra + gap + r
+        cy = pad_top + r
+        w = cx + r + pad_x
+        h = cy + r + foot
+        colors = ("#f4a261", "#e9c46a", "#2a9d8f")
+        body = [_lesson_gear(cx, cy, 36, label=False)]
+        for g, col in enumerate(colors):
+            body.append(_lesson_hi_teeth(cx, cy, 36, range(g * 12, g * 12 + 12), col))
+        body.append(
+            f'<text x="{cx:.1f}" y="{cy + 8:.1f}" text-anchor="middle" font-size="28" '
+            f'font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">36</text>'
+        )
+        body.append(_lesson_gear(xa, cy, 12, phase_deg=0))
+        body.append(_lesson_push_mark(xa + ra + 4, cy, cx - r - 4, cy))
+        legend_y = cy + r + 26
+        body.append(
+            _lesson_caption(
+                (xa + cx) / 2, legend_y, "12 + 12 + 12 = 36", size=16, fill="#7a3b0c"
+            )
+        )
+        if name == "still3":
+            body.append(
+                _lesson_caption(
+                    (xa + cx) / 2, h - 14, "Middle gears do not change this.",
+                    size=14, fill="#5e60ce",
+                )
+            )
+        return (
+            f'<svg viewBox="0 0 {w:.0f} {h:.0f}" class="lesson-svg" role="img" '
+            f'aria-label="12 teeth three times make 36">{"".join(body)}</svg>'
+        )
+
+    if name == "home":
+        R, pad, gap = 48, 18, 28
+        foot = 36
+        w = pad * 2 + 3 * (2 * R) + 2 * gap
+        h = pad + 2 * R + foot
+        cy = pad + R
+        body = []
+        for i, label in enumerate(("1/3", "2/3", "3/3 · home")):
+            xd = pad + R + i * (2 * R + gap)
+            body.append(
+                f'<circle cx="{xd}" cy="{cy}" r="{R}" fill="#fff6dc" stroke="#e6cf8f" stroke-width="3"/>'
+            )
+            hx, hy = _lesson_at(R - 10, 180)
+            body.append(
+                f'<circle cx="{xd + hx:.1f}" cy="{cy + hy:.1f}" r="8" fill="#fe8a18" '
+                f'stroke="#7a3b0c" stroke-width="1.2"/>'
+            )
+            ang = (i + 1) * 120
+            body.append(
+                f'<g transform="translate({xd} {cy}) rotate({ang})">'
+                f'<rect x="-5" y="-12" width="10" height="{R - 4}" rx="5" fill="#1e66d0" '
+                f'stroke="#0b3a80" stroke-width="1.2"/>'
+                f'<circle cx="0" cy="{R - 8}" r="6" fill="#fff" stroke="#0b3a80" stroke-width="1.4"/>'
+                f"</g>"
+            )
+            body.append(
+                _lesson_caption(
+                    xd, cy + R + 24, label, size=15,
+                    fill="#2a9d8f" if i == 2 else "#444",
+                )
+            )
+        return (
+            f'<svg viewBox="0 0 {w} {h}" class="lesson-svg" role="img" '
+            f'aria-label="arm walks home in three turns">{"".join(body)}</svg>'
+        )
+
+    if name == "pass":
+        teeth = [12, 20, 28, 36]
+        rs = [t * k for t in teeth]
+        pad, gap, foot = 24, 58, 40
+        cy = pad + max(rs) + 8
+        xs: list[float] = []
+        x = pad
+        for r in rs:
+            xs.append(x + r)
+            x += 2 * r + gap
+        w = x - gap + pad
+        h = cy + max(rs) + foot
+        body = []
+        for i, (t, r, cx) in enumerate(zip(teeth, rs, xs)):
+            # Highlight under the tooth count so the number stays readable.
+            body.append(_lesson_gear(cx, cy, t, label=False))
+            body.append(_lesson_hi_teeth(cx, cy, t, range(0, min(12, t)), _LESSON_HI))
+            # Pale highlight gears need dark ink; dark gears keep white.
+            ink = "#3b2a12" if t in (12, 20) else "#fff"
+            body.append(
+                f'<text x="{cx:.1f}" y="{cy + max(5, r * 0.12):.1f}" text-anchor="middle" '
+                f'font-size="{max(14, r * 0.38):.0f}" font-weight="800" fill="{ink}" '
+                f'font-family="Helvetica, Arial, sans-serif">{t}</text>'
+            )
+            if i < len(xs) - 1:
+                body.append(
+                    _lesson_push_mark(cx + r + 6, cy, xs[i + 1] - rs[i + 1] - 6, cy)
+                )
+        body.append(
+            _lesson_caption(w / 2, h - 14, "12 teeth walk the whole row", size=15, fill="#5e60ce")
+        )
+        return (
+            f'<svg viewBox="0 0 {w:.0f} {h:.0f}" class="lesson-svg" role="img" '
+            f'aria-label="twelve teeth pass along four gears">{"".join(body)}</svg>'
+        )
+
+    if name == "tan9":
+        ra, rb = 20 * k, 36 * k
+        pad_x, pad_top, foot = 28, 24, 64
+        gap = 56
+        cy = pad_top + rb
+        xa = pad_x + ra
+        xb = xa + ra + gap + rb
+        w = xb + rb + pad_x
+        h = cy + rb + foot
+        body = (
+            _lesson_gear(xa, cy, 20, hi_teeth=range(0, 20), hi_fill=_LESSON_HI)
+            + _lesson_gear(
+                xb, cy, 36, hi_teeth=range(0, 20), hi_fill=_LESSON_HI, phase_deg=180 / 36
+            )
+            + _lesson_push_mark(xa + ra + 4, cy, xb - rb - 4, cy)
+            + _lesson_caption(xa, cy + rb + 26, "knob on 20", size=14)
+            + _lesson_caption(xb, cy + rb + 26, "20 of 36 = 5/9", size=14, fill="#5e60ce")
+            + _lesson_caption(
+                w / 2, h - 16, "Home in 9 turns · arm goes 5 times",
+                size=14, fill="#2a9d8f",
+            )
+        )
+        return (
+            f'<svg viewBox="0 0 {w:.0f} {h:.0f}" class="lesson-svg" role="img" '
+            f'aria-label="twenty teeth into thirty-six">{body}</svg>'
+        )
+
+    if name == "stuck":
+        r36, r12 = 36 * k, 12 * k
+        pad = 28
+        y1 = pad + r36 + 18
+        y2 = y1 + r36 + 56 + r12
+        x_stack = pad + r36 + 40  # room for "same axle" labels on the left
+        x_slow = x_stack + r12 + r36 + 56
+        w = x_slow + r36 + pad
+        h = y2 + r36 + 40
+        body = (
+            _lesson_gear(x_stack, y1, 36)
+            + _lesson_gear(x_stack, y2, 12)
+            + f'<line x1="{x_stack:.1f}" y1="{y1:.1f}" x2="{x_stack:.1f}" y2="{y2:.1f}" '
+            f'stroke="#8a8a8a" stroke-width="4" stroke-dasharray="6 5"/>'
+            + _lesson_gear(x_slow, y2, 36, phase_deg=180 / 36)
+            + _lesson_push_mark(x_stack + r12 + 4, y2, x_slow - r36 - 4, y2)
+            + _lesson_caption(x_stack, y1 - r36 - 10, "fast hand", size=14, fill="#5e60ce")
+            + _lesson_caption(
+                pad + 4, (y1 + y2) / 2 - 6, "same axle", size=13, fill="#8a6d1f", anchor="start"
+            )
+            + _lesson_caption(
+                pad + 4, (y1 + y2) / 2 + 12, "not a push", size=13, fill="#8a6d1f", anchor="start"
+            )
+            + _lesson_caption(x_slow, y2 + r36 + 26, "slow hand", size=14, fill="#5e60ce")
+        )
+        return (
+            f'<svg viewBox="0 0 {w:.0f} {h:.0f}" class="lesson-svg" role="img" '
+            f'aria-label="stacked gears share an axle">{body}</svg>'
+        )
+
+    if name == "sameway":
+        r12, r36 = 12 * k, 36 * k
+        pad = 28
+        gap = 56
+        y_fast = pad + r36 + 10
+        y_slow = y_fast + r36 + 52 + r12
+        x_knob = pad + r12
+        x_fast = x_knob + r12 + gap + r36
+        x_stuck = x_fast
+        x_slow = x_stuck + r12 + gap + r36
+        w = x_slow + r36 + pad
+        h = y_slow + r36 + 44
+        body = (
+            _lesson_gear(x_knob, y_fast, 12)
+            + _lesson_gear(x_fast, y_fast, 36, phase_deg=180 / 36)
+            + _lesson_push_mark(x_knob + r12 + 4, y_fast, x_fast - r36 - 4, y_fast)
+            + _lesson_arrow(x_knob, y_fast, r12 + 12, True, _SAME_WAY)
+            + _lesson_arrow(x_fast, y_fast, r36 + 12, False, _OTHER_WAY)
+            + _lesson_gear(x_stuck, y_slow, 12)
+            + _lesson_gear(x_slow, y_slow, 36, phase_deg=180 / 36)
+            + f'<line x1="{x_fast:.1f}" y1="{y_fast:.1f}" '
+            f'x2="{x_stuck:.1f}" y2="{y_slow:.1f}" '
+            f'stroke="#8a8a8a" stroke-width="4" stroke-dasharray="6 5"/>'
+            + _lesson_push_mark(x_stuck + r12 + 4, y_slow, x_slow - r36 - 4, y_slow)
+            + _lesson_arrow(x_slow, y_slow, r36 + 12, True, _SAME_WAY)
+            + _lesson_caption(x_knob, y_fast + r36 + 24, "knob", size=13, fill=_SAME_WAY)
+            + _lesson_caption(x_fast, y_fast + r36 + 24, "fast · 1 push", size=13, fill=_OTHER_WAY)
+            + _lesson_caption(
+                x_slow, y_slow + r36 + 26, "slow · 2 pushes · same way",
+                size=13, fill=_SAME_WAY,
+            )
+        )
+        return (
+            f'<svg viewBox="0 0 {w:.0f} {h:.0f}" class="lesson-svg" role="img" '
+            f'aria-label="two pushes means the same way">{body}</svg>'
+        )
+
+    if name == "ninth":
+        R, pad, gap = 52, 20, 40
+        foot = 72
+        w = pad * 2 + 4 * R + gap
+        h = pad + 2 * R + foot
+        cy = pad + R
+        body = []
+        for i, (label, ang, color) in enumerate(
+            (("fast hand · 1/3", 120, "#1e66d0"), ("slow hand · 1/9", 40, "#2a9d8f"))
+        ):
+            xd = pad + R + i * (2 * R + gap)
+            body.append(
+                f'<circle cx="{xd}" cy="{cy}" r="{R}" fill="#fff6dc" stroke="#e6cf8f" stroke-width="3"/>'
+            )
+            hx, hy = _lesson_at(R - 10, 180)
+            body.append(
+                f'<circle cx="{xd + hx:.1f}" cy="{cy + hy:.1f}" r="8" fill="#fe8a18" '
+                f'stroke="#7a3b0c" stroke-width="1.2"/>'
+            )
+            if i == 1:
+                for t in range(9):
+                    tx, ty = _lesson_at(R - 4, 180 + t * 40)
+                    body.append(
+                        f'<circle cx="{xd + tx:.1f}" cy="{cy + ty:.1f}" r="2.2" fill="#bbb"/>'
+                    )
+            body.append(
+                f'<g transform="translate({xd} {cy}) rotate({ang})">'
+                f'<rect x="-5" y="-12" width="10" height="{R - 4}" rx="5" fill="{color}" '
+                f'stroke="#0b3a80" stroke-width="1.2"/>'
+                f'<circle cx="0" cy="{R - 8}" r="6" fill="#fff" stroke="#0b3a80" stroke-width="1.4"/>'
+                f"</g>"
+            )
+            body.append(_lesson_caption(xd, cy + R + 22, label, size=14, fill=color))
+        body.append(
+            _lesson_caption(w / 2, h - 18, "1/3 of 1/3 = 1/9", size=16, fill="#5e60ce")
+        )
+        return (
+            f'<svg viewBox="0 0 {w} {h}" class="lesson-svg" role="img" '
+            f'aria-label="a third of a third is one ninth">{"".join(body)}</svg>'
+        )
+
+    return (
+        f'<svg viewBox="0 0 200 80" class="lesson-svg" role="img" aria-label="lesson">'
+        f'<text x="100" y="48" text-anchor="middle" font-size="16" fill="#888">'
+        f"{_esc(name)}</text></svg>"
+    )
+
+
+def check_lesson(build: Path, problems: list[str]) -> list[LessonPage]:
+    pages = parse_lesson(build / "lesson.md")
+    if not pages:
+        return pages
+    _contiguous([p.number for p in pages], "lesson.md", problems)
+    deck = _deck_root(build)
+    for lp in pages:
+        who = lp.who.strip().split()[0].lower()
+        if who not in CAST_FILES:
+            problems.append(f"lesson {lp.number}: unknown who {lp.who!r}")
+        else:
+            png = deck / "renders" / CAST_FILES[who]
+            if not png.is_file():
+                problems.append(f"lesson {lp.number}: missing {png.relative_to(deck)}")
+        if lp.diagram not in LESSON_DIAGRAMS:
+            problems.append(
+                f"lesson {lp.number}: unknown diagram {lp.diagram!r} "
+                f"(want one of {sorted(LESSON_DIAGRAMS)})"
+            )
+        if not lp.title.strip():
+            problems.append(f"lesson {lp.number}: empty title")
+        if not lp.copy.strip():
+            problems.append(f"lesson {lp.number}: empty copy")
+    return pages
+
+
+def lesson_pages(build: Path, rel: str = "") -> list[str]:
+    """Worked-example pages. Avatars live on the deck root's renders/.
+    `rel` is unused: preview.html is always served from the deck root."""
+    del rel  # kept so callers can pass the same args as meet/card helpers
+    pages_md = parse_lesson(build / "lesson.md")
+    if not pages_md:
+        return []
+    deck = _deck_root(build)
+    out: list[str] = []
+    for lp in pages_md:
+        who = lp.who.strip().split()[0]
+        key = who.lower()
+        cast = CAST_FILES.get(key, "")
+        if cast and (deck / "renders" / cast).is_file():
+            avatar = (
+                f'<img class="lesson-cast" src="{_esc("renders/" + cast)}" '
+                f'alt="{_esc(who)}">'
+            )
+        else:
+            avatar = f'<div class="lesson-cast missing">{_esc(who)}</div>'
+        diagram = lesson_diagram_svg(lp.diagram)
+        out.append(
+            f"""
+<section class="page lesson" data-lesson="{lp.number}" hidden>
+  <header>
+    <span class="badge card-kind lesson-badge">LESSON</span>
+    <h1>{_esc(lp.title)}</h1>
+  </header>
+  <div class="lesson-body">
+    <aside class="lesson-who">
+      {avatar}
+      <p class="lesson-name">{_esc(who)}</p>
+      <p class="lesson-copy">{_esc(lp.copy)}</p>
+    </aside>
+    <div class="lesson-art">{diagram}</div>
+  </div>
+  <footer>
+    <p class="check">Look at the real clock while you read this.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>"""
+        )
+    return out
 
 
 def meet_page(build: Path, rel: str = "") -> str:
@@ -1428,9 +2046,10 @@ def step_pages(build: Path, rel: str = "", part_label: str = "") -> list[str]:
 
 
 def card_section(build: Path, rel: str = "", met: set[str] | None = None) -> list[str]:
-    """The "meet the gears" page and every card, after a build's steps.
+    """Meet the gears, the worked-example lesson, then every card.
     In a deck, `met` holds the gears earlier parts already introduced: a
-    part that brings no new ones goes straight to its cards."""
+    part that brings no new ones skips the meet page and goes to its
+    lesson (if any) and cards."""
     cards = parse_challenges(build / "challenges.md")
     write_dials(build, cards)
     start_shot = ""
@@ -1444,6 +2063,7 @@ def card_section(build: Path, rel: str = "", met: set[str] | None = None) -> lis
             pages.append(meet)
     if met is not None:
         met |= gears
+    pages.extend(lesson_pages(build, rel))
     for card in cards:
         pages.extend(card_pages(build, card, start_shot, rel))
     return pages
@@ -1457,7 +2077,7 @@ def part_title_page(part: Part) -> str:
     <h1>{_esc(part.title)}</h1>
   </div>
   <footer>
-    <p class="check">Build it first. Then the cards.</p>
+    <p class="check">Build it first. Then the lesson. Then the cards.</p>
     <div class="nav">
       <button type="button" class="back">Back</button>
       <button type="button" class="next">Next</button>
@@ -1588,6 +2208,7 @@ def _html_doc(title: str, pages: list[str]) -> str:
     aside {{ max-height: 28%; }}
   }}
 {CARD_CSS}
+{LESSON_CSS}
 </style>
 </head>
 <body>
@@ -1689,6 +2310,19 @@ STACKED_STYLE = """
   .part-no { margin: 0; font-size: 64px; font-weight: 900; color: #e31c3d; }
   .part-card h1 { flex: none; font-size: 48px; }
   aside ul.remove { margin-bottom: 14px; color: #b3261e; }
+  .lesson { background: #fffdf6; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .card-kind.lesson-badge { background: #8a6d1f; min-width: 120px; }
+  .lesson-body { flex: 1; display: grid; grid-template-columns: 0.9fr 1.3fr;
+    gap: 20px; align-items: stretch; min-height: 0; margin-top: 6px; }
+  .lesson-who { background: #fff8e8; border-radius: 14px; padding: 12px 14px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .lesson-cast { width: 1.6in; height: 1.6in; object-fit: cover; border-radius: 50%;
+    background: #fff; border: 3px solid #e6cf8f; }
+  .lesson-name { margin: 0; font-size: 20px; font-weight: 800; color: #8a6d1f; }
+  .lesson-copy { margin: 0; font-size: 16px; line-height: 1.35; text-align: center; }
+  .lesson-art { display: flex; align-items: center; justify-content: center;
+    background: #fbfaf5; border-radius: 14px; padding: 10px; min-height: 0; }
+  .lesson-svg { width: 100%; height: auto; max-height: 5.6in; }
 """
 
 

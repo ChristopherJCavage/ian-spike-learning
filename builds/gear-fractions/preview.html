@@ -209,6 +209,36 @@
     .qmark, .wiggle { animation: none !important; }
   }
 
+
+  /* Worked-example lesson pages between Meet the gears and the cards. */
+  .lesson { background: #fffdf6; }
+  .card-kind.lesson-badge { background: #8a6d1f; min-width: 120px; }
+  .lesson-body { flex: 1 1 auto; min-height: 0; display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); gap: 24px;
+    align-items: stretch; margin-top: 8px; }
+  .lesson-who { background: #fff8e8; border-radius: 18px; padding: 16px 18px;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    min-height: 0; overflow: auto; }
+  .lesson-cast { width: min(42%, 160px); aspect-ratio: 1; object-fit: cover;
+    border-radius: 50%; background: #fff; border: 4px solid #e6cf8f; }
+  .lesson-cast.missing { display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: #8a6d1f; }
+  .lesson-name { margin: 0; font-size: 22px; font-weight: 800; color: #8a6d1f; }
+  .lesson-copy { margin: 0; font-size: clamp(16px, 2.4vh, 22px); line-height: 1.35;
+    text-align: center; }
+  .lesson-art { min-width: 0; min-height: 0; display: flex; align-items: center;
+    justify-content: center; background: #fbfaf5; border-radius: 18px; padding: 12px; }
+  .lesson-svg { width: 100%; height: 100%; max-height: 100%; }
+  @media (max-width: 900px) {
+    .lesson-body { grid-template-columns: minmax(0, 1fr); }
+    .lesson-who { max-height: 34%; flex-direction: row; flex-wrap: wrap;
+      justify-content: center; }
+    .lesson-cast { width: 72px; }
+  }
+  @media print {
+    .lesson { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
 </style>
 </head>
 <body>
@@ -247,7 +277,7 @@
     <h1>The small gear and the big gear</h1>
   </div>
   <footer>
-    <p class="check">Build it first. Then the cards.</p>
+    <p class="check">Build it first. Then the lesson. Then the cards.</p>
     <div class="nav">
       <button type="button" class="back">Back</button>
       <button type="button" class="next">Next</button>
@@ -578,6 +608,84 @@
     </div>
   </footer>
 </section>
+<section class="page lesson" data-lesson="1" hidden>
+  <header>
+    <span class="badge card-kind lesson-badge">LESSON</span>
+    <h1>Teeth push teeth</h1>
+  </header>
+  <div class="lesson-body">
+    <aside class="lesson-who">
+      <img class="lesson-cast" src="renders/cast-coco.png" alt="Coco">
+      <p class="lesson-name">Coco</p>
+      <p class="lesson-copy">Pip&#x27;s small gear pushes Sully&#x27;s big gear. One push flips the turn: the arm goes the other way from the knob.</p>
+    </aside>
+    <div class="lesson-art"><svg viewBox="0 0 320 216" class="lesson-svg" role="img" aria-label="one push flips the turn"><g transform="translate(60.0 100.0) rotate(0.00)">
+<path d="M-3.20,-18.93L-2.05,-27.92L2.05,-27.92L3.20,-18.93L6.69,-18.00L12.19,-25.21L15.74,-23.16L12.24,-14.79L14.79,-12.24L23.16,-15.74L25.21,-12.19L18.00,-6.69L18.93,-3.20L27.92,-2.05L27.92,2.05L18.93,3.20L18.00,6.69L25.21,12.19L23.16,15.74L14.79,12.24L12.24,14.79L15.74,23.16L12.19,25.21L6.69,18.00L3.20,18.93L2.05,27.92L-2.05,27.92L-3.20,18.93L-6.69,18.00L-12.19,25.21L-15.74,23.16L-12.24,14.79L-14.79,12.24L-23.16,15.74L-25.21,12.19L-18.00,6.69L-18.93,3.20L-27.92,2.05L-27.92,-2.05L-18.93,-3.20L-18.00,-6.69L-25.21,-12.19L-23.16,-15.74L-14.79,-12.24L-12.24,-14.79L-15.74,-23.16L-12.19,-25.21L-6.69,-18.00Z" fill="#2b2b2b" stroke="#111" stroke-width="1.2"/>
+<circle r="13.9" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+</g>
+<text x="60.0" y="105.0" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">12</text><g transform="translate(212.0 100.0) rotate(5.00)">
+<path d="M-3.75,-67.10L-1.86,-75.98L1.86,-75.98L3.75,-67.10L7.96,-66.73L11.36,-75.15L15.02,-74.50L15.35,-65.42L19.42,-64.33L24.24,-72.03L27.73,-70.76L26.47,-61.77L30.30,-59.98L36.38,-66.73L39.60,-64.87L36.80,-56.23L40.25,-53.81L47.41,-59.40L50.26,-57.01L46.00,-48.99L48.99,-46.00L57.01,-50.26L59.40,-47.41L53.81,-40.25L56.23,-36.80L64.87,-39.60L66.73,-36.38L59.98,-30.30L61.77,-26.47L70.76,-27.73L72.03,-24.24L64.33,-19.42L65.42,-15.35L74.50,-15.02L75.15,-11.36L66.73,-7.96L67.10,-3.75L75.98,-1.86L75.98,1.86L67.10,3.75L66.73,7.96L75.15,11.36L74.50,15.02L65.42,15.35L64.33,19.42L72.03,24.24L70.76,27.73L61.77,26.47L59.98,30.30L66.73,36.38L64.87,39.60L56.23,36.80L53.81,40.25L59.40,47.41L57.01,50.26L48.99,46.00L46.00,48.99L50.26,57.01L47.41,59.40L40.25,53.81L36.80,56.23L39.60,64.87L36.38,66.73L30.30,59.98L26.47,61.77L27.73,70.76L24.24,72.03L19.42,64.33L15.35,65.42L15.02,74.50L11.36,75.15L7.96,66.73L3.75,67.10L1.86,75.98L-1.86,75.98L-3.75,67.10L-7.96,66.73L-11.36,75.15L-15.02,74.50L-15.35,65.42L-19.42,64.33L-24.24,72.03L-27.73,70.76L-26.47,61.77L-30.30,59.98L-36.38,66.73L-39.60,64.87L-36.80,56.23L-40.25,53.81L-47.41,59.40L-50.26,57.01L-46.00,48.99L-48.99,46.00L-57.01,50.26L-59.40,47.41L-53.81,40.25L-56.23,36.80L-64.87,39.60L-66.73,36.38L-59.98,30.30L-61.77,26.47L-70.76,27.73L-72.03,24.24L-64.33,19.42L-65.42,15.35L-74.50,15.02L-75.15,11.36L-66.73,7.96L-67.10,3.75L-75.98,1.86L-75.98,-1.86L-67.10,-3.75L-66.73,-7.96L-75.15,-11.36L-74.50,-15.02L-65.42,-15.35L-64.33,-19.42L-72.03,-24.24L-70.76,-27.73L-61.77,-26.47L-59.98,-30.30L-66.73,-36.38L-64.87,-39.60L-56.23,-36.80L-53.81,-40.25L-59.40,-47.41L-57.01,-50.26L-48.99,-46.00L-46.00,-48.99L-50.26,-57.01L-47.41,-59.40L-40.25,-53.81L-36.80,-56.23L-39.60,-64.87L-36.38,-66.73L-30.30,-59.98L-26.47,-61.77L-27.73,-70.76L-24.24,-72.03L-19.42,-64.33L-15.35,-65.42L-15.02,-74.50L-11.36,-75.15L-7.96,-66.73Z" fill="#2b2b2b" stroke="#111" stroke-width="1.2"/>
+<circle r="41.8" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+</g>
+<text x="212.0" y="108.6" text-anchor="middle" font-size="27" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">36</text><g transform="translate(60.0 100.0)"><path d="M-24.4,-29.1 A38.0,38.0 0 0 1 24.4,-29.1" fill="none" stroke="#2a9d8f" stroke-width="4" stroke-linecap="round"/><polygon points="32.1,-22.7 28.9,-34.5 19.9,-23.7" fill="#2a9d8f"/></g><g transform="translate(212.0 100.0)"><path d="M55.3,-65.9 A86.0,86.0 0 0 0 -55.3,-65.9" fill="none" stroke="#9b5de5" stroke-width="4" stroke-linecap="round"/><polygon points="-62.9,-59.5 -59.8,-71.2 -50.8,-60.5" fill="#9b5de5"/></g><rect x="86.0" y="89.0" width="52" height="22" rx="11" fill="#e63946" stroke="#7a1218" stroke-width="1"/><text x="112.0" y="105.0" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">push</text><text x="60.0" y="200.0" text-anchor="middle" font-size="14" font-weight="700" fill="#2a9d8f" font-family="Helvetica, Arial, sans-serif">knob · clock way</text><text x="212.0" y="200.0" text-anchor="middle" font-size="14" font-weight="700" fill="#9b5de5" font-family="Helvetica, Arial, sans-serif">arm · other way</text></svg></div>
+  </div>
+  <footer>
+    <p class="check">Look at the real clock while you read this.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page lesson" data-lesson="2" hidden>
+  <header>
+    <span class="badge card-kind lesson-badge">LESSON</span>
+    <h1>Count the teeth</h1>
+  </header>
+  <div class="lesson-body">
+    <aside class="lesson-who">
+      <img class="lesson-cast" src="renders/cast-coco.png" alt="Coco">
+      <p class="lesson-name">Coco</p>
+      <p class="lesson-copy">One turn of Pip pushes 12 teeth past. Sully has 36 teeth. Put a finger on one tooth and count: 12, then 24, then 36. That is three turns.</p>
+    </aside>
+    <div class="lesson-art"><svg viewBox="0 0 296 208" class="lesson-svg" role="img" aria-label="12 teeth three times make 36"><g transform="translate(200.0 92.0) rotate(0.00)">
+<path d="M-3.75,-67.10L-1.86,-75.98L1.86,-75.98L3.75,-67.10L7.96,-66.73L11.36,-75.15L15.02,-74.50L15.35,-65.42L19.42,-64.33L24.24,-72.03L27.73,-70.76L26.47,-61.77L30.30,-59.98L36.38,-66.73L39.60,-64.87L36.80,-56.23L40.25,-53.81L47.41,-59.40L50.26,-57.01L46.00,-48.99L48.99,-46.00L57.01,-50.26L59.40,-47.41L53.81,-40.25L56.23,-36.80L64.87,-39.60L66.73,-36.38L59.98,-30.30L61.77,-26.47L70.76,-27.73L72.03,-24.24L64.33,-19.42L65.42,-15.35L74.50,-15.02L75.15,-11.36L66.73,-7.96L67.10,-3.75L75.98,-1.86L75.98,1.86L67.10,3.75L66.73,7.96L75.15,11.36L74.50,15.02L65.42,15.35L64.33,19.42L72.03,24.24L70.76,27.73L61.77,26.47L59.98,30.30L66.73,36.38L64.87,39.60L56.23,36.80L53.81,40.25L59.40,47.41L57.01,50.26L48.99,46.00L46.00,48.99L50.26,57.01L47.41,59.40L40.25,53.81L36.80,56.23L39.60,64.87L36.38,66.73L30.30,59.98L26.47,61.77L27.73,70.76L24.24,72.03L19.42,64.33L15.35,65.42L15.02,74.50L11.36,75.15L7.96,66.73L3.75,67.10L1.86,75.98L-1.86,75.98L-3.75,67.10L-7.96,66.73L-11.36,75.15L-15.02,74.50L-15.35,65.42L-19.42,64.33L-24.24,72.03L-27.73,70.76L-26.47,61.77L-30.30,59.98L-36.38,66.73L-39.60,64.87L-36.80,56.23L-40.25,53.81L-47.41,59.40L-50.26,57.01L-46.00,48.99L-48.99,46.00L-57.01,50.26L-59.40,47.41L-53.81,40.25L-56.23,36.80L-64.87,39.60L-66.73,36.38L-59.98,30.30L-61.77,26.47L-70.76,27.73L-72.03,24.24L-64.33,19.42L-65.42,15.35L-74.50,15.02L-75.15,11.36L-66.73,7.96L-67.10,3.75L-75.98,1.86L-75.98,-1.86L-67.10,-3.75L-66.73,-7.96L-75.15,-11.36L-74.50,-15.02L-65.42,-15.35L-64.33,-19.42L-72.03,-24.24L-70.76,-27.73L-61.77,-26.47L-59.98,-30.30L-66.73,-36.38L-64.87,-39.60L-56.23,-36.80L-53.81,-40.25L-59.40,-47.41L-57.01,-50.26L-48.99,-46.00L-46.00,-48.99L-50.26,-57.01L-47.41,-59.40L-40.25,-53.81L-36.80,-56.23L-39.60,-64.87L-36.38,-66.73L-30.30,-59.98L-26.47,-61.77L-27.73,-70.76L-24.24,-72.03L-19.42,-64.33L-15.35,-65.42L-15.02,-74.50L-11.36,-75.15L-7.96,-66.73Z" fill="#2b2b2b" stroke="#111" stroke-width="1.2"/>
+<circle r="41.8" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+</g><g transform="translate(200.0 92.0) rotate(0.00)"><path d="M-3.75,-67.10L-1.86,-75.98L1.86,-75.98L3.75,-67.10L7.96,-66.73L11.36,-75.15L15.02,-74.50L15.35,-65.42L19.42,-64.33L24.24,-72.03L27.73,-70.76L26.47,-61.77L30.30,-59.98L36.38,-66.73L39.60,-64.87L36.80,-56.23L40.25,-53.81L47.41,-59.40L50.26,-57.01L46.00,-48.99L48.99,-46.00L57.01,-50.26L59.40,-47.41L53.81,-40.25L56.23,-36.80L64.87,-39.60L66.73,-36.38L59.98,-30.30L61.77,-26.47L70.76,-27.73L72.03,-24.24L64.33,-19.42L65.42,-15.35L74.50,-15.02L75.15,-11.36L66.73,-7.96L67.10,-3.75L75.98,-1.86L75.98,1.86L67.10,3.75L66.73,7.96L75.15,11.36L74.50,15.02L65.42,15.35L64.33,19.42L72.03,24.24L70.76,27.73L61.77,26.47Z" fill="#f4a261" stroke="#111" stroke-width="0.8" opacity="0.92"/></g><g transform="translate(200.0 92.0) rotate(0.00)"><path d="M59.98,30.30L66.73,36.38L64.87,39.60L56.23,36.80L53.81,40.25L59.40,47.41L57.01,50.26L48.99,46.00L46.00,48.99L50.26,57.01L47.41,59.40L40.25,53.81L36.80,56.23L39.60,64.87L36.38,66.73L30.30,59.98L26.47,61.77L27.73,70.76L24.24,72.03L19.42,64.33L15.35,65.42L15.02,74.50L11.36,75.15L7.96,66.73L3.75,67.10L1.86,75.98L-1.86,75.98L-3.75,67.10L-7.96,66.73L-11.36,75.15L-15.02,74.50L-15.35,65.42L-19.42,64.33L-24.24,72.03L-27.73,70.76L-26.47,61.77L-30.30,59.98L-36.38,66.73L-39.60,64.87L-36.80,56.23L-40.25,53.81L-47.41,59.40L-50.26,57.01L-46.00,48.99L-48.99,46.00L-57.01,50.26L-59.40,47.41L-53.81,40.25Z" fill="#e9c46a" stroke="#111" stroke-width="0.8" opacity="0.92"/></g><g transform="translate(200.0 92.0) rotate(0.00)"><path d="M-56.23,36.80L-64.87,39.60L-66.73,36.38L-59.98,30.30L-61.77,26.47L-70.76,27.73L-72.03,24.24L-64.33,19.42L-65.42,15.35L-74.50,15.02L-75.15,11.36L-66.73,7.96L-67.10,3.75L-75.98,1.86L-75.98,-1.86L-67.10,-3.75L-66.73,-7.96L-75.15,-11.36L-74.50,-15.02L-65.42,-15.35L-64.33,-19.42L-72.03,-24.24L-70.76,-27.73L-61.77,-26.47L-59.98,-30.30L-66.73,-36.38L-64.87,-39.60L-56.23,-36.80L-53.81,-40.25L-59.40,-47.41L-57.01,-50.26L-48.99,-46.00L-46.00,-48.99L-50.26,-57.01L-47.41,-59.40L-40.25,-53.81L-36.80,-56.23L-39.60,-64.87L-36.38,-66.73L-30.30,-59.98L-26.47,-61.77L-27.73,-70.76L-24.24,-72.03L-19.42,-64.33L-15.35,-65.42L-15.02,-74.50L-11.36,-75.15L-7.96,-66.73Z" fill="#2a9d8f" stroke="#111" stroke-width="0.8" opacity="0.92"/></g><text x="200.0" y="100.0" text-anchor="middle" font-size="28" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">36</text><g transform="translate(48.0 92.0) rotate(0.00)">
+<path d="M-3.20,-18.93L-2.05,-27.92L2.05,-27.92L3.20,-18.93L6.69,-18.00L12.19,-25.21L15.74,-23.16L12.24,-14.79L14.79,-12.24L23.16,-15.74L25.21,-12.19L18.00,-6.69L18.93,-3.20L27.92,-2.05L27.92,2.05L18.93,3.20L18.00,6.69L25.21,12.19L23.16,15.74L14.79,12.24L12.24,14.79L15.74,23.16L12.19,25.21L6.69,18.00L3.20,18.93L2.05,27.92L-2.05,27.92L-3.20,18.93L-6.69,18.00L-12.19,25.21L-15.74,23.16L-12.24,14.79L-14.79,12.24L-23.16,15.74L-25.21,12.19L-18.00,6.69L-18.93,3.20L-27.92,2.05L-27.92,-2.05L-18.93,-3.20L-18.00,-6.69L-25.21,-12.19L-23.16,-15.74L-14.79,-12.24L-12.24,-14.79L-15.74,-23.16L-12.19,-25.21L-6.69,-18.00Z" fill="#2b2b2b" stroke="#111" stroke-width="1.2"/>
+<circle r="13.9" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+</g>
+<text x="48.0" y="97.0" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">12</text><rect x="74.0" y="81.0" width="52" height="22" rx="11" fill="#e63946" stroke="#7a1218" stroke-width="1"/><text x="100.0" y="97.0" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">push</text><text x="124.0" y="190.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7a3b0c" font-family="Helvetica, Arial, sans-serif">12 + 12 + 12 = 36</text></svg></div>
+  </div>
+  <footer>
+    <p class="check">Look at the real clock while you read this.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page lesson" data-lesson="3" hidden>
+  <header>
+    <span class="badge card-kind lesson-badge">LESSON</span>
+    <h1>Home in three</h1>
+  </header>
+  <div class="lesson-body">
+    <aside class="lesson-who">
+      <img class="lesson-cast" src="renders/cast-tika.png" alt="Tika">
+      <p class="lesson-name">Tika</p>
+      <p class="lesson-copy">Each turn walks the arm one third of the way round: 1/3, then 2/3, then 3/3. 3/3 is all the way home, back on the orange dot.</p>
+    </aside>
+    <div class="lesson-art"><svg viewBox="0 0 380 150" class="lesson-svg" role="img" aria-label="arm walks home in three turns"><circle cx="66" cy="66" r="48" fill="#fff6dc" stroke="#e6cf8f" stroke-width="3"/><circle cx="66.0" cy="104.0" r="8" fill="#fe8a18" stroke="#7a3b0c" stroke-width="1.2"/><g transform="translate(66 66) rotate(120)"><rect x="-5" y="-12" width="10" height="44" rx="5" fill="#1e66d0" stroke="#0b3a80" stroke-width="1.2"/><circle cx="0" cy="40" r="6" fill="#fff" stroke="#0b3a80" stroke-width="1.4"/></g><text x="66.0" y="138.0" text-anchor="middle" font-size="15" font-weight="700" fill="#444" font-family="Helvetica, Arial, sans-serif">1/3</text><circle cx="190" cy="66" r="48" fill="#fff6dc" stroke="#e6cf8f" stroke-width="3"/><circle cx="190.0" cy="104.0" r="8" fill="#fe8a18" stroke="#7a3b0c" stroke-width="1.2"/><g transform="translate(190 66) rotate(240)"><rect x="-5" y="-12" width="10" height="44" rx="5" fill="#1e66d0" stroke="#0b3a80" stroke-width="1.2"/><circle cx="0" cy="40" r="6" fill="#fff" stroke="#0b3a80" stroke-width="1.4"/></g><text x="190.0" y="138.0" text-anchor="middle" font-size="15" font-weight="700" fill="#444" font-family="Helvetica, Arial, sans-serif">2/3</text><circle cx="314" cy="66" r="48" fill="#fff6dc" stroke="#e6cf8f" stroke-width="3"/><circle cx="314.0" cy="104.0" r="8" fill="#fe8a18" stroke="#7a3b0c" stroke-width="1.2"/><g transform="translate(314 66) rotate(360)"><rect x="-5" y="-12" width="10" height="44" rx="5" fill="#1e66d0" stroke="#0b3a80" stroke-width="1.2"/><circle cx="0" cy="40" r="6" fill="#fff" stroke="#0b3a80" stroke-width="1.4"/></g><text x="314.0" y="138.0" text-anchor="middle" font-size="15" font-weight="700" fill="#2a9d8f" font-family="Helvetica, Arial, sans-serif">3/3 · home</text></svg></div>
+  </div>
+  <footer>
+    <p class="check">Look at the real clock while you read this.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
 <section class="page challenge question kind-guess" data-card="1" data-next-label="See the answer" hidden>
   <header>
     <span class="badge card-kind">GUESS</span>
@@ -666,7 +774,7 @@
     <h1>Four friends in a row</h1>
   </div>
   <footer>
-    <p class="check">Build it first. Then the cards.</p>
+    <p class="check">Build it first. Then the lesson. Then the cards.</p>
     <div class="nav">
       <button type="button" class="back">Back</button>
       <button type="button" class="next">Next</button>
@@ -933,6 +1041,98 @@
     </div>
   </footer>
 </section>
+<section class="page lesson" data-lesson="1" hidden>
+  <header>
+    <span class="badge card-kind lesson-badge">LESSON</span>
+    <h1>Middle gears pass teeth along</h1>
+  </header>
+  <div class="lesson-body">
+    <aside class="lesson-who">
+      <img class="lesson-cast" src="renders/cast-coco.png" alt="Coco">
+      <p class="lesson-name">Coco</p>
+      <p class="lesson-copy">Pip still pushes 12 teeth on every turn. Those 12 teeth walk through Tika and Coco and into Sully. The middle gears spin, but they do not change how many teeth Sully gets.</p>
+    </aside>
+    <div class="lesson-art"><svg viewBox="0 0 606 216" class="lesson-svg" role="img" aria-label="twelve teeth pass along four gears"><g transform="translate(48.0 104.0) rotate(0.00)">
+<path d="M-3.20,-18.93L-2.05,-27.92L2.05,-27.92L3.20,-18.93L6.69,-18.00L12.19,-25.21L15.74,-23.16L12.24,-14.79L14.79,-12.24L23.16,-15.74L25.21,-12.19L18.00,-6.69L18.93,-3.20L27.92,-2.05L27.92,2.05L18.93,3.20L18.00,6.69L25.21,12.19L23.16,15.74L14.79,12.24L12.24,14.79L15.74,23.16L12.19,25.21L6.69,18.00L3.20,18.93L2.05,27.92L-2.05,27.92L-3.20,18.93L-6.69,18.00L-12.19,25.21L-15.74,23.16L-12.24,14.79L-14.79,12.24L-23.16,15.74L-25.21,12.19L-18.00,6.69L-18.93,3.20L-27.92,2.05L-27.92,-2.05L-18.93,-3.20L-18.00,-6.69L-25.21,-12.19L-23.16,-15.74L-14.79,-12.24L-12.24,-14.79L-15.74,-23.16L-12.19,-25.21L-6.69,-18.00Z" fill="#2b2b2b" stroke="#111" stroke-width="1.2"/>
+<circle r="13.9" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+</g><g transform="translate(48.0 104.0) rotate(0.00)"><path d="M-3.20,-18.93L-2.05,-27.92L2.05,-27.92L3.20,-18.93L6.69,-18.00L12.19,-25.21L15.74,-23.16L12.24,-14.79L14.79,-12.24L23.16,-15.74L25.21,-12.19L18.00,-6.69L18.93,-3.20L27.92,-2.05L27.92,2.05L18.93,3.20L18.00,6.69L25.21,12.19L23.16,15.74L14.79,12.24L12.24,14.79L15.74,23.16L12.19,25.21L6.69,18.00L3.20,18.93L2.05,27.92L-2.05,27.92L-3.20,18.93L-6.69,18.00L-12.19,25.21L-15.74,23.16L-12.24,14.79L-14.79,12.24L-23.16,15.74L-25.21,12.19L-18.00,6.69L-18.93,3.20L-27.92,2.05L-27.92,-2.05L-18.93,-3.20L-18.00,-6.69L-25.21,-12.19L-23.16,-15.74L-14.79,-12.24L-12.24,-14.79L-15.74,-23.16L-12.19,-25.21L-6.69,-18.00Z" fill="#f4a261" stroke="#111" stroke-width="0.8" opacity="0.92"/></g><text x="48.0" y="109.0" text-anchor="middle" font-size="14" font-weight="800" fill="#3b2a12" font-family="Helvetica, Arial, sans-serif">12</text><rect x="75.0" y="93.0" width="52" height="22" rx="11" fill="#e63946" stroke="#7a1218" stroke-width="1"/><text x="101.0" y="109.0" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">push</text><g transform="translate(170.0 104.0) rotate(0.00)">
+<path d="M-3.53,-35.02L-1.93,-43.96L1.93,-43.96L3.53,-35.02L7.46,-34.40L11.74,-42.40L15.42,-41.21L14.18,-32.22L17.73,-30.41L24.27,-36.70L27.40,-34.43L23.44,-26.26L26.26,-23.44L34.43,-27.40L36.70,-24.27L30.41,-17.73L32.22,-14.18L41.21,-15.42L42.40,-11.74L34.40,-7.46L35.02,-3.53L43.96,-1.93L43.96,1.93L35.02,3.53L34.40,7.46L42.40,11.74L41.21,15.42L32.22,14.18L30.41,17.73L36.70,24.27L34.43,27.40L26.26,23.44L23.44,26.26L27.40,34.43L24.27,36.70L17.73,30.41L14.18,32.22L15.42,41.21L11.74,42.40L7.46,34.40L3.53,35.02L1.93,43.96L-1.93,43.96L-3.53,35.02L-7.46,34.40L-11.74,42.40L-15.42,41.21L-14.18,32.22L-17.73,30.41L-24.27,36.70L-27.40,34.43L-23.44,26.26L-26.26,23.44L-34.43,27.40L-36.70,24.27L-30.41,17.73L-32.22,14.18L-41.21,15.42L-42.40,11.74L-34.40,7.46L-35.02,3.53L-43.96,1.93L-43.96,-1.93L-35.02,-3.53L-34.40,-7.46L-42.40,-11.74L-41.21,-15.42L-32.22,-14.18L-30.41,-17.73L-36.70,-24.27L-34.43,-27.40L-26.26,-23.44L-23.44,-26.26L-27.40,-34.43L-24.27,-36.70L-17.73,-30.41L-14.18,-32.22L-15.42,-41.21L-11.74,-42.40L-7.46,-34.40Z" fill="#d4a76a" stroke="#111" stroke-width="1.2"/>
+<circle r="23.2" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+</g><g transform="translate(170.0 104.0) rotate(0.00)"><path d="M-3.53,-35.02L-1.93,-43.96L1.93,-43.96L3.53,-35.02L7.46,-34.40L11.74,-42.40L15.42,-41.21L14.18,-32.22L17.73,-30.41L24.27,-36.70L27.40,-34.43L23.44,-26.26L26.26,-23.44L34.43,-27.40L36.70,-24.27L30.41,-17.73L32.22,-14.18L41.21,-15.42L42.40,-11.74L34.40,-7.46L35.02,-3.53L43.96,-1.93L43.96,1.93L35.02,3.53L34.40,7.46L42.40,11.74L41.21,15.42L32.22,14.18L30.41,17.73L36.70,24.27L34.43,27.40L26.26,23.44L23.44,26.26L27.40,34.43L24.27,36.70L17.73,30.41L14.18,32.22L15.42,41.21L11.74,42.40L7.46,34.40L3.53,35.02L1.93,43.96L-1.93,43.96L-3.53,35.02L-7.46,34.40L-11.74,42.40L-15.42,41.21L-14.18,32.22Z" fill="#f4a261" stroke="#111" stroke-width="0.8" opacity="0.92"/></g><text x="170.0" y="109.0" text-anchor="middle" font-size="15" font-weight="800" fill="#3b2a12" font-family="Helvetica, Arial, sans-serif">20</text><rect x="213.0" y="93.0" width="52" height="22" rx="11" fill="#e63946" stroke="#7a1218" stroke-width="1"/><text x="239.0" y="109.0" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">push</text><g transform="translate(324.0 104.0) rotate(0.00)">
+<path d="M-3.67,-51.07L-1.88,-59.97L1.88,-59.97L3.67,-51.07L7.78,-50.61L11.51,-58.89L15.18,-58.05L14.95,-48.97L18.85,-47.60L24.32,-54.85L27.72,-53.21L25.47,-44.42L28.97,-42.22L35.92,-48.06L38.86,-45.71L34.71,-37.64L37.64,-34.71L45.71,-38.86L48.06,-35.92L42.22,-28.97L44.42,-25.47L53.21,-27.72L54.85,-24.32L47.60,-18.85L48.97,-14.95L58.05,-15.18L58.89,-11.51L50.61,-7.78L51.07,-3.67L59.97,-1.88L59.97,1.88L51.07,3.67L50.61,7.78L58.89,11.51L58.05,15.18L48.97,14.95L47.60,18.85L54.85,24.32L53.21,27.72L44.42,25.47L42.22,28.97L48.06,35.92L45.71,38.86L37.64,34.71L34.71,37.64L38.86,45.71L35.92,48.06L28.97,42.22L25.47,44.42L27.72,53.21L24.32,54.85L18.85,47.60L14.95,48.97L15.18,58.05L11.51,58.89L7.78,50.61L3.67,51.07L1.88,59.97L-1.88,59.97L-3.67,51.07L-7.78,50.61L-11.51,58.89L-15.18,58.05L-14.95,48.97L-18.85,47.60L-24.32,54.85L-27.72,53.21L-25.47,44.42L-28.97,42.22L-35.92,48.06L-38.86,45.71L-34.71,37.64L-37.64,34.71L-45.71,38.86L-48.06,35.92L-42.22,28.97L-44.42,25.47L-53.21,27.72L-54.85,24.32L-47.60,18.85L-48.97,14.95L-58.05,15.18L-58.89,11.51L-50.61,7.78L-51.07,3.67L-59.97,1.88L-59.97,-1.88L-51.07,-3.67L-50.61,-7.78L-58.89,-11.51L-58.05,-15.18L-48.97,-14.95L-47.60,-18.85L-54.85,-24.32L-53.21,-27.72L-44.42,-25.47L-42.22,-28.97L-48.06,-35.92L-45.71,-38.86L-37.64,-34.71L-34.71,-37.64L-38.86,-45.71L-35.92,-48.06L-28.97,-42.22L-25.47,-44.42L-27.72,-53.21L-24.32,-54.85L-18.85,-47.60L-14.95,-48.97L-15.18,-58.05L-11.51,-58.89L-7.78,-50.61Z" fill="#a3a8ad" stroke="#111" stroke-width="1.2"/>
+<circle r="32.5" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+</g><g transform="translate(324.0 104.0) rotate(0.00)"><path d="M-3.67,-51.07L-1.88,-59.97L1.88,-59.97L3.67,-51.07L7.78,-50.61L11.51,-58.89L15.18,-58.05L14.95,-48.97L18.85,-47.60L24.32,-54.85L27.72,-53.21L25.47,-44.42L28.97,-42.22L35.92,-48.06L38.86,-45.71L34.71,-37.64L37.64,-34.71L45.71,-38.86L48.06,-35.92L42.22,-28.97L44.42,-25.47L53.21,-27.72L54.85,-24.32L47.60,-18.85L48.97,-14.95L58.05,-15.18L58.89,-11.51L50.61,-7.78L51.07,-3.67L59.97,-1.88L59.97,1.88L51.07,3.67L50.61,7.78L58.89,11.51L58.05,15.18L48.97,14.95L47.60,18.85L54.85,24.32L53.21,27.72L44.42,25.47L42.22,28.97L48.06,35.92L45.71,38.86L37.64,34.71L34.71,37.64L38.86,45.71L35.92,48.06L28.97,42.22Z" fill="#f4a261" stroke="#111" stroke-width="0.8" opacity="0.92"/></g><text x="324.0" y="110.7" text-anchor="middle" font-size="21" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">28</text><rect x="383.0" y="93.0" width="52" height="22" rx="11" fill="#e63946" stroke="#7a1218" stroke-width="1"/><text x="409.0" y="109.0" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">push</text><g transform="translate(510.0 104.0) rotate(0.00)">
+<path d="M-3.75,-67.10L-1.86,-75.98L1.86,-75.98L3.75,-67.10L7.96,-66.73L11.36,-75.15L15.02,-74.50L15.35,-65.42L19.42,-64.33L24.24,-72.03L27.73,-70.76L26.47,-61.77L30.30,-59.98L36.38,-66.73L39.60,-64.87L36.80,-56.23L40.25,-53.81L47.41,-59.40L50.26,-57.01L46.00,-48.99L48.99,-46.00L57.01,-50.26L59.40,-47.41L53.81,-40.25L56.23,-36.80L64.87,-39.60L66.73,-36.38L59.98,-30.30L61.77,-26.47L70.76,-27.73L72.03,-24.24L64.33,-19.42L65.42,-15.35L74.50,-15.02L75.15,-11.36L66.73,-7.96L67.10,-3.75L75.98,-1.86L75.98,1.86L67.10,3.75L66.73,7.96L75.15,11.36L74.50,15.02L65.42,15.35L64.33,19.42L72.03,24.24L70.76,27.73L61.77,26.47L59.98,30.30L66.73,36.38L64.87,39.60L56.23,36.80L53.81,40.25L59.40,47.41L57.01,50.26L48.99,46.00L46.00,48.99L50.26,57.01L47.41,59.40L40.25,53.81L36.80,56.23L39.60,64.87L36.38,66.73L30.30,59.98L26.47,61.77L27.73,70.76L24.24,72.03L19.42,64.33L15.35,65.42L15.02,74.50L11.36,75.15L7.96,66.73L3.75,67.10L1.86,75.98L-1.86,75.98L-3.75,67.10L-7.96,66.73L-11.36,75.15L-15.02,74.50L-15.35,65.42L-19.42,64.33L-24.24,72.03L-27.73,70.76L-26.47,61.77L-30.30,59.98L-36.38,66.73L-39.60,64.87L-36.80,56.23L-40.25,53.81L-47.41,59.40L-50.26,57.01L-46.00,48.99L-48.99,46.00L-57.01,50.26L-59.40,47.41L-53.81,40.25L-56.23,36.80L-64.87,39.60L-66.73,36.38L-59.98,30.30L-61.77,26.47L-70.76,27.73L-72.03,24.24L-64.33,19.42L-65.42,15.35L-74.50,15.02L-75.15,11.36L-66.73,7.96L-67.10,3.75L-75.98,1.86L-75.98,-1.86L-67.10,-3.75L-66.73,-7.96L-75.15,-11.36L-74.50,-15.02L-65.42,-15.35L-64.33,-19.42L-72.03,-24.24L-70.76,-27.73L-61.77,-26.47L-59.98,-30.30L-66.73,-36.38L-64.87,-39.60L-56.23,-36.80L-53.81,-40.25L-59.40,-47.41L-57.01,-50.26L-48.99,-46.00L-46.00,-48.99L-50.26,-57.01L-47.41,-59.40L-40.25,-53.81L-36.80,-56.23L-39.60,-64.87L-36.38,-66.73L-30.30,-59.98L-26.47,-61.77L-27.73,-70.76L-24.24,-72.03L-19.42,-64.33L-15.35,-65.42L-15.02,-74.50L-11.36,-75.15L-7.96,-66.73Z" fill="#2b2b2b" stroke="#111" stroke-width="1.2"/>
+<circle r="41.8" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+</g><g transform="translate(510.0 104.0) rotate(0.00)"><path d="M-3.75,-67.10L-1.86,-75.98L1.86,-75.98L3.75,-67.10L7.96,-66.73L11.36,-75.15L15.02,-74.50L15.35,-65.42L19.42,-64.33L24.24,-72.03L27.73,-70.76L26.47,-61.77L30.30,-59.98L36.38,-66.73L39.60,-64.87L36.80,-56.23L40.25,-53.81L47.41,-59.40L50.26,-57.01L46.00,-48.99L48.99,-46.00L57.01,-50.26L59.40,-47.41L53.81,-40.25L56.23,-36.80L64.87,-39.60L66.73,-36.38L59.98,-30.30L61.77,-26.47L70.76,-27.73L72.03,-24.24L64.33,-19.42L65.42,-15.35L74.50,-15.02L75.15,-11.36L66.73,-7.96L67.10,-3.75L75.98,-1.86L75.98,1.86L67.10,3.75L66.73,7.96L75.15,11.36L74.50,15.02L65.42,15.35L64.33,19.42L72.03,24.24L70.76,27.73L61.77,26.47Z" fill="#f4a261" stroke="#111" stroke-width="0.8" opacity="0.92"/></g><text x="510.0" y="112.6" text-anchor="middle" font-size="27" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">36</text><text x="303.0" y="202.0" text-anchor="middle" font-size="15" font-weight="700" fill="#5e60ce" font-family="Helvetica, Arial, sans-serif">12 teeth walk the whole row</text></svg></div>
+  </div>
+  <footer>
+    <p class="check">Look at the real clock while you read this.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page lesson" data-lesson="2" hidden>
+  <header>
+    <span class="badge card-kind lesson-badge">LESSON</span>
+    <h1>Still three turns</h1>
+  </header>
+  <div class="lesson-body">
+    <aside class="lesson-who">
+      <img class="lesson-cast" src="renders/cast-tika.png" alt="Tika">
+      <p class="lesson-name">Tika</p>
+      <p class="lesson-copy">Sully still has 36 teeth. 12 into 36 is still a third, so the arm is still home in 3 turns -- just like with two gears. Three pushes now, still odd, so the arm still goes the other way.</p>
+    </aside>
+    <div class="lesson-art"><svg viewBox="0 0 296 222" class="lesson-svg" role="img" aria-label="12 teeth three times make 36"><g transform="translate(200.0 92.0) rotate(0.00)">
+<path d="M-3.75,-67.10L-1.86,-75.98L1.86,-75.98L3.75,-67.10L7.96,-66.73L11.36,-75.15L15.02,-74.50L15.35,-65.42L19.42,-64.33L24.24,-72.03L27.73,-70.76L26.47,-61.77L30.30,-59.98L36.38,-66.73L39.60,-64.87L36.80,-56.23L40.25,-53.81L47.41,-59.40L50.26,-57.01L46.00,-48.99L48.99,-46.00L57.01,-50.26L59.40,-47.41L53.81,-40.25L56.23,-36.80L64.87,-39.60L66.73,-36.38L59.98,-30.30L61.77,-26.47L70.76,-27.73L72.03,-24.24L64.33,-19.42L65.42,-15.35L74.50,-15.02L75.15,-11.36L66.73,-7.96L67.10,-3.75L75.98,-1.86L75.98,1.86L67.10,3.75L66.73,7.96L75.15,11.36L74.50,15.02L65.42,15.35L64.33,19.42L72.03,24.24L70.76,27.73L61.77,26.47L59.98,30.30L66.73,36.38L64.87,39.60L56.23,36.80L53.81,40.25L59.40,47.41L57.01,50.26L48.99,46.00L46.00,48.99L50.26,57.01L47.41,59.40L40.25,53.81L36.80,56.23L39.60,64.87L36.38,66.73L30.30,59.98L26.47,61.77L27.73,70.76L24.24,72.03L19.42,64.33L15.35,65.42L15.02,74.50L11.36,75.15L7.96,66.73L3.75,67.10L1.86,75.98L-1.86,75.98L-3.75,67.10L-7.96,66.73L-11.36,75.15L-15.02,74.50L-15.35,65.42L-19.42,64.33L-24.24,72.03L-27.73,70.76L-26.47,61.77L-30.30,59.98L-36.38,66.73L-39.60,64.87L-36.80,56.23L-40.25,53.81L-47.41,59.40L-50.26,57.01L-46.00,48.99L-48.99,46.00L-57.01,50.26L-59.40,47.41L-53.81,40.25L-56.23,36.80L-64.87,39.60L-66.73,36.38L-59.98,30.30L-61.77,26.47L-70.76,27.73L-72.03,24.24L-64.33,19.42L-65.42,15.35L-74.50,15.02L-75.15,11.36L-66.73,7.96L-67.10,3.75L-75.98,1.86L-75.98,-1.86L-67.10,-3.75L-66.73,-7.96L-75.15,-11.36L-74.50,-15.02L-65.42,-15.35L-64.33,-19.42L-72.03,-24.24L-70.76,-27.73L-61.77,-26.47L-59.98,-30.30L-66.73,-36.38L-64.87,-39.60L-56.23,-36.80L-53.81,-40.25L-59.40,-47.41L-57.01,-50.26L-48.99,-46.00L-46.00,-48.99L-50.26,-57.01L-47.41,-59.40L-40.25,-53.81L-36.80,-56.23L-39.60,-64.87L-36.38,-66.73L-30.30,-59.98L-26.47,-61.77L-27.73,-70.76L-24.24,-72.03L-19.42,-64.33L-15.35,-65.42L-15.02,-74.50L-11.36,-75.15L-7.96,-66.73Z" fill="#2b2b2b" stroke="#111" stroke-width="1.2"/>
+<circle r="41.8" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+</g><g transform="translate(200.0 92.0) rotate(0.00)"><path d="M-3.75,-67.10L-1.86,-75.98L1.86,-75.98L3.75,-67.10L7.96,-66.73L11.36,-75.15L15.02,-74.50L15.35,-65.42L19.42,-64.33L24.24,-72.03L27.73,-70.76L26.47,-61.77L30.30,-59.98L36.38,-66.73L39.60,-64.87L36.80,-56.23L40.25,-53.81L47.41,-59.40L50.26,-57.01L46.00,-48.99L48.99,-46.00L57.01,-50.26L59.40,-47.41L53.81,-40.25L56.23,-36.80L64.87,-39.60L66.73,-36.38L59.98,-30.30L61.77,-26.47L70.76,-27.73L72.03,-24.24L64.33,-19.42L65.42,-15.35L74.50,-15.02L75.15,-11.36L66.73,-7.96L67.10,-3.75L75.98,-1.86L75.98,1.86L67.10,3.75L66.73,7.96L75.15,11.36L74.50,15.02L65.42,15.35L64.33,19.42L72.03,24.24L70.76,27.73L61.77,26.47Z" fill="#f4a261" stroke="#111" stroke-width="0.8" opacity="0.92"/></g><g transform="translate(200.0 92.0) rotate(0.00)"><path d="M59.98,30.30L66.73,36.38L64.87,39.60L56.23,36.80L53.81,40.25L59.40,47.41L57.01,50.26L48.99,46.00L46.00,48.99L50.26,57.01L47.41,59.40L40.25,53.81L36.80,56.23L39.60,64.87L36.38,66.73L30.30,59.98L26.47,61.77L27.73,70.76L24.24,72.03L19.42,64.33L15.35,65.42L15.02,74.50L11.36,75.15L7.96,66.73L3.75,67.10L1.86,75.98L-1.86,75.98L-3.75,67.10L-7.96,66.73L-11.36,75.15L-15.02,74.50L-15.35,65.42L-19.42,64.33L-24.24,72.03L-27.73,70.76L-26.47,61.77L-30.30,59.98L-36.38,66.73L-39.60,64.87L-36.80,56.23L-40.25,53.81L-47.41,59.40L-50.26,57.01L-46.00,48.99L-48.99,46.00L-57.01,50.26L-59.40,47.41L-53.81,40.25Z" fill="#e9c46a" stroke="#111" stroke-width="0.8" opacity="0.92"/></g><g transform="translate(200.0 92.0) rotate(0.00)"><path d="M-56.23,36.80L-64.87,39.60L-66.73,36.38L-59.98,30.30L-61.77,26.47L-70.76,27.73L-72.03,24.24L-64.33,19.42L-65.42,15.35L-74.50,15.02L-75.15,11.36L-66.73,7.96L-67.10,3.75L-75.98,1.86L-75.98,-1.86L-67.10,-3.75L-66.73,-7.96L-75.15,-11.36L-74.50,-15.02L-65.42,-15.35L-64.33,-19.42L-72.03,-24.24L-70.76,-27.73L-61.77,-26.47L-59.98,-30.30L-66.73,-36.38L-64.87,-39.60L-56.23,-36.80L-53.81,-40.25L-59.40,-47.41L-57.01,-50.26L-48.99,-46.00L-46.00,-48.99L-50.26,-57.01L-47.41,-59.40L-40.25,-53.81L-36.80,-56.23L-39.60,-64.87L-36.38,-66.73L-30.30,-59.98L-26.47,-61.77L-27.73,-70.76L-24.24,-72.03L-19.42,-64.33L-15.35,-65.42L-15.02,-74.50L-11.36,-75.15L-7.96,-66.73Z" fill="#2a9d8f" stroke="#111" stroke-width="0.8" opacity="0.92"/></g><text x="200.0" y="100.0" text-anchor="middle" font-size="28" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">36</text><g transform="translate(48.0 92.0) rotate(0.00)">
+<path d="M-3.20,-18.93L-2.05,-27.92L2.05,-27.92L3.20,-18.93L6.69,-18.00L12.19,-25.21L15.74,-23.16L12.24,-14.79L14.79,-12.24L23.16,-15.74L25.21,-12.19L18.00,-6.69L18.93,-3.20L27.92,-2.05L27.92,2.05L18.93,3.20L18.00,6.69L25.21,12.19L23.16,15.74L14.79,12.24L12.24,14.79L15.74,23.16L12.19,25.21L6.69,18.00L3.20,18.93L2.05,27.92L-2.05,27.92L-3.20,18.93L-6.69,18.00L-12.19,25.21L-15.74,23.16L-12.24,14.79L-14.79,12.24L-23.16,15.74L-25.21,12.19L-18.00,6.69L-18.93,3.20L-27.92,2.05L-27.92,-2.05L-18.93,-3.20L-18.00,-6.69L-25.21,-12.19L-23.16,-15.74L-14.79,-12.24L-12.24,-14.79L-15.74,-23.16L-12.19,-25.21L-6.69,-18.00Z" fill="#2b2b2b" stroke="#111" stroke-width="1.2"/>
+<circle r="13.9" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+</g>
+<text x="48.0" y="97.0" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">12</text><rect x="74.0" y="81.0" width="52" height="22" rx="11" fill="#e63946" stroke="#7a1218" stroke-width="1"/><text x="100.0" y="97.0" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">push</text><text x="124.0" y="190.0" text-anchor="middle" font-size="16" font-weight="700" fill="#7a3b0c" font-family="Helvetica, Arial, sans-serif">12 + 12 + 12 = 36</text><text x="124.0" y="208.0" text-anchor="middle" font-size="14" font-weight="700" fill="#5e60ce" font-family="Helvetica, Arial, sans-serif">Middle gears do not change this.</text></svg></div>
+  </div>
+  <footer>
+    <p class="check">Look at the real clock while you read this.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page lesson" data-lesson="3" hidden>
+  <header>
+    <span class="badge card-kind lesson-badge">LESSON</span>
+    <h1>Knob on the tan gear</h1>
+  </header>
+  <div class="lesson-body">
+    <aside class="lesson-who">
+      <img class="lesson-cast" src="renders/cast-coco.png" alt="Coco">
+      <p class="lesson-name">Coco</p>
+      <p class="lesson-copy">Move the crank onto Tika (20 teeth). One turn now pushes 20 of Sully&#x27;s 36 teeth: five ninths of a turn. Nine turns bring the arm home, and by then it has gone round 5 times. Two pushes, so the arm goes the same way as the knob.</p>
+    </aside>
+    <div class="lesson-art"><svg viewBox="0 0 336 232" class="lesson-svg" role="img" aria-label="twenty teeth into thirty-six"><g transform="translate(68.0 96.0) rotate(0.00)">
+<path d="M-3.53,-35.02L-1.93,-43.96L1.93,-43.96L3.53,-35.02L7.46,-34.40L11.74,-42.40L15.42,-41.21L14.18,-32.22L17.73,-30.41L24.27,-36.70L27.40,-34.43L23.44,-26.26L26.26,-23.44L34.43,-27.40L36.70,-24.27L30.41,-17.73L32.22,-14.18L41.21,-15.42L42.40,-11.74L34.40,-7.46L35.02,-3.53L43.96,-1.93L43.96,1.93L35.02,3.53L34.40,7.46L42.40,11.74L41.21,15.42L32.22,14.18L30.41,17.73L36.70,24.27L34.43,27.40L26.26,23.44L23.44,26.26L27.40,34.43L24.27,36.70L17.73,30.41L14.18,32.22L15.42,41.21L11.74,42.40L7.46,34.40L3.53,35.02L1.93,43.96L-1.93,43.96L-3.53,35.02L-7.46,34.40L-11.74,42.40L-15.42,41.21L-14.18,32.22L-17.73,30.41L-24.27,36.70L-27.40,34.43L-23.44,26.26L-26.26,23.44L-34.43,27.40L-36.70,24.27L-30.41,17.73L-32.22,14.18L-41.21,15.42L-42.40,11.74L-34.40,7.46L-35.02,3.53L-43.96,1.93L-43.96,-1.93L-35.02,-3.53L-34.40,-7.46L-42.40,-11.74L-41.21,-15.42L-32.22,-14.18L-30.41,-17.73L-36.70,-24.27L-34.43,-27.40L-26.26,-23.44L-23.44,-26.26L-27.40,-34.43L-24.27,-36.70L-17.73,-30.41L-14.18,-32.22L-15.42,-41.21L-11.74,-42.40L-7.46,-34.40Z" fill="#d4a76a" stroke="#111" stroke-width="1.2"/>
+<circle r="23.2" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+</g>
+<g transform="translate(68.0 96.0) rotate(0.00)"><path d="M-3.53,-35.02L-1.93,-43.96L1.93,-43.96L3.53,-35.02L7.46,-34.40L11.74,-42.40L15.42,-41.21L14.18,-32.22L17.73,-30.41L24.27,-36.70L27.40,-34.43L23.44,-26.26L26.26,-23.44L34.43,-27.40L36.70,-24.27L30.41,-17.73L32.22,-14.18L41.21,-15.42L42.40,-11.74L34.40,-7.46L35.02,-3.53L43.96,-1.93L43.96,1.93L35.02,3.53L34.40,7.46L42.40,11.74L41.21,15.42L32.22,14.18L30.41,17.73L36.70,24.27L34.43,27.40L26.26,23.44L23.44,26.26L27.40,34.43L24.27,36.70L17.73,30.41L14.18,32.22L15.42,41.21L11.74,42.40L7.46,34.40L3.53,35.02L1.93,43.96L-1.93,43.96L-3.53,35.02L-7.46,34.40L-11.74,42.40L-15.42,41.21L-14.18,32.22L-17.73,30.41L-24.27,36.70L-27.40,34.43L-23.44,26.26L-26.26,23.44L-34.43,27.40L-36.70,24.27L-30.41,17.73L-32.22,14.18L-41.21,15.42L-42.40,11.74L-34.40,7.46L-35.02,3.53L-43.96,1.93L-43.96,-1.93L-35.02,-3.53L-34.40,-7.46L-42.40,-11.74L-41.21,-15.42L-32.22,-14.18L-30.41,-17.73L-36.70,-24.27L-34.43,-27.40L-26.26,-23.44L-23.44,-26.26L-27.40,-34.43L-24.27,-36.70L-17.73,-30.41L-14.18,-32.22L-15.42,-41.21L-11.74,-42.40L-7.46,-34.40Z" fill="#f4a261" stroke="#111" stroke-width="0.8" opacity="0.92"/></g>
+<text x="68.0" y="101.0" text-anchor="middle" font-size="15" font-weight="800" fill="#3b2a12" font-family="Helvetica, Arial, sans-serif">20</text><g transform="translate(236.0 96.0) rotate(5.00)">
+<path d="M-3.75,-67.10L-1.86,-75.98L1.86,-75.98L3.75,-67.10L7.96,-66.73L11.36,-75.15L15.02,-74.50L15.35,-65.42L19.42,-64.33L24.24,-72.03L27.73,-70.76L26.47,-61.77L30.30,-59.98L36.38,-66.73L39.60,-64.87L36.80,-56.23L40.25,-53.81L47.41,-59.40L50.26,-57.01L46.00,-48.99L48.99,-46.00L57.01,-50.26L59.40,-47.41L53.81,-40.25L56.23,-36.80L64.87,-39.60L66.73,-36.38L59.98,-30.30L61.77,-26.47L70.76,-27.73L72.03,-24.24L64.33,-19.42L65.42,-15.35L74.50,-15.02L75.15,-11.36L66.73,-7.96L67.10,-3.75L75.98,-1.86L75.98,1.86L67.10,3.75L66.73,7.96L75.15,11.36L74.50,15.02L65.42,15.35L64.33,19.42L72.03,24.24L70.76,27.73L61.77,26.47L59.98,30.30L66.73,36.38L64.87,39.60L56.23,36.80L53.81,40.25L59.40,47.41L57.01,50.26L48.99,46.00L46.00,48.99L50.26,57.01L47.41,59.40L40.25,53.81L36.80,56.23L39.60,64.87L36.38,66.73L30.30,59.98L26.47,61.77L27.73,70.76L24.24,72.03L19.42,64.33L15.35,65.42L15.02,74.50L11.36,75.15L7.96,66.73L3.75,67.10L1.86,75.98L-1.86,75.98L-3.75,67.10L-7.96,66.73L-11.36,75.15L-15.02,74.50L-15.35,65.42L-19.42,64.33L-24.24,72.03L-27.73,70.76L-26.47,61.77L-30.30,59.98L-36.38,66.73L-39.60,64.87L-36.80,56.23L-40.25,53.81L-47.41,59.40L-50.26,57.01L-46.00,48.99L-48.99,46.00L-57.01,50.26L-59.40,47.41L-53.81,40.25L-56.23,36.80L-64.87,39.60L-66.73,36.38L-59.98,30.30L-61.77,26.47L-70.76,27.73L-72.03,24.24L-64.33,19.42L-65.42,15.35L-74.50,15.02L-75.15,11.36L-66.73,7.96L-67.10,3.75L-75.98,1.86L-75.98,-1.86L-67.10,-3.75L-66.73,-7.96L-75.15,-11.36L-74.50,-15.02L-65.42,-15.35L-64.33,-19.42L-72.03,-24.24L-70.76,-27.73L-61.77,-26.47L-59.98,-30.30L-66.73,-36.38L-64.87,-39.60L-56.23,-36.80L-53.81,-40.25L-59.40,-47.41L-57.01,-50.26L-48.99,-46.00L-46.00,-48.99L-50.26,-57.01L-47.41,-59.40L-40.25,-53.81L-36.80,-56.23L-39.60,-64.87L-36.38,-66.73L-30.30,-59.98L-26.47,-61.77L-27.73,-70.76L-24.24,-72.03L-19.42,-64.33L-15.35,-65.42L-15.02,-74.50L-11.36,-75.15L-7.96,-66.73Z" fill="#2b2b2b" stroke="#111" stroke-width="1.2"/>
+<circle r="41.8" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+</g>
+<g transform="translate(236.0 96.0) rotate(5.00)"><path d="M-3.75,-67.10L-1.86,-75.98L1.86,-75.98L3.75,-67.10L7.96,-66.73L11.36,-75.15L15.02,-74.50L15.35,-65.42L19.42,-64.33L24.24,-72.03L27.73,-70.76L26.47,-61.77L30.30,-59.98L36.38,-66.73L39.60,-64.87L36.80,-56.23L40.25,-53.81L47.41,-59.40L50.26,-57.01L46.00,-48.99L48.99,-46.00L57.01,-50.26L59.40,-47.41L53.81,-40.25L56.23,-36.80L64.87,-39.60L66.73,-36.38L59.98,-30.30L61.77,-26.47L70.76,-27.73L72.03,-24.24L64.33,-19.42L65.42,-15.35L74.50,-15.02L75.15,-11.36L66.73,-7.96L67.10,-3.75L75.98,-1.86L75.98,1.86L67.10,3.75L66.73,7.96L75.15,11.36L74.50,15.02L65.42,15.35L64.33,19.42L72.03,24.24L70.76,27.73L61.77,26.47L59.98,30.30L66.73,36.38L64.87,39.60L56.23,36.80L53.81,40.25L59.40,47.41L57.01,50.26L48.99,46.00L46.00,48.99L50.26,57.01L47.41,59.40L40.25,53.81L36.80,56.23L39.60,64.87L36.38,66.73L30.30,59.98L26.47,61.77L27.73,70.76L24.24,72.03L19.42,64.33L15.35,65.42L15.02,74.50L11.36,75.15L7.96,66.73L3.75,67.10L1.86,75.98L-1.86,75.98L-3.75,67.10L-7.96,66.73L-11.36,75.15L-15.02,74.50L-15.35,65.42Z" fill="#f4a261" stroke="#111" stroke-width="0.8" opacity="0.92"/></g>
+<text x="236.0" y="104.6" text-anchor="middle" font-size="27" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">36</text><rect x="110.0" y="85.0" width="52" height="22" rx="11" fill="#e63946" stroke="#7a1218" stroke-width="1"/><text x="136.0" y="101.0" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">push</text><text x="68.0" y="194.0" text-anchor="middle" font-size="14" font-weight="700" fill="#444" font-family="Helvetica, Arial, sans-serif">knob on 20</text><text x="236.0" y="194.0" text-anchor="middle" font-size="14" font-weight="700" fill="#5e60ce" font-family="Helvetica, Arial, sans-serif">20 of 36 = 5/9</text><text x="168.0" y="216.0" text-anchor="middle" font-size="14" font-weight="700" fill="#2a9d8f" font-family="Helvetica, Arial, sans-serif">Home in 9 turns · arm goes 5 times</text></svg></div>
+  </div>
+  <footer>
+    <p class="check">Look at the real clock while you read this.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
 <section class="page challenge question kind-guess" data-card="3" data-next-label="See the answer" hidden>
   <header>
     <span class="badge card-kind">GUESS</span>
@@ -1021,7 +1221,7 @@
     <h1>Two hands</h1>
   </div>
   <footer>
-    <p class="check">Build it first. Then the cards.</p>
+    <p class="check">Build it first. Then the lesson. Then the cards.</p>
     <div class="nav">
       <button type="button" class="back">Back</button>
       <button type="button" class="next">Next</button>
@@ -1222,6 +1422,97 @@
   </div>
   <footer>
     <p class="check"><strong>Check:</strong> The knob and both hands point at their orange dots. Ready for card 5.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page lesson" data-lesson="1" hidden>
+  <header>
+    <span class="badge card-kind lesson-badge">LESSON</span>
+    <h1>Stuck gears turn together</h1>
+  </header>
+  <div class="lesson-body">
+    <aside class="lesson-who">
+      <img class="lesson-cast" src="renders/cast-coco.png" alt="Coco">
+      <p class="lesson-name">Coco</p>
+      <p class="lesson-copy">A small gear is stuck on the same axle as the fast hand&#x27;s big gear. They turn together. That is not a push -- pushes only happen where teeth meet teeth.</p>
+    </aside>
+    <div class="lesson-art"><svg viewBox="0 0 392 382" class="lesson-svg" role="img" aria-label="stacked gears share an axle"><g transform="translate(140.0 118.0) rotate(0.00)">
+<path d="M-3.75,-67.10L-1.86,-75.98L1.86,-75.98L3.75,-67.10L7.96,-66.73L11.36,-75.15L15.02,-74.50L15.35,-65.42L19.42,-64.33L24.24,-72.03L27.73,-70.76L26.47,-61.77L30.30,-59.98L36.38,-66.73L39.60,-64.87L36.80,-56.23L40.25,-53.81L47.41,-59.40L50.26,-57.01L46.00,-48.99L48.99,-46.00L57.01,-50.26L59.40,-47.41L53.81,-40.25L56.23,-36.80L64.87,-39.60L66.73,-36.38L59.98,-30.30L61.77,-26.47L70.76,-27.73L72.03,-24.24L64.33,-19.42L65.42,-15.35L74.50,-15.02L75.15,-11.36L66.73,-7.96L67.10,-3.75L75.98,-1.86L75.98,1.86L67.10,3.75L66.73,7.96L75.15,11.36L74.50,15.02L65.42,15.35L64.33,19.42L72.03,24.24L70.76,27.73L61.77,26.47L59.98,30.30L66.73,36.38L64.87,39.60L56.23,36.80L53.81,40.25L59.40,47.41L57.01,50.26L48.99,46.00L46.00,48.99L50.26,57.01L47.41,59.40L40.25,53.81L36.80,56.23L39.60,64.87L36.38,66.73L30.30,59.98L26.47,61.77L27.73,70.76L24.24,72.03L19.42,64.33L15.35,65.42L15.02,74.50L11.36,75.15L7.96,66.73L3.75,67.10L1.86,75.98L-1.86,75.98L-3.75,67.10L-7.96,66.73L-11.36,75.15L-15.02,74.50L-15.35,65.42L-19.42,64.33L-24.24,72.03L-27.73,70.76L-26.47,61.77L-30.30,59.98L-36.38,66.73L-39.60,64.87L-36.80,56.23L-40.25,53.81L-47.41,59.40L-50.26,57.01L-46.00,48.99L-48.99,46.00L-57.01,50.26L-59.40,47.41L-53.81,40.25L-56.23,36.80L-64.87,39.60L-66.73,36.38L-59.98,30.30L-61.77,26.47L-70.76,27.73L-72.03,24.24L-64.33,19.42L-65.42,15.35L-74.50,15.02L-75.15,11.36L-66.73,7.96L-67.10,3.75L-75.98,1.86L-75.98,-1.86L-67.10,-3.75L-66.73,-7.96L-75.15,-11.36L-74.50,-15.02L-65.42,-15.35L-64.33,-19.42L-72.03,-24.24L-70.76,-27.73L-61.77,-26.47L-59.98,-30.30L-66.73,-36.38L-64.87,-39.60L-56.23,-36.80L-53.81,-40.25L-59.40,-47.41L-57.01,-50.26L-48.99,-46.00L-46.00,-48.99L-50.26,-57.01L-47.41,-59.40L-40.25,-53.81L-36.80,-56.23L-39.60,-64.87L-36.38,-66.73L-30.30,-59.98L-26.47,-61.77L-27.73,-70.76L-24.24,-72.03L-19.42,-64.33L-15.35,-65.42L-15.02,-74.50L-11.36,-75.15L-7.96,-66.73Z" fill="#2b2b2b" stroke="#111" stroke-width="1.2"/>
+<circle r="41.8" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+</g>
+<text x="140.0" y="126.6" text-anchor="middle" font-size="27" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">36</text><g transform="translate(140.0 270.0) rotate(0.00)">
+<path d="M-3.20,-18.93L-2.05,-27.92L2.05,-27.92L3.20,-18.93L6.69,-18.00L12.19,-25.21L15.74,-23.16L12.24,-14.79L14.79,-12.24L23.16,-15.74L25.21,-12.19L18.00,-6.69L18.93,-3.20L27.92,-2.05L27.92,2.05L18.93,3.20L18.00,6.69L25.21,12.19L23.16,15.74L14.79,12.24L12.24,14.79L15.74,23.16L12.19,25.21L6.69,18.00L3.20,18.93L2.05,27.92L-2.05,27.92L-3.20,18.93L-6.69,18.00L-12.19,25.21L-15.74,23.16L-12.24,14.79L-14.79,12.24L-23.16,15.74L-25.21,12.19L-18.00,6.69L-18.93,3.20L-27.92,2.05L-27.92,-2.05L-18.93,-3.20L-18.00,-6.69L-25.21,-12.19L-23.16,-15.74L-14.79,-12.24L-12.24,-14.79L-15.74,-23.16L-12.19,-25.21L-6.69,-18.00Z" fill="#2b2b2b" stroke="#111" stroke-width="1.2"/>
+<circle r="13.9" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+</g>
+<text x="140.0" y="275.0" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">12</text><line x1="140.0" y1="118.0" x2="140.0" y2="270.0" stroke="#8a8a8a" stroke-width="4" stroke-dasharray="6 5"/><g transform="translate(292.0 270.0) rotate(5.00)">
+<path d="M-3.75,-67.10L-1.86,-75.98L1.86,-75.98L3.75,-67.10L7.96,-66.73L11.36,-75.15L15.02,-74.50L15.35,-65.42L19.42,-64.33L24.24,-72.03L27.73,-70.76L26.47,-61.77L30.30,-59.98L36.38,-66.73L39.60,-64.87L36.80,-56.23L40.25,-53.81L47.41,-59.40L50.26,-57.01L46.00,-48.99L48.99,-46.00L57.01,-50.26L59.40,-47.41L53.81,-40.25L56.23,-36.80L64.87,-39.60L66.73,-36.38L59.98,-30.30L61.77,-26.47L70.76,-27.73L72.03,-24.24L64.33,-19.42L65.42,-15.35L74.50,-15.02L75.15,-11.36L66.73,-7.96L67.10,-3.75L75.98,-1.86L75.98,1.86L67.10,3.75L66.73,7.96L75.15,11.36L74.50,15.02L65.42,15.35L64.33,19.42L72.03,24.24L70.76,27.73L61.77,26.47L59.98,30.30L66.73,36.38L64.87,39.60L56.23,36.80L53.81,40.25L59.40,47.41L57.01,50.26L48.99,46.00L46.00,48.99L50.26,57.01L47.41,59.40L40.25,53.81L36.80,56.23L39.60,64.87L36.38,66.73L30.30,59.98L26.47,61.77L27.73,70.76L24.24,72.03L19.42,64.33L15.35,65.42L15.02,74.50L11.36,75.15L7.96,66.73L3.75,67.10L1.86,75.98L-1.86,75.98L-3.75,67.10L-7.96,66.73L-11.36,75.15L-15.02,74.50L-15.35,65.42L-19.42,64.33L-24.24,72.03L-27.73,70.76L-26.47,61.77L-30.30,59.98L-36.38,66.73L-39.60,64.87L-36.80,56.23L-40.25,53.81L-47.41,59.40L-50.26,57.01L-46.00,48.99L-48.99,46.00L-57.01,50.26L-59.40,47.41L-53.81,40.25L-56.23,36.80L-64.87,39.60L-66.73,36.38L-59.98,30.30L-61.77,26.47L-70.76,27.73L-72.03,24.24L-64.33,19.42L-65.42,15.35L-74.50,15.02L-75.15,11.36L-66.73,7.96L-67.10,3.75L-75.98,1.86L-75.98,-1.86L-67.10,-3.75L-66.73,-7.96L-75.15,-11.36L-74.50,-15.02L-65.42,-15.35L-64.33,-19.42L-72.03,-24.24L-70.76,-27.73L-61.77,-26.47L-59.98,-30.30L-66.73,-36.38L-64.87,-39.60L-56.23,-36.80L-53.81,-40.25L-59.40,-47.41L-57.01,-50.26L-48.99,-46.00L-46.00,-48.99L-50.26,-57.01L-47.41,-59.40L-40.25,-53.81L-36.80,-56.23L-39.60,-64.87L-36.38,-66.73L-30.30,-59.98L-26.47,-61.77L-27.73,-70.76L-24.24,-72.03L-19.42,-64.33L-15.35,-65.42L-15.02,-74.50L-11.36,-75.15L-7.96,-66.73Z" fill="#2b2b2b" stroke="#111" stroke-width="1.2"/>
+<circle r="41.8" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+</g>
+<text x="292.0" y="278.6" text-anchor="middle" font-size="27" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">36</text><rect x="166.0" y="259.0" width="52" height="22" rx="11" fill="#e63946" stroke="#7a1218" stroke-width="1"/><text x="192.0" y="275.0" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">push</text><text x="140.0" y="36.0" text-anchor="middle" font-size="14" font-weight="700" fill="#5e60ce" font-family="Helvetica, Arial, sans-serif">fast hand</text><text x="32.0" y="188.0" text-anchor="start" font-size="13" font-weight="700" fill="#8a6d1f" font-family="Helvetica, Arial, sans-serif">same axle</text><text x="32.0" y="206.0" text-anchor="start" font-size="13" font-weight="700" fill="#8a6d1f" font-family="Helvetica, Arial, sans-serif">not a push</text><text x="292.0" y="368.0" text-anchor="middle" font-size="14" font-weight="700" fill="#5e60ce" font-family="Helvetica, Arial, sans-serif">slow hand</text></svg></div>
+  </div>
+  <footer>
+    <p class="check">Look at the real clock while you read this.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page lesson" data-lesson="2" hidden>
+  <header>
+    <span class="badge card-kind lesson-badge">LESSON</span>
+    <h1>Even pushes, same way</h1>
+  </header>
+  <div class="lesson-body">
+    <aside class="lesson-who">
+      <img class="lesson-cast" src="renders/cast-tika.png" alt="Tika">
+      <p class="lesson-name">Tika</p>
+      <p class="lesson-copy">Count the pushes from the knob to the slow hand: one into the first big gear, then the stuck small gear pushes the second big gear. Two pushes. Even means the same way as the knob. The fast hand is only one push away, so it goes the other way.</p>
+    </aside>
+    <div class="lesson-art"><svg viewBox="0 0 456 374" class="lesson-svg" role="img" aria-label="two pushes means the same way"><g transform="translate(52.0 110.0) rotate(0.00)">
+<path d="M-3.20,-18.93L-2.05,-27.92L2.05,-27.92L3.20,-18.93L6.69,-18.00L12.19,-25.21L15.74,-23.16L12.24,-14.79L14.79,-12.24L23.16,-15.74L25.21,-12.19L18.00,-6.69L18.93,-3.20L27.92,-2.05L27.92,2.05L18.93,3.20L18.00,6.69L25.21,12.19L23.16,15.74L14.79,12.24L12.24,14.79L15.74,23.16L12.19,25.21L6.69,18.00L3.20,18.93L2.05,27.92L-2.05,27.92L-3.20,18.93L-6.69,18.00L-12.19,25.21L-15.74,23.16L-12.24,14.79L-14.79,12.24L-23.16,15.74L-25.21,12.19L-18.00,6.69L-18.93,3.20L-27.92,2.05L-27.92,-2.05L-18.93,-3.20L-18.00,-6.69L-25.21,-12.19L-23.16,-15.74L-14.79,-12.24L-12.24,-14.79L-15.74,-23.16L-12.19,-25.21L-6.69,-18.00Z" fill="#2b2b2b" stroke="#111" stroke-width="1.2"/>
+<circle r="13.9" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+</g>
+<text x="52.0" y="115.0" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">12</text><g transform="translate(204.0 110.0) rotate(5.00)">
+<path d="M-3.75,-67.10L-1.86,-75.98L1.86,-75.98L3.75,-67.10L7.96,-66.73L11.36,-75.15L15.02,-74.50L15.35,-65.42L19.42,-64.33L24.24,-72.03L27.73,-70.76L26.47,-61.77L30.30,-59.98L36.38,-66.73L39.60,-64.87L36.80,-56.23L40.25,-53.81L47.41,-59.40L50.26,-57.01L46.00,-48.99L48.99,-46.00L57.01,-50.26L59.40,-47.41L53.81,-40.25L56.23,-36.80L64.87,-39.60L66.73,-36.38L59.98,-30.30L61.77,-26.47L70.76,-27.73L72.03,-24.24L64.33,-19.42L65.42,-15.35L74.50,-15.02L75.15,-11.36L66.73,-7.96L67.10,-3.75L75.98,-1.86L75.98,1.86L67.10,3.75L66.73,7.96L75.15,11.36L74.50,15.02L65.42,15.35L64.33,19.42L72.03,24.24L70.76,27.73L61.77,26.47L59.98,30.30L66.73,36.38L64.87,39.60L56.23,36.80L53.81,40.25L59.40,47.41L57.01,50.26L48.99,46.00L46.00,48.99L50.26,57.01L47.41,59.40L40.25,53.81L36.80,56.23L39.60,64.87L36.38,66.73L30.30,59.98L26.47,61.77L27.73,70.76L24.24,72.03L19.42,64.33L15.35,65.42L15.02,74.50L11.36,75.15L7.96,66.73L3.75,67.10L1.86,75.98L-1.86,75.98L-3.75,67.10L-7.96,66.73L-11.36,75.15L-15.02,74.50L-15.35,65.42L-19.42,64.33L-24.24,72.03L-27.73,70.76L-26.47,61.77L-30.30,59.98L-36.38,66.73L-39.60,64.87L-36.80,56.23L-40.25,53.81L-47.41,59.40L-50.26,57.01L-46.00,48.99L-48.99,46.00L-57.01,50.26L-59.40,47.41L-53.81,40.25L-56.23,36.80L-64.87,39.60L-66.73,36.38L-59.98,30.30L-61.77,26.47L-70.76,27.73L-72.03,24.24L-64.33,19.42L-65.42,15.35L-74.50,15.02L-75.15,11.36L-66.73,7.96L-67.10,3.75L-75.98,1.86L-75.98,-1.86L-67.10,-3.75L-66.73,-7.96L-75.15,-11.36L-74.50,-15.02L-65.42,-15.35L-64.33,-19.42L-72.03,-24.24L-70.76,-27.73L-61.77,-26.47L-59.98,-30.30L-66.73,-36.38L-64.87,-39.60L-56.23,-36.80L-53.81,-40.25L-59.40,-47.41L-57.01,-50.26L-48.99,-46.00L-46.00,-48.99L-50.26,-57.01L-47.41,-59.40L-40.25,-53.81L-36.80,-56.23L-39.60,-64.87L-36.38,-66.73L-30.30,-59.98L-26.47,-61.77L-27.73,-70.76L-24.24,-72.03L-19.42,-64.33L-15.35,-65.42L-15.02,-74.50L-11.36,-75.15L-7.96,-66.73Z" fill="#2b2b2b" stroke="#111" stroke-width="1.2"/>
+<circle r="41.8" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+</g>
+<text x="204.0" y="118.6" text-anchor="middle" font-size="27" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">36</text><rect x="78.0" y="99.0" width="52" height="22" rx="11" fill="#e63946" stroke="#7a1218" stroke-width="1"/><text x="104.0" y="115.0" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">push</text><g transform="translate(52.0 110.0)"><path d="M-23.1,-27.6 A36.0,36.0 0 0 1 23.1,-27.6" fill="none" stroke="#2a9d8f" stroke-width="4" stroke-linecap="round"/><polygon points="30.8,-21.1 27.6,-32.9 18.6,-22.2" fill="#2a9d8f"/></g><g transform="translate(204.0 110.0)"><path d="M54.0,-64.3 A84.0,84.0 0 0 0 -54.0,-64.3" fill="none" stroke="#9b5de5" stroke-width="4" stroke-linecap="round"/><polygon points="-61.7,-57.9 -58.5,-69.7 -49.5,-59.0" fill="#9b5de5"/></g><g transform="translate(204.0 258.0) rotate(0.00)">
+<path d="M-3.20,-18.93L-2.05,-27.92L2.05,-27.92L3.20,-18.93L6.69,-18.00L12.19,-25.21L15.74,-23.16L12.24,-14.79L14.79,-12.24L23.16,-15.74L25.21,-12.19L18.00,-6.69L18.93,-3.20L27.92,-2.05L27.92,2.05L18.93,3.20L18.00,6.69L25.21,12.19L23.16,15.74L14.79,12.24L12.24,14.79L15.74,23.16L12.19,25.21L6.69,18.00L3.20,18.93L2.05,27.92L-2.05,27.92L-3.20,18.93L-6.69,18.00L-12.19,25.21L-15.74,23.16L-12.24,14.79L-14.79,12.24L-23.16,15.74L-25.21,12.19L-18.00,6.69L-18.93,3.20L-27.92,2.05L-27.92,-2.05L-18.93,-3.20L-18.00,-6.69L-25.21,-12.19L-23.16,-15.74L-14.79,-12.24L-12.24,-14.79L-15.74,-23.16L-12.19,-25.21L-6.69,-18.00Z" fill="#2b2b2b" stroke="#111" stroke-width="1.2"/>
+<circle r="13.9" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+</g>
+<text x="204.0" y="263.0" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">12</text><g transform="translate(356.0 258.0) rotate(5.00)">
+<path d="M-3.75,-67.10L-1.86,-75.98L1.86,-75.98L3.75,-67.10L7.96,-66.73L11.36,-75.15L15.02,-74.50L15.35,-65.42L19.42,-64.33L24.24,-72.03L27.73,-70.76L26.47,-61.77L30.30,-59.98L36.38,-66.73L39.60,-64.87L36.80,-56.23L40.25,-53.81L47.41,-59.40L50.26,-57.01L46.00,-48.99L48.99,-46.00L57.01,-50.26L59.40,-47.41L53.81,-40.25L56.23,-36.80L64.87,-39.60L66.73,-36.38L59.98,-30.30L61.77,-26.47L70.76,-27.73L72.03,-24.24L64.33,-19.42L65.42,-15.35L74.50,-15.02L75.15,-11.36L66.73,-7.96L67.10,-3.75L75.98,-1.86L75.98,1.86L67.10,3.75L66.73,7.96L75.15,11.36L74.50,15.02L65.42,15.35L64.33,19.42L72.03,24.24L70.76,27.73L61.77,26.47L59.98,30.30L66.73,36.38L64.87,39.60L56.23,36.80L53.81,40.25L59.40,47.41L57.01,50.26L48.99,46.00L46.00,48.99L50.26,57.01L47.41,59.40L40.25,53.81L36.80,56.23L39.60,64.87L36.38,66.73L30.30,59.98L26.47,61.77L27.73,70.76L24.24,72.03L19.42,64.33L15.35,65.42L15.02,74.50L11.36,75.15L7.96,66.73L3.75,67.10L1.86,75.98L-1.86,75.98L-3.75,67.10L-7.96,66.73L-11.36,75.15L-15.02,74.50L-15.35,65.42L-19.42,64.33L-24.24,72.03L-27.73,70.76L-26.47,61.77L-30.30,59.98L-36.38,66.73L-39.60,64.87L-36.80,56.23L-40.25,53.81L-47.41,59.40L-50.26,57.01L-46.00,48.99L-48.99,46.00L-57.01,50.26L-59.40,47.41L-53.81,40.25L-56.23,36.80L-64.87,39.60L-66.73,36.38L-59.98,30.30L-61.77,26.47L-70.76,27.73L-72.03,24.24L-64.33,19.42L-65.42,15.35L-74.50,15.02L-75.15,11.36L-66.73,7.96L-67.10,3.75L-75.98,1.86L-75.98,-1.86L-67.10,-3.75L-66.73,-7.96L-75.15,-11.36L-74.50,-15.02L-65.42,-15.35L-64.33,-19.42L-72.03,-24.24L-70.76,-27.73L-61.77,-26.47L-59.98,-30.30L-66.73,-36.38L-64.87,-39.60L-56.23,-36.80L-53.81,-40.25L-59.40,-47.41L-57.01,-50.26L-48.99,-46.00L-46.00,-48.99L-50.26,-57.01L-47.41,-59.40L-40.25,-53.81L-36.80,-56.23L-39.60,-64.87L-36.38,-66.73L-30.30,-59.98L-26.47,-61.77L-27.73,-70.76L-24.24,-72.03L-19.42,-64.33L-15.35,-65.42L-15.02,-74.50L-11.36,-75.15L-7.96,-66.73Z" fill="#2b2b2b" stroke="#111" stroke-width="1.2"/>
+<circle r="41.8" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+</g>
+<text x="356.0" y="266.6" text-anchor="middle" font-size="27" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">36</text><line x1="204.0" y1="110.0" x2="204.0" y2="258.0" stroke="#8a8a8a" stroke-width="4" stroke-dasharray="6 5"/><rect x="230.0" y="247.0" width="52" height="22" rx="11" fill="#e63946" stroke="#7a1218" stroke-width="1"/><text x="256.0" y="263.0" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Helvetica, Arial, sans-serif">push</text><g transform="translate(356.0 258.0)"><path d="M-54.0,-64.3 A84.0,84.0 0 0 1 54.0,-64.3" fill="none" stroke="#2a9d8f" stroke-width="4" stroke-linecap="round"/><polygon points="61.7,-57.9 58.5,-69.7 49.5,-59.0" fill="#2a9d8f"/></g><text x="52.0" y="206.0" text-anchor="middle" font-size="13" font-weight="700" fill="#2a9d8f" font-family="Helvetica, Arial, sans-serif">knob</text><text x="204.0" y="206.0" text-anchor="middle" font-size="13" font-weight="700" fill="#9b5de5" font-family="Helvetica, Arial, sans-serif">fast · 1 push</text><text x="356.0" y="356.0" text-anchor="middle" font-size="13" font-weight="700" fill="#2a9d8f" font-family="Helvetica, Arial, sans-serif">slow · 2 pushes · same way</text></svg></div>
+  </div>
+  <footer>
+    <p class="check">Look at the real clock while you read this.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page lesson" data-lesson="3" hidden>
+  <header>
+    <span class="badge card-kind lesson-badge">LESSON</span>
+    <h1>A third of a third</h1>
+  </header>
+  <div class="lesson-body">
+    <aside class="lesson-who">
+      <img class="lesson-cast" src="renders/cast-coco.png" alt="Coco">
+      <p class="lesson-name">Coco</p>
+      <p class="lesson-copy">One turn of the knob moves the fast hand a third of the way round. The slow hand is turned by a small gear that turns with the fast hand, so it goes a third of whatever the fast hand goes: one ninth. Nine ninths make a whole turn. 1/3 of 1/3 is 1/9.</p>
+    </aside>
+    <div class="lesson-art"><svg viewBox="0 0 288 196" class="lesson-svg" role="img" aria-label="a third of a third is one ninth"><circle cx="72" cy="72" r="52" fill="#fff6dc" stroke="#e6cf8f" stroke-width="3"/><circle cx="72.0" cy="114.0" r="8" fill="#fe8a18" stroke="#7a3b0c" stroke-width="1.2"/><g transform="translate(72 72) rotate(120)"><rect x="-5" y="-12" width="10" height="48" rx="5" fill="#1e66d0" stroke="#0b3a80" stroke-width="1.2"/><circle cx="0" cy="44" r="6" fill="#fff" stroke="#0b3a80" stroke-width="1.4"/></g><text x="72.0" y="146.0" text-anchor="middle" font-size="14" font-weight="700" fill="#1e66d0" font-family="Helvetica, Arial, sans-serif">fast hand · 1/3</text><circle cx="216" cy="72" r="52" fill="#fff6dc" stroke="#e6cf8f" stroke-width="3"/><circle cx="216.0" cy="114.0" r="8" fill="#fe8a18" stroke="#7a3b0c" stroke-width="1.2"/><circle cx="216.0" cy="120.0" r="2.2" fill="#bbb"/><circle cx="185.1" cy="108.8" r="2.2" fill="#bbb"/><circle cx="168.7" cy="80.3" r="2.2" fill="#bbb"/><circle cx="174.4" cy="48.0" r="2.2" fill="#bbb"/><circle cx="199.6" cy="26.9" r="2.2" fill="#bbb"/><circle cx="232.4" cy="26.9" r="2.2" fill="#bbb"/><circle cx="257.6" cy="48.0" r="2.2" fill="#bbb"/><circle cx="263.3" cy="80.3" r="2.2" fill="#bbb"/><circle cx="246.9" cy="108.8" r="2.2" fill="#bbb"/><g transform="translate(216 72) rotate(40)"><rect x="-5" y="-12" width="10" height="48" rx="5" fill="#2a9d8f" stroke="#0b3a80" stroke-width="1.2"/><circle cx="0" cy="44" r="6" fill="#fff" stroke="#0b3a80" stroke-width="1.4"/></g><text x="216.0" y="146.0" text-anchor="middle" font-size="14" font-weight="700" fill="#2a9d8f" font-family="Helvetica, Arial, sans-serif">slow hand · 1/9</text><text x="144.0" y="178.0" text-anchor="middle" font-size="16" font-weight="700" fill="#5e60ce" font-family="Helvetica, Arial, sans-serif">1/3 of 1/3 = 1/9</text></svg></div>
+  </div>
+  <footer>
+    <p class="check">Look at the real clock while you read this.</p>
     <div class="nav">
       <button type="button" class="back">Back</button>
       <button type="button" class="next">Next</button>
