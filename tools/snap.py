@@ -158,10 +158,11 @@ class Assign:
     launch: int = 0
     base: str = ""
     parts: tuple = ()  # extra blocks this board adds, as Placed
+    gate: dict = field(default_factory=dict)  # step -> closed, when two switches share a name
 
     def copy(self) -> "Assign":
         return Assign(dict(self.sw), set(self.remove), set(self.hide), dict(self.swap),
-                      set(self.flip), dict(self.add), self.launch, self.base, tuple(self.parts))
+                      set(self.flip), dict(self.add), self.launch, self.base, tuple(self.parts), dict(self.gate))
 
     def label(self) -> str:
         bits = [f"base={self.base}"] if self.base else []
@@ -171,7 +172,8 @@ class Assign:
         bits += [f"swap={n}/{k}" for n, k in sorted(self.swap.items())]
         bits += [f"flip={n}" for n in sorted(self.flip)]
         bits += [f"add={n}/{k}" for n, k in sorted(self.add.items())]
-        bits += [f"part={p.step}/{p.key}@{post_name(p.r, p.c)}/{p.dir}/{p.level}" for p in self.parts]
+        bits += [f"part={p.step}/{p.key}@{post_name(p.r, p.c)}/{p.dir}/{p.level}" + (f"/{p.side}" if p.side else "") for p in self.parts]
+        bits += [f"gate={n}/{'on' if v else 'off'}" for n, v in sorted(self.gate.items())]
         bits += [f"launch={self.launch}"] if self.launch else []
         return ", ".join(bits) or "-"
 
@@ -325,16 +327,24 @@ def parse_assign(text: str, circ: Circuit, line: int, start: Assign | None = Non
                 a.add[int(n)] = key
             elif k == "launch":
                 a.launch = int(v)
+            elif k == "gate":
+                step_s, state = v.split("/")
+                if state not in SWITCH_WORDS:
+                    circ.fail("SYNTAX", f"gate state '{state}' (use on/off/pressed/released)", line)
+                else:
+                    a.gate[int(step_s)] = SWITCH_WORDS[state]
             elif k == "part":
-                # 9/L4@3E/up/3 — a block this board adds, on its own posts
+                # 9/L4@3E/up/3 or 9/B3B@1A/right/1/up — a block on its own posts
                 step_s, rest = v.split("/", 1)
                 key, at = rest.split("@", 1)
-                post, direction, level = at.split("/")
+                bits = at.split("/")
+                post, direction, level = bits[0], bits[1], bits[2]
+                side = bits[3] if len(bits) > 3 else ""
                 rc = parse_post(post)
-                if rc is None or direction not in DIRS:
-                    circ.fail("SYNTAX", f"bad part '{v}' (use step/KEY@post/dir/level)", line)
+                if rc is None or direction not in DIRS or (side and side not in DIRS):
+                    circ.fail("SYNTAX", f"bad part '{v}' (use step/KEY@post/dir/level or .../side)", line)
                 else:
-                    a.parts = a.parts + (Placed(int(step_s), key, line, rc[0], rc[1], direction, int(level)),)
+                    a.parts = a.parts + (Placed(int(step_s), key, line, rc[0], rc[1], direction, int(level), side=side),)
             else:
                 d = part_def(k)
                 if not d or d.get("kind") != "switch":
@@ -561,7 +571,12 @@ def effective_parts(circ: Circuit, a: Assign) -> list:
     for p in a.parts:
         if p.step in a.remove or p.step in a.hide:
             continue
-        res.append(p)
+        q = p
+        if p.step in a.swap:
+            q = replace(p, key=a.swap[p.step])
+        if p.step in a.flip:
+            q = turned(q)
+        res.append(q)
     return res
 
 
@@ -579,7 +594,7 @@ def build_graph(parts: list, a: Assign) -> Graph:
         elif kind == "wire":
             edges += [Edge(sn[i], sn[i + 1], p, "wire") for i in range(len(sn) - 1)]
         elif kind == "switch":
-            if a.sw.get(p.key, False):
+            if switch_closed(a, p):
                 edges.append(Edge(sn[0], sn[-1], p, "switch"))
             else:
                 openers.append((sn[0], sn[-1], p))
@@ -684,10 +699,19 @@ def evaluate(circ: Circuit, a: Assign) -> Result:
     fans = {p.host for p in parts if p.defn().get("kind") == "accessory" and p.defn().get("blades")}
     for path in live:
         loads = [(e, frm) for e, frm, _ in path if e.kind == "load"]
+        # A colour light in the same line only lets a trickle through. A lamp
+        # in that line never gets hot, so it stays dark. A motor does not
+        # choke the lamp; they share, and both run weak.
+        choked = (
+            any(e.part.defn().get("polarity") == "colour" for e, _ in loads)
+            and any(e.part.defn().get("effect") == "light" and e.part.defn().get("polarity") == "none" for e, _ in loads)
+        )
         for e, frm in loads:
             d, fwd = e.part.defn(), frm == e.u
+            if choked and d.get("effect") == "light" and d.get("polarity") == "none":
+                continue
             t = {"on"}
-            if len(loads) >= 2:
+            if len(loads) >= 2 and not choked:
                 t.add("dim")
             if d.get("polarity") == "colour":
                 t.add(d["colour_forward"] if fwd else d["colour_reverse"])
@@ -703,9 +727,18 @@ def evaluate(circ: Circuit, a: Assign) -> Result:
     return Result(is_short(g), live, tokens, parts, g, dead)
 
 
+def switch_closed(a: Assign, part: Placed) -> bool:
+    """Two slide gates can both be named S1. gate=STEP/on picks one of them.
+    A plain S1=on still closes every switch of that name."""
+    if part.step in a.gate:
+        return a.gate[part.step]
+    return a.sw.get(part.key, False)
+
+
 def closed_all(circ: Circuit, a: Assign) -> Assign:
     b = a.copy()
     b.sw = {p.key: True for p in effective_parts(circ, a) if p.defn().get("kind") == "switch"}
+    b.gate = {}
     return b
 
 
@@ -919,7 +952,7 @@ def validate_assign(circ: Circuit, label: str, a: Assign) -> list:
         if n not in nums:
             out.append(("ASSIGN", f"{label}: no step {n}"))
     for n, key in a.swap.items():
-        old = next((p for p in circ.placed if p.step == n), None)
+        old = next((p for p in list(circ.placed) + list(a.parts) if p.step == n), None)
         d = part_def(key)
         if old and (not d or d.get("span") != old.defn().get("span") or d.get("kind") in ("grid", "accessory")):
             out.append(("ASSIGN", f"{label}: cannot swap step {n} ({old.key}) for '{key}': unknown or a different size"))
@@ -948,8 +981,8 @@ def validate_assign(circ: Circuit, label: str, a: Assign) -> list:
             continue
         if d["kit"] != "both" and d["kit"] not in circ.kits:
             out.append(("WRONG_KIT", f"{label}: {p.key} is from the {d['kit']} box, which this build does not list"))
-        if d.get("depth", 1) > 1:
-            out.append(("HANG", f"{label}: part= cannot place {p.key}; give it its own step with side="))
+        if d.get("depth", 1) > 1 and p.side not in DIRS:
+            out.append(("HANG", f"{label}: part= {p.key} needs a side (step/KEY@post/dir/level/side)"))
     if a.parts or a.swap or a.flip:
         base = {(c, m) for c, m, _ in placement_problems(circ, circ.placed)}
         strict = not (a.remove or a.hide)
@@ -2491,7 +2524,7 @@ def draw_glyph(pl: Placed, v: View, cx, cy, toks: set, a: Assign, anim: bool) ->
     kind, eff = d.get("kind"), d.get("effect")
     on = "on" in toks
     if kind == "switch":
-        closed = a.sw.get(pl.key, False)
+        closed = switch_closed(a, pl)
         if d.get("momentary"):
             # a button: pressed is pushed in, with the push arrow on it
             s = f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{0.24 * p:.1f}" fill="{"#0b3d20" if closed else "#ffffff"}" stroke="#0b3d20" stroke-width="4"/>\n'
@@ -2614,7 +2647,7 @@ def draw_part(pl: Placed, v: View, opacity: float, toks: set, a: Assign, anim: b
             s += f'<rect x="{x + 5:.1f}" y="{y + 7:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{0.2 * p:.1f}" fill="#000" opacity="0.16"/>\n'
         fill = d["colour"]
         label = "#fff" if not is_pale(fill) else INK
-        shut = kind == "switch" and not d.get("momentary") and not a.sw.get(pl.key, False)
+        shut = kind == "switch" and not d.get("momentary") and not switch_closed(a, pl)
         split = False
         if kind == "switch" and not d.get("momentary"):
             # ON is a solid green block. OFF is a pale block with an orange
@@ -2836,7 +2869,7 @@ def draw_gate_label(pl: Placed, v: View, a: Assign) -> str:
     d = pl.defn()
     if d.get("kind") != "switch" or d.get("momentary"):
         return ""
-    shut = not a.sw.get(pl.key, False)
+    shut = not switch_closed(a, pl)
     p = v.p
     (x, y, w, h), u, (cx, cy), _ = geom(pl, v)
     word = "OFF" if shut else "ON"
@@ -2969,7 +3002,7 @@ def water_panel(circ: Circuit, a: Assign, sha: str) -> str:
             st = e.part.step
             if st in a.remove or st in a.hide:
                 return ("gap", e.part)
-            if e.kind == "switch" and not a.sw.get(e.part.key, False):
+            if e.kind == "switch" and not switch_closed(a, e.part):
                 return ("gate", e.part)
             if e.kind == "load" and e.part.defn().get("polarity") == "silent" and frm != e.u:
                 return ("flap", e.part)
@@ -3069,7 +3102,7 @@ def water_panel(circ: Circuit, a: Assign, sha: str) -> str:
             d = (actual.get(pl.step) or pl).defn()
             toks = ev.tokens.get(pl.step, {"off"})
             if e.kind == "switch":
-                shut = not a.sw.get(pl.key, False)
+                shut = not switch_closed(a, pl)
                 s += f'<rect x="{cx - 58:.1f}" y="{cy - 50:.1f}" width="20" height="100" rx="6" fill="#2e9e5b"/><rect x="{cx + 38:.1f}" y="{cy - 50:.1f}" width="20" height="100" rx="6" fill="#2e9e5b"/>\n'
                 if shut:
                     s += f'<rect x="{cx - 44:.1f}" y="{cy - 12:.1f}" width="88" height="24" rx="8" fill="#1d6b3f" transform="rotate({90 if not vertical(pl) else 0} {cx:.1f} {cy:.1f})"/>\n'
@@ -3122,6 +3155,9 @@ def change_diff(circ: Circuit, prev: Assign, cur: Assign) -> list:
     for p in circ.placed:
         if p.defn().get("kind") in ("grid", "accessory"):
             continue
+        if (p.step not in prev.remove and p.step not in prev.hide) and (p.step in cur.remove or p.step in cur.hide):
+            out.append(("take", p.step, prev.swap.get(p.step, p.key), None))
+            continue
         ok, nk = prev.swap.get(p.step, p.key), cur.swap.get(p.step, p.key)
         if ok != nk:
             out.append(("swap", p.step, ok, nk))
@@ -3148,7 +3184,14 @@ def change_diff(circ: Circuit, prev: Assign, cur: Assign) -> list:
         if n not in prev_parts and n in cur_parts:
             out.append(("add", n, None, cur_parts[n].key))
         elif n in prev_parts and n not in cur_parts:
-            out.append(("take", n, prev_parts[n].key, None))
+            out.append(("take", n, prev.swap.get(n, prev_parts[n].key), None))
+        else:
+            pk = prev.swap.get(n, prev_parts[n].key)
+            ck = cur.swap.get(n, cur_parts[n].key)
+            if pk != ck:
+                out.append(("swap", n, pk, ck))
+            elif (n in prev.flip) != (n in cur.flip):
+                out.append(("turn", n, ck, ck))
     return out
 
 
@@ -3411,9 +3454,12 @@ def slide_html(bdir: Path, circ: Circuit, deck: Deck, s: Slide, steps: dict, ctx
                 d = pl.defn()
                 box = box_label(circ, pl.key, sum(1 for q in circ.placed if q.key == pl.key and q.step <= pl.step))
                 where = ""
-                if pl.cells():
-                    e0, e1 = pl.ends()
-                    where = f'Snaps on <b>{post_name(*e0)}</b> and <b>{post_name(*e1)}</b> <span class="arrow">{ARROWS[pl.dir]}</span>'
+                if pl.ends():
+                    ends = pl.ends()
+                    if len(ends) == 1:
+                        where = f'Sits on <b>{post_name(*ends[0])}</b>'
+                    else:
+                        where = f'Snaps on <b>{post_name(*ends[0])}</b> and <b>{post_name(*ends[-1])}</b> <span class="arrow">{ARROWS[pl.dir]}</span>'
                     pp = pl.plus_post()
                     if pp:
                         where += f'<br>The <b>+</b> goes on <b>{post_name(*pp)}</b>'
@@ -3446,9 +3492,12 @@ def slide_html(bdir: Path, circ: Circuit, deck: Deck, s: Slide, steps: dict, ctx
                     elif verb == "add":
                         q = now.get(st)
                         where = ""
-                        if q and q.cells():
-                            e0, e1 = q.ends()
-                            where = f' <span class="where"><b>{post_name(*e0)}</b> to <b>{post_name(*e1)}</b>, level {q.level}</span>'
+                        if q and q.ends():
+                            ends = q.ends()
+                            if len(ends) == 1:
+                                where = f' <span class="where">on <b>{post_name(*ends[0])}</b>, level {q.level}</span>'
+                            else:
+                                where = f' <span class="where"><b>{post_name(*ends[0])}</b> to <b>{post_name(*ends[-1])}</b>, level {q.level}</span>'
                         rows.append(f'<div><span class="verb in">ADD</span>{chip_html(new)}{where}</div>')
                         box = box_label(circ, new, sum(1 for q in now.values() if q.key == new and q.step <= st))
                     else:

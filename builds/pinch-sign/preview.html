@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pinch-sign instructions</title>
+<style>
+  /* One instruction page is exactly the window. The picture is a 2000px
+     PNG; without min-width: 0 the grid refuses to get narrower than that,
+     the page overflows, and Chrome's zoom then grows the picture when you
+     zoom out. Nothing here sets CSS zoom. Ctrl+/- stays the browser's own. */
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff;
+    color: #111; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  /* `display` on .page beats the browser's own rule for the hidden
+     attribute, so the flipbook needs this or every page shows at once. */
+  .page[hidden] { display: none; }
+  .page { height: 100vh; height: 100dvh; max-height: 100dvh; overflow: hidden;
+    display: flex; flex-direction: column; padding: 16px 24px 12px;
+    box-sizing: border-box; }
+  header, footer { flex: none; min-width: 0; }
+  header { display: flex; align-items: center; gap: 16px; }
+  .badge { background: #e31c3d; color: #fff; font-size: 28px; font-weight: 700;
+    min-width: 56px; height: 56px; border-radius: 12px; display: flex;
+    align-items: center; justify-content: center; }
+  h1 { font-size: clamp(18px, 2.6vh, 28px); margin: 0; flex: 1; min-width: 0; }
+  .bin { font-size: 16px; color: #444; }
+  .body { flex: 1 1 auto; min-height: 0; min-width: 0; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+    gap: 24px; align-items: stretch; }
+  aside { background: #f4f4f4; border-radius: 12px; padding: 16px;
+    min-width: 0; min-height: 0; overflow: auto; }
+  aside h2 { margin: 0 0 8px; font-size: 14px; text-transform: uppercase;
+    letter-spacing: .06em; color: #666; }
+  aside ul { margin: 0; padding-left: 18px; }
+  .copy { margin-top: 16px; font-size: 18px; line-height: 1.35; }
+  .hero { min-width: 0; min-height: 0; width: 100%; height: 100%;
+    object-fit: contain; object-position: center; background: #fff; }
+  .placeholder { min-height: 0; height: 100%; display: flex; align-items: center;
+    justify-content: center; background: #f4f4f4; border-radius: 12px;
+    font-size: 22px; padding: 24px; text-align: center; box-sizing: border-box; }
+  footer { display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; margin-top: 12px; }
+  .check { flex: 1; font-size: 16px; color: #333; min-width: 0; }
+  .slide { background: #06341f; color: #fff; cursor: pointer; }
+  .slide .scene { flex: 1 1 auto; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 20px;
+    min-height: 0; min-width: 0; overflow: hidden; }
+  .slide .stage { position: relative; display: flex; min-height: 0; min-width: 0;
+    max-width: 100%; max-height: 100%; }
+  .slide .art { display: block; max-width: 100%; max-height: 100%;
+    width: auto; height: auto; object-fit: contain; border-radius: 16px; }
+  .slide .plate { background: #fff; padding: 12px; box-sizing: border-box; }
+  /* The cartoon chameleon leans in on the build slide to look at its own
+     LEGO self. It must not cover the model, so it sits on the corner. */
+  .slide .peek { position: absolute; right: -6%; bottom: -8%; width: 30%;
+    max-width: 280px; }
+  .slide .tell { margin: 0; max-width: 22ch; text-align: center;
+    font-size: clamp(22px, 4vh, 40px); line-height: 1.2; font-weight: 700; }
+  .slide .check { color: #9fd9b6; font-size: 16px; }
+  .slide footer { justify-content: flex-start; }
+  .dad { display: none; margin-top: 8px; background: #fff8e8; border-radius: 12px;
+    padding: 12px 16px; }
+  body.dad-on .dad { display: block; flex: none; max-height: 38%; overflow: auto; }
+  .dial { max-width: 100%; max-height: 100%; width: auto; height: auto;
+    object-fit: contain; justify-self: center; align-self: center; }
+  .card-kind { min-width: 110px; padding: 0 14px; font-size: 22px; background: #5e60ce; }
+  .dad ul { margin: 4px 0 8px; padding-left: 20px; }
+  .shots { display: flex; gap: 12px; flex-wrap: wrap; }
+  .shot { width: min(260px, 100%); height: auto; background: #fff; border-radius: 8px; }
+  @media print {
+    @page { size: landscape; margin: 10mm; }
+    html, body { background: #fff; overflow: visible; height: auto; }
+    /* On screen only one page is shown at a time; on paper print them all,
+       one per sheet, and drop the buttons. */
+    .page[hidden] { display: flex !important; }
+    .page { height: 100vh; max-height: none; overflow: hidden;
+      page-break-after: always; break-after: page; }
+    .page:last-child { page-break-after: auto; break-after: auto; }
+    .nav { display: none !important; }
+    .dad { display: none !important; }
+    .slide { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .slide .art { max-height: 60vh; }
+  }
+  .nav button { font-size: 22px; padding: 12px 28px; border: 0; border-radius: 10px;
+    background: #111; color: #fff; cursor: pointer; }
+  .nav button:disabled { background: #bbb; cursor: default; }
+  @media (max-width: 900px) {
+    .body { grid-template-columns: minmax(0, 1fr); }
+    aside { max-height: 28%; }
+  }
+</style>
+</head>
+<body>
+
+<section class="page slide" data-slide="1" hidden>
+  <div class="scene">
+    <div class="stage"><img class="art" src="renders/story-01.png" alt="The ball was still sitting there."></div>
+    <p class="tell">The ball was still sitting there.</p>
+  </div>
+  <footer><p class="check">Tika, Pip, Coco, Sully</p></footer>
+</section>
+<section class="page slide" data-slide="2" hidden>
+  <div class="scene">
+    <div class="stage"><img class="art" src="renders/story-02.png" alt="Tika wrote it down. See red, then grab."></div>
+    <p class="tell">Tika wrote it down. See red, then grab.</p>
+  </div>
+  <footer><p class="check">Tika</p></footer>
+</section>
+<section class="page slide" data-slide="3" hidden>
+  <div class="scene">
+    <div class="stage"><img class="art" src="renders/story-03.png" alt="Pip pointed up. A red sign would say when."></div>
+    <p class="tell">Pip pointed up. A red sign would say when.</p>
+  </div>
+  <footer><p class="check">Pip</p></footer>
+</section>
+<section class="page slide" data-slide="4" hidden>
+  <div class="scene">
+    <div class="stage"><img class="art" src="renders/story-04.png" alt="The ball sat in front of the sign. It was not clicked on."></div>
+    <p class="tell">The ball sat in front of the sign. It was not clicked on.</p>
+  </div>
+  <footer><p class="check">Tika, Pip, Coco, Sully</p></footer>
+</section>
+<section class="page slide" data-slide="5" hidden>
+  <div class="scene">
+    <div class="stage"><img class="art plate" src="renders/story-05.png" alt="Build the sign. The red face says when to grab."></div>
+    <p class="tell">Build the sign. The red face says when to grab.</p>
+  </div>
+  <footer><p class="check">Coco</p></footer>
+</section>
+<section class="page" data-step="1" hidden>
+  <header>
+    <span class="badge">1</span>
+    <h1>the ground</h1>
+    <span class="bin">Essential</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x White 8x16 plate | kit 45345</li></ul>
+      <p class="copy">The ground, long side away from you.</p>
+    </aside>
+    <img class="hero" src="renders/step-001.png" alt="Step 1: the ground">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> It sits flat.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="2" hidden>
+  <header>
+    <span class="badge">2</span>
+    <h1>the feet</h1>
+    <span class="bin">Essential</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>2x Orange 1x2 technic brick | kit 45345</li></ul>
+      <p class="copy">Two feet, holes pointing at you.</p>
+    </aside>
+    <img class="hero" src="renders/step-002.png" alt="Step 2: the feet">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> Both bricks are even with each other.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="3" hidden>
+  <header>
+    <span class="badge">3</span>
+    <h1>the left post</h1>
+    <span class="bin">Essential</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x Reddish violet 11M beam | kit 45345</li><li>1x Black peg | kit 45678</li></ul>
+      <p class="copy">Left post, standing up.</p>
+    </aside>
+    <img class="hero" src="renders/step-003.png" alt="Step 3: the left post">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> The beam stands straight up.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="4" hidden>
+  <header>
+    <span class="badge">4</span>
+    <h1>the right post</h1>
+    <span class="bin">Essential</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x Reddish violet 11M beam | kit 45345</li><li>1x Black peg | kit 45678</li></ul>
+      <p class="copy">Right post.</p>
+    </aside>
+    <img class="hero" src="renders/step-004.png" alt="Step 4: the right post">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> The two posts match.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="5" hidden>
+  <header>
+    <span class="badge">5</span>
+    <h1>the sign</h1>
+    <span class="bin">Expansion</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x Red 2x4 brick | kit 45681</li><li>2x Black peg | kit 45678</li></ul>
+      <p class="copy">The red sign, up high, facing you.</p>
+    </aside>
+    <img class="hero" src="renders/step-005.png" alt="Step 5: the sign">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> The red face is the highest thing. It faces you.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="6" hidden>
+  <header>
+    <span class="badge">6</span>
+    <h1>the ball</h1>
+    <span class="bin">Essential</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x Red ball | kit 45345</li></ul>
+      <p class="copy">Set the ball in front. Don&#x27;t click it on.</p>
+    </aside>
+    <img class="hero" src="renders/step-006.png" alt="Step 6: the ball">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> You can pick the ball up. It sits where the cups will close.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<script>
+const pages = [...document.querySelectorAll('.page')];
+let i = 0;
+function show(n) {
+  i = Math.max(0, Math.min(n, pages.length - 1));
+  pages.forEach((p, k) => p.hidden = k !== i);
+  // Story slides have no buttons -- they are printed, not clicked.
+  const back = pages[i].querySelector('.back');
+  const next = pages[i].querySelector('.next');
+  if (back) back.disabled = i === 0;
+  if (next) {
+    next.disabled = i === pages.length - 1;
+    next.textContent = i === pages.length - 1 ? 'Done' : 'Next';
+  }
+}
+document.body.addEventListener('click', e => {
+  if (e.target.classList.contains('next')) return show(i + 1);
+  if (e.target.classList.contains('back')) return show(i - 1);
+  // Buttonless pages still need a way forward on screen.
+  if (pages[i].classList.contains('slide')) show(i + 1);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'g' || e.key === 'G') {
+    document.body.classList.toggle('dad-on');
+    return;
+  }
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(i + 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); }
+});
+show(0);
+</script>
+</body>
+</html>

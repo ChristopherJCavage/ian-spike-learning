@@ -1,0 +1,44 @@
+# BOM -- Grabber
+#
+# QTY | COLOR | NAME | KIT | ELEMENT_ID | LDRAW
+#
+# Home build. Parts from Essential 45345, Prime 45678, and
+# Expansion 45681. Counts stay inside those lists.
+#
+# The two large motors are the only two we own. The mining drill
+# truck uses the same pair, so that truck and Pinch cannot be built
+# at the same time. Both small Essential motors go in the claw.
+#
+# The Expansion set has four 88 mm wheels. This build uses all four.
+#
+# Three design ids differ from the LDraw file. Match the element
+# number: the hub is 105474 in the kit and 45601.dat here, the large
+# motor is 79818 and 54675.dat, the eye tile is 13360 and 98138.dat.
+# LDraw has no eye print, so the eyes render as plain white discs.
+
+## Brain and drive
+1 | Bright Yellow | HUB, NO. 8 (SPIKE Prime Hub) | 45678 | 6464165 | 45601.dat
+2 | White | MOTOR, NO. 12 (Large Motor) -- ports E and F | 45678 | 6359210 | 54675.dat
+4 | Black | CROSS AXLE 8M -- two driven, two free | 45678 | 370726 | 3707.dat
+2 | Bright Red | BUSH FOR CROSS AXLE -- against each large motor's disc | 45345 | 6271820 | 3713.dat
+4 | Multicombination | WHEEL DIA. 88X14.34, W/ CROSS HOLE | 45681 | 6261593 | 49295.dat
+
+## Frame and pins
+1 | Black | BEAM FRAME 5X7 D4.85 -- front frame | 45681 | 6016154 | 64179.dat
+4 | Bright Yellow | 1/2 BUSH -- both sides of the frame on each front axle | 45681 | 6271167 | 32123b.dat
+16 | Black | CONNECTOR PEG W. FRICTION -- 4 motor tops, 2 hub front, 4 posts, 2 small motors, 2 fingers, 2 eyes | 45678 | 6279875 | 61332.dat
+
+## Claw
+2 | Bright Blue | TECHNIC 7M BEAM -- the two posts | 45345 | 4506043 | 32524.dat
+2 | Medium Azur | TECHNIC 13M BEAM -- the bar, and the beam the sensor sits on | 45678 | 6261643 | 41239.dat
+10 | Bright Blue | CONNECTOR PEG W. FRICTION 3M -- posts, hands, the top beam, and the sensor | 45678 | 6299413 | 42924.dat
+2 | White | MOTOR, NO. 14 (Small Angular Motor) -- ports A and B, one per finger | 45345 | 6305270 | 68488.dat
+2 | Black | CROSS AXLE 2M W. SNAP W. FRIC. -- axle end in the motor and the gear, pin end in the finger | 45678 | 6089119 | 18651.dat
+2 | Medium Stone Grey | ANGLED GEAR WHEEL Z28 -- a hub keyed to each motor. They do not mesh | 45678 | 6259270 | 46372.dat
+2 | Medium Azur | TECHNIC 7M BEAM -- the two fingers | 45678 | 6261638 | 32524.dat
+1 | Medium Azur | BEAM 3X5 W/ DIA. 19 WHEEL CUP -- the left hand | 45678 | 6261590 | 39370.dat
+1 | Medium Azur | BEAM 3X5 W/ DIA. 19 WHEEL CUP -- the right hand | 45681 | 6261590 | 39370.dat
+
+## Face
+2 | White | FLAT TILE 1X1 - ROUND 'NO. 8' -- eyes. The kit has four | 45345 | 6284599 | 98138.dat
+1 | White | SENSOR COLOUR, NO. 2 -- port C, on top, lens forward | 45678 | 6217705 | 37308.dat

@@ -2,12 +2,11 @@
 
 ## This Site Is Unofficial
 
-LEGO® is a trademark of the LEGO Group of companies which does not
+LEGO® is a trademark of the [LEGO Group of companies](https://www.lego.com/en-us/aboutus/lego-group) which does not
 sponsor, authorize or endorse this site. SPIKE™, LEGO® Education, the
 Minifigure, and Technic® are trademarks of the LEGO Group.
 
-Elenco® and Snap Circuits® are registered trademarks of Elenco
-Electronics, LLC, which does not sponsor, authorize or endorse this site.
+Elenco® and Snap Circuits® are registered trademarks of [Elenco Electronics, LLC](https://www.elenco.com/about-us/), which does not sponsor, authorize or endorse this site.
 
 I've read the LEGO Group's
 [Fair Play guidelines](https://www.lego.com/en-us/legal/notices-and-policies/fair-play)
@@ -26,8 +25,8 @@ for fan sites and I'm trying to follow them. In practice that means:
   blocks are the LEGO Group's copyright.
 - Every model on this site is my own design. None of them is one of the
   official SPIKE™ lesson units, and nothing here is sold. The Snap
-  Circuits® lessons are my own too. Elenco's manuals are linked, not
-  copied.
+  Circuits® lessons are my own too. Elenco®'s manuals are not copied. The
+  Kits page links to the official product pages.
 
 If you work for the LEGO Group or Elenco and think I've gotten something
 wrong, email [cjcavage@gmail.com](mailto:cjcavage@gmail.com) and I'll fix it.
@@ -69,23 +68,23 @@ None of these projects or companies is affiliated with this site.
 - [Cursor](https://cursor.com) and [Anthropic](https://www.anthropic.com)'s
   Claude models, which I use to write the models and the Python. See
   [How It's Made](/how).
-- Python is a trademark of the Python Software Foundation. Naming the
-  language does not need a symbol on every use.
+- Python is a trademark of the Python Software Foundation.
 - Grok is a trademark of xAI. Claude and Anthropic are trademarks of
   Anthropic, PBC. Anthropic's guidelines say to name Claude in plain text,
   without a trademark symbol.
 - The typeface Poppins, under the
   [SIL Open Font License](https://openfontlicense.org/).
-- Hosted on Cloudflare.
+- Hosted on [Cloudflare](https://www.cloudflare.com/).
 
 ## Privacy
 
 This is a static site. There are no accounts, no comments, no forms, no
-advertising, and I don't run analytics or set cookies. Cloudflare, which
-serves the pages, keeps the ordinary server logs any host keeps. If you
-email me, I have your email. That's all. The photos have their location
-and camera data stripped before they're published, and nobody's face is in
-them.
+advertising, and I don't set cookies. [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/)
+counts page views and which pages are opened. It does not set a cookie.
+Cloudflare, which serves the pages, also keeps the ordinary server logs
+any host keeps. If you email me, I have your email. The photos have their
+location and camera data stripped before they're published, and nobody's
+face is in them.
 
 ## Not Affiliated With the School
 

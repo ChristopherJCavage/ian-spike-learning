@@ -20,6 +20,7 @@ Facts: 58 parts · 34 steps · Icon Blocks · about one session
 
 ## Get It
 
+- **See the Code Blocks** -- jumps to the program screenshot on this page
 - **Print the PDF** -- 41 pages · US Letter · print in color · 15 MB
 - **Click Through the Steps**
 

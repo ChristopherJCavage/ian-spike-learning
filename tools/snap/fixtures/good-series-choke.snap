@@ -1,0 +1,16 @@
+# good: the colour light in one line with the lamp leaves the lamp dark.
+# Swap the colour light for the glow motor and both run weak.
+kits scb20
+grid 7x5 grid-mini
+step 1: grid
+step 2: B3B at 1A dir=right side=up level=1
+step 3: S1 at 1C dir=down level=1
+step 4: D10 at 3E dir=up level=1
+step 5: L4 at 1E dir=right level=2
+step 6: wire3 at 1A dir=down level=2
+step 7: wire3 at 3C dir=up level=2
+expect S1=on: D10 on red
+expect S1=on: L4 off
+expect S1=off: D10 off
+expect S1=on, swap=4/M7: L4 on dim
+expect S1=on, swap=4/M7: M7 on dim
