@@ -70,6 +70,13 @@
   .answer ul { margin: 4px 0 8px; padding-left: 20px; }
   .shots { display: flex; gap: 12px; flex-wrap: wrap; }
   .shot { width: min(260px, 100%); height: auto; background: #fff; border-radius: 8px; }
+  .part-title { background: #fff8e8; }
+  .part-card { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 12px; text-align: center; min-height: 0; }
+  .part-no { margin: 0; font-size: clamp(32px, 7vh, 72px); font-weight: 900; color: #e31c3d;
+    letter-spacing: .04em; }
+  .part-card h1 { flex: none; font-size: clamp(28px, 6vh, 56px); max-width: 24ch; }
+  aside ul.remove { margin-bottom: 14px; color: #b3261e; }
   @media print {
     @page { size: landscape; margin: 10mm; }
     html, body { background: #fff; overflow: visible; height: auto; }
@@ -1130,11 +1137,12 @@ function fracText(n, d) {
   const k = g(n, d);
   return `${n / k}/${d / k}`;
 }
-function roundsText(turns, num, den) {
+function roundsText(turns, num, den, who) {
+  who = who || 'The arm';
   const whole = Math.floor(turns * num / den), rem = (turns * num) % den;
-  if (!rem) return whole === 1 ? 'The arm went round <b>1</b> time.' : `The arm went round <b>${whole}</b> times.`;
-  if (!whole) return `The arm went <b>${fracText(rem, den)}</b> of the way round.`;
-  return `The arm went round <b>${whole}</b> and <b>${fracText(rem, den)}</b> times.`;
+  if (!rem) return whole === 1 ? `${who} went round <b>1</b> time.` : `${who} went round <b>${whole}</b> times.`;
+  if (!whole) return `${who} went <b>${fracText(rem, den)}</b> of the way round.`;
+  return `${who} went round <b>${whole}</b> and <b>${fracText(rem, den)}</b> times.`;
 }
 
 function buildRatio(box) {
@@ -1263,147 +1271,192 @@ function turnsText(turns, num, den) {
 }
 
 function buildMachine(box) {
-  // The real gear row from the solution model, seen from the front: the
-  // front row is the wheel and the clock face where they really sit, the
-  // back row is every gear behind the board, drawn as if you could see
-  // through it. How far each gear turns comes from the checker.
-  // A "which way" card draws arrows instead of turn counts, and its face has
-  // only the home dot: thirds or "1/3 turn" would answer the next card.
+  // The real gear train from the solution model, seen from the front: the
+  // front row is the wheel and a clock face per hand where they really
+  // sit; behind the board is every gear, drawn as if you could see through
+  // it. Gears stacked on one axle sit in a second row, joined to their
+  // partner by a dashed axle. How far each gear turns comes from the checker.
+  // A "which way" card draws arrows instead of turn counts, and its faces
+  // have only the home dot: thirds or "1/3 turn" would answer the next card.
   const data = JSON.parse(box.dataset.machine);
-  const gears = data.gears, dots = +box.dataset.dots, way = box.dataset.mode === 'way';
+  const gears = data.gears, way = box.dataset.mode === 'way';
+  const dotsAttr = +box.dataset.dots || 0;
   const s = K / 1.25;
-  const wheelG = gears.find(g => g.wheel), armG = gears.find(g => g.arm);
+  const wheelG = gears.find(g => g.wheel);
+  const hands = gears.filter(g => g.arm).sort((a, b) => a.arm - b.arm);
   const sx = (g) => -g.x * s;
-  const wr = 34, pad = 18;
-  const gap = Math.abs(sx(armG) - sx(wheelG));
-  const R = Math.max(30, Math.min(62, gap - wr - 10));
-  const spans = [[sx(armG) - R, sx(armG) + R], [sx(wheelG) - wr, sx(wheelG) + wr]];
+  const wr = 26, pad = 18;  // the crank and its knob reach about 26 from the axle
+  const fronts = [{ x: sx(wheelG), face: false }, ...hands.map(h => ({ x: sx(h), face: true }))]
+    .sort((a, b) => a.x - b.x);
+  let R = 62;
+  for (let k = 1; k < fronts.length; k++) {
+    const d = fronts[k].x - fronts[k - 1].x;
+    R = Math.min(R, fronts[k].face && fronts[k - 1].face ? d / 2 - 4 : d - wr - 10);
+  }
+  R = Math.max(26, R);
+  const spans = fronts.map(f => [f.x - (f.face ? R : wr), f.x + (f.face ? R : wr)]);
   gears.forEach(g => spans.push([sx(g) - g.t * K - 5, sx(g) + g.t * K + 5]));
   const lo = Math.min(...spans.map(v => v[0])), hi = Math.max(...spans.map(v => v[1]));
   const off = pad - lo, W = hi - lo + 2 * pad;
-  const rmax = Math.max(...gears.map(g => g.t * K));
   const yF = 20 + R + 4 + (way ? 12 : 0);
   const behindY = Math.max(yF + R, yF + wr + 28) + 22;
-  const yB = behindY + 10 + rmax + (way ? 16 : 0);
-  const H = yB + rmax + 40;
+  // One row per layer of gears, the layer nearest the board first.
+  const zs = [...new Set(gears.map(g => g.z))].sort((a, b) => b - a);
+  const rowY = {};
+  let y = behindY + 10;
+  zs.forEach(z => {
+    const r = Math.max(...gears.filter(g => g.z === z).map(g => g.t * K));
+    y += (way ? 16 : 0) + r;
+    rowY[z] = y;
+    y += r + 40;
+  });
+  const H = y;
   box.innerHTML = '';
   const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, class: 'toy-svg', role: 'img',
-    'aria-label': `the wheel on the ${wheelG.t}-tooth gear, the arm on the ${armG.t}-tooth gear` }, box);
-  const label = (x, y, text) => {
-    const t = mk('text', { x, y, 'font-size': 8, 'font-weight': 700, fill: '#8a6d1f',
+    'aria-label': `the knob on the ${wheelG.t}-tooth gear, ` +
+      hands.map(h => `the ${h.role} on a ${h.t}-tooth gear`).join(', ') }, box);
+  const label = (x, ly, text) => {
+    const t = mk('text', { x, y: ly, 'font-size': 8, 'font-weight': 700, fill: '#8a6d1f',
       'font-family': 'Helvetica, Arial, sans-serif', 'letter-spacing': '0.06em' }, svg);
     t.textContent = text;
   };
   label(pad, 12, 'THE FRONT');
   label(pad, behindY, 'BEHIND THE BOARD');
 
-  const xd = sx(armG) + off, xw = sx(wheelG) + off;
-  mk('circle', { cx: xd, cy: yF, r: R, fill: '#fff6dc', stroke: '#e6cf8f', 'stroke-width': 3 }, svg);
-  const dotEls = [];
-  for (let k = 0; k < dots; k++) {
-    const [x, y] = at(R - 11, 180 + k * 360 / dots);
-    if (k === 0) {
-      dotEls.push(mk('circle', { cx: xd + x, cy: yF + y, r: 9, fill: HOME,
-        stroke: '#7a3b0c', 'stroke-width': 1.3, class: 'star' }, svg));
-    } else {
-      dotEls.push(mk('circle', { cx: xd + x, cy: yF + y, r: dots > 5 ? 5.5 : 7, fill: '#fff',
-        stroke: '#222', 'stroke-width': 1.3 }, svg));
-    }
-  }
-  const armSpin = mk('g', {}, mk('g', { transform: `translate(${xd} ${yF})` }, svg));
-  const reach = data.short ? Math.max(18, R * 0.45) : R - 6;
-  if (!data.short) mk('circle', { r: Math.min(24, R * 0.4), fill: '#ffffff', stroke: '#b9b9b9', 'stroke-width': 2 }, armSpin);
-  mk('rect', { x: -6, y: -14, width: 12, height: reach + 14, rx: 6,
-    fill: data.short ? '#4ea8de' : '#1e66d0', stroke: '#0b3a80', 'stroke-width': 1.2 }, armSpin);
-  mk('circle', { cx: 0, cy: reach - 2, r: 7, fill: '#ffffff', stroke: '#0b3a80', 'stroke-width': 1.6 }, armSpin);
-
-  const wheelSpin = mk('g', {}, mk('g', { transform: `translate(${xw} ${yF})` }, svg));
-  mk('circle', { r: wr, fill: '#ffffff', stroke: '#9c9c9c', 'stroke-width': 3 }, wheelSpin);
-  mk('circle', { r: wr - 9, fill: 'none', stroke: '#dddddd', 'stroke-width': 2 }, wheelSpin);
-  mk('circle', { cx: 0, cy: 18, r: 10, fill: '#1f7a43', stroke: '#0d3b1f', 'stroke-width': 1.6 }, wheelSpin);
-  mk('circle', { r: 4, fill: '#f2c94c' }, wheelSpin);
-  const gemY = yF + wr + 16;
-  mk('circle', { cx: xw, cy: gemY, r: 9, fill: HOME, stroke: '#7a3b0c', 'stroke-width': 1.3 }, svg);
   const wayOf = (g) => g.way === 'reverse' ? OTHER : SAME;
-  if (way) {
-    turnArrow(svg, xw, yF, wr + 9, true, SAME);
-    turnArrow(svg, xd, yF, R + 8, armG.way !== 'reverse', wayOf(armG));
-  }
+  const faces = hands.map(h => {
+    const xd = sx(h) + off, dots = dotsAttr || h.den;
+    mk('circle', { cx: xd, cy: yF, r: R, fill: '#fff6dc', stroke: '#e6cf8f', 'stroke-width': 3 }, svg);
+    const dotEls = [];
+    for (let k = 0; k < dots; k++) {
+      const [dx, dy] = at(R - 11, 180 + k * 360 / dots);
+      if (k === 0) {
+        dotEls.push(mk('circle', { cx: xd + dx, cy: yF + dy, r: 9, fill: HOME,
+          stroke: '#7a3b0c', 'stroke-width': 1.3, class: 'star' }, svg));
+      } else {
+        dotEls.push(mk('circle', { cx: xd + dx, cy: yF + dy, r: dots > 5 ? 5.5 : 7, fill: '#fff',
+          stroke: '#222', 'stroke-width': 1.3 }, svg));
+      }
+    }
+    const armSpin = mk('g', {}, mk('g', { transform: `translate(${xd} ${yF})` }, svg));
+    const reach = h.short ? Math.max(18, R * 0.55) : R - 6;
+    if (!h.short) mk('circle', { r: Math.min(24, R * 0.4), fill: '#ffffff', stroke: '#b9b9b9', 'stroke-width': 2 }, armSpin);
+    mk('rect', { x: -6, y: -14, width: 12, height: reach + 14, rx: 6,
+      fill: h.short ? '#4ea8de' : '#1e66d0', stroke: '#0b3a80', 'stroke-width': 1.2 }, armSpin);
+    mk('circle', { cx: 0, cy: reach - 2, r: 7, fill: '#ffffff', stroke: '#0b3a80', 'stroke-width': 1.6 }, armSpin);
+    if (hands.length > 1) {
+      const t = mk('text', { x: xd, y: yF - R - 6, 'text-anchor': 'middle', 'font-size': 9,
+        'font-weight': 800, fill: '#5e60ce', 'font-family': 'Helvetica, Arial, sans-serif' }, svg);
+      t.textContent = h.role.toUpperCase();
+    }
+    if (way) turnArrow(svg, xd, yF, R + 8, h.way !== 'reverse', wayOf(h));
+    return { h, armSpin, dotEls, dots };
+  });
 
-  // Back row, left to right as seen from the front. Each neighbour pair
+  // The crank: the azure 1x2 on the end of the knob's axle, the green
+  // knob on its round hole, pointing down at its home dot.
+  const xw = sx(wheelG) + off;
+  const wheelSpin = mk('g', {}, mk('g', { transform: `translate(${xw} ${yF})` }, svg));
+  mk('rect', { x: -9, y: -9, width: 18, height: 36, rx: 9, fill: '#4ea8de',
+    stroke: '#0b3a80', 'stroke-width': 1.4 }, wheelSpin);
+  mk('circle', { r: 4.5, fill: '#f2c94c', stroke: '#8a6d1f', 'stroke-width': 1 }, wheelSpin);
+  mk('circle', { cx: 0, cy: 18, r: 11, fill: '#1f7a43', stroke: '#0d3b1f', 'stroke-width': 1.6 }, wheelSpin);
+  mk('circle', { cx: xw, cy: yF + wr + 16, r: 9, fill: HOME, stroke: '#7a3b0c', 'stroke-width': 1.3 }, svg);
+  if (way) turnArrow(svg, xw, yF, wr + 2, true, SAME);
+
+  // Axles that carry a gear in more than one row: a dashed line between.
+  const byX = {};
+  gears.forEach(g => { (byX[g.x] = byX[g.x] || []).push(g); });
+  Object.values(byX).forEach(list => {
+    if (list.length < 2) return;
+    const ys = list.map(g => rowY[g.z]);
+    mk('line', { x1: sx(list[0]) + off, x2: sx(list[0]) + off, y1: Math.min(...ys), y2: Math.max(...ys),
+      stroke: '#8a8a8a', 'stroke-width': 4, 'stroke-dasharray': '5 4' }, svg);
+  });
+
+  // Each row, left to right as seen from the front. Each neighbour pair
   // gets its teeth phased so a tooth sits in a gap.
   const drawn = [];
-  let rightIsTooth = true;
-  gears.forEach((g, i) => {
-    const d = drawGear(svg, sx(g) + off, yB, g.t, {});
-    let ph;
-    if (i === 0) ph = phase(g.t, 90, true);
-    else ph = phase(g.t, 270, !rightIsTooth);
-    d.teeth.setAttribute('transform', `rotate(${ph})`);
-    const step = 360 / g.t;
-    rightIsTooth = Math.abs((((90 - ph) % step) + step) % step) < 0.01 ||
-      Math.abs((((90 - ph) % step) + step) % step - step) < 0.01;
-    if (g.wheel || g.arm) {
-      const tag = mk('text', { x: sx(g) + off, y: yB + g.t * K + 28, 'text-anchor': 'middle',
-        'font-size': 9, 'font-weight': 800, fill: '#5e60ce', 'font-family': 'Helvetica, Arial, sans-serif' }, svg);
-      tag.textContent = g.wheel ? 'WHEEL' : 'ARM';
-    }
-    const cap = mk('text', { x: sx(g) + off, y: yB + g.t * K + 16, 'text-anchor': 'middle',
-      'font-size': 9, fill: way ? wayOf(g) : '#555', 'font-weight': way ? 800 : 400,
-      'font-family': 'Helvetica, Arial, sans-serif' }, svg);
-    if (way) turnArrow(svg, sx(g) + off, yB, g.t * K + 2 * K + 8, g.way !== 'reverse', wayOf(g));
-    drawn.push({ g, d, cap });
+  zs.forEach(z => {
+    const layer = gears.filter(g => g.z === z).sort((a, b) => sx(a) - sx(b));
+    const yB = rowY[z];
+    let rightIsTooth = true;
+    layer.forEach((g, i) => {
+      const d = drawGear(svg, sx(g) + off, yB, g.t, {});
+      const ph = i === 0 ? phase(g.t, 90, true) : phase(g.t, 270, !rightIsTooth);
+      d.teeth.setAttribute('transform', `rotate(${ph})`);
+      const step = 360 / g.t;
+      rightIsTooth = Math.abs((((90 - ph) % step) + step) % step) < 0.01 ||
+        Math.abs((((90 - ph) % step) + step) % step - step) < 0.01;
+      if (g.role) {
+        const tag = mk('text', { x: sx(g) + off, y: yB + g.t * K + 28, 'text-anchor': 'middle',
+          'font-size': 9, 'font-weight': 800, fill: '#5e60ce', 'font-family': 'Helvetica, Arial, sans-serif' }, svg);
+        tag.textContent = g.role.toUpperCase();
+      }
+      const cap = mk('text', { x: sx(g) + off, y: yB + g.t * K + 16, 'text-anchor': 'middle',
+        'font-size': 9, fill: way ? wayOf(g) : '#555', 'font-weight': way ? 800 : 400,
+        'font-family': 'Helvetica, Arial, sans-serif' }, svg);
+      if (way) turnArrow(svg, sx(g) + off, yB, g.t * K + 2 * K + 8, g.way !== 'reverse', wayOf(g));
+      drawn.push({ g, d, cap });
+    });
   });
 
   const caption = document.createElement('div');
   caption.className = 'toy-caption';
-  caption.textContent = `The wheel is on the ${wheelG.t}-tooth gear. The arm is on the ${armG.t}-tooth gear.`;
+  caption.textContent = `The knob turns the ${wheelG.t}-tooth gear. ` +
+    hands.map(h => `The ${h.role} is on ${hands.length > 1 ? 'a' : 'the'} ${h.t}-tooth gear.`).join(' ');
   const count = document.createElement('div');
   count.className = 'toy-count';
   box.append(caption, count);
 
-  const row = Math.abs(gears.indexOf(armG) - gears.indexOf(wheelG)) + 1;
-  const armWay = armG.way === 'reverse' ? 'the other way' : 'the same way';
+  const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const wayWord = (g) => g.way === 'reverse' ? 'the other way' : 'the same way';
   const angle = (g, turns) => turns * 360 * (g.num / g.den) * (g.way === 'reverse' ? -1 : 1);
   const toy = {
-    den: armG.den,
+    den: hands.reduce((m, h) => lcm(m, h.den), 1),
     pose(turns) {
       wheelSpin.setAttribute('transform', `rotate(${turns * 360})`);
-      armSpin.setAttribute('transform', `rotate(${angle(armG, turns)})`);
+      faces.forEach(f => f.armSpin.setAttribute('transform', `rotate(${angle(f.h, turns)})`));
       drawn.forEach(({ g, d }) => d.spin.setAttribute('transform', `rotate(${angle(g, turns)})`));
       if (way && turns > 0 && !box.classList.contains('moved')) {
         box.classList.add('moved');
         drawn.forEach(({ g, cap }) => {
           cap.textContent = g.wheel ? 'clock way' : (g.way === 'reverse' ? 'other way' : 'same way');
         });
-        count.innerHTML = `The arm goes <b style="color:${wayOf(armG)}">${armWay}</b>. ` +
-          `From the wheel to the arm is <b>${row}</b> gears: ${row % 2 ? 'odd' : 'even'}, so ${armWay}.`;
+        count.innerHTML = hands.map(h => {
+          const n = h.pushes, word = n === 1 ? 'push' : 'pushes';
+          return `${cap1('the ' + h.role)} goes <b style="color:${wayOf(h)}">${wayWord(h)}</b>. ` +
+            `<b>${n}</b> ${word} from the knob: ${n % 2 ? 'odd' : 'even'}, so ${wayWord(h)}.`;
+        }).join('<br>');
       }
     },
     land(turns) {
       if (way) return false;
-      count.innerHTML = roundsText(turns, armG.num, armG.den) +
-        ` <span style="color:#777">(${wheelG.t * turns} teeth pushed along the row)</span>`;
+      count.innerHTML = hands.map(h => roundsText(turns, h.num, h.den, cap1('the ' + h.role))).join('<br>') +
+        (hands.length === 1 ? ` <span style="color:#777">(${wheelG.t * turns} teeth pushed along the row)</span>` : '');
       drawn.forEach(({ g, cap }) => { cap.textContent = turnsText(turns, g.num, g.den); });
-      const deg = ((angle(armG, turns) % 360) + 360) % 360, step = 360 / dots;
-      const k = Math.round(deg / step) % dots;
-      if (Math.abs(deg - Math.round(deg / step) * step) > 0.5) return false;
-      const dot = dotEls[k];
-      if (k === 0) {
-        if (turns > 0) { dot.classList.remove('home'); void dot.getBBox(); dot.classList.add('home'); return dot; }
-        return false;
-      }
-      dot.setAttribute('fill', DOT_COLORS[k % DOT_COLORS.length]);
-      dot.classList.remove('lit'); void dot.getBBox(); dot.classList.add('lit');
-      return false;
+      let star = false;
+      faces.forEach(f => {
+        const deg = ((angle(f.h, turns) % 360) + 360) % 360, step = 360 / f.dots;
+        const k = Math.round(deg / step) % f.dots;
+        if (Math.abs(deg - Math.round(deg / step) * step) > 0.5) return;
+        const dot = f.dotEls[k];
+        if (k === 0) {
+          if (turns > 0) { dot.classList.remove('home'); void dot.getBBox(); dot.classList.add('home'); star = star || dot; }
+          return;
+        }
+        dot.setAttribute('fill', DOT_COLORS[k % DOT_COLORS.length]);
+        dot.classList.remove('lit'); void dot.getBBox(); dot.classList.add('lit');
+      });
+      return star;
     },
     reset() {
-      dotEls.forEach((d, k) => { if (k) d.setAttribute('fill', '#fff'); d.classList.remove('lit', 'home'); });
+      faces.forEach(f => f.dotEls.forEach((d, k) => { if (k) d.setAttribute('fill', '#fff'); d.classList.remove('lit', 'home'); }));
       box.classList.remove('moved');
       drawn.forEach(({ cap }) => { cap.textContent = way ? '' : '0'; });
       toy.pose(0);
-      count.innerHTML = way ? 'Turn the wheel the way a clock goes. Watch which way each gear goes.'
-        : 'Turn the wheel and watch the arm.';
+      count.innerHTML = way ? 'Turn the knob the way a clock goes. Watch which way each gear goes.'
+        : (hands.length > 1 ? 'Turn the knob and watch both hands.' : 'Turn the knob and watch the arm.');
     },
   };
   toy.reset();
@@ -1523,7 +1576,7 @@ function showGuess(page) {
   // one card's guess on another card's answer.
   const g = sessionStorage.getItem('guess-' + out.dataset.key);
   out.textContent = !g ? '' : (g === 'said it' ? 'You said your answer out loud. Now check it!'
-    : `You guessed: ${g}. Turn the wheel and see!`);
+    : `You guessed: ${g}. Turn the knob and see!`);
 }
 
 document.querySelectorAll('.guess').forEach(panel => {

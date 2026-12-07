@@ -319,6 +319,10 @@ class ModelDirectives:
     # distance). Teeth that engage touch with no pin between them, which
     # every other rule reads as a part resting against a part.
     meshes: list[tuple[str, str, float]] = field(default_factory=list)
+    # Steps that are not a page of new parts but the model an earlier part
+    # of the same build left behind: `0 !LDRCHECK CARRIED 1`. The page
+    # budget skips them; every other check still runs on them.
+    carried: set[int] = field(default_factory=set)
     # (shaft part, axis, from, to, mirror). Whatever is keyed to that shaft
     # is turned through this travel and checked against whatever stays
     # still. A pose can be legal at both ends and at one lucky angle in the
@@ -424,6 +428,8 @@ def parse_directives(path: Path) -> ModelDirectives:
             # Also an assertion: every gear must sit at that centre distance
             # from a partner, so a MESH whose gear has wandered fails.
             out.assertions.append((verb, args))
+        elif verb == "CARRIED" and args and all(a.isdigit() for a in args):
+            out.carried.update(int(a) for a in args)
         else:
             out.assertions.append((verb, args))
     return out
@@ -2281,12 +2287,16 @@ def _assertion_subjects(verb: str, args: tuple[str, ...]) -> list[str]:
     if verb == "MESH":
         return list(args[:2])
     if verb == "RATIO":
-        names = []
-        for token in args[:2]:
-            name, _, _index = token.partition("#")
-            names.append(name)
-        return names
+        return list(args[:2])
     return []
+
+
+def _placed_yet(parts: list[Placed], token: str) -> bool:
+    """`32498.dat#2` is placed once there are two 32498s. Mid-build, a
+    claim about the second copy waits for it like a claim about any part
+    that is not on yet."""
+    name, _, index = token.partition("#")
+    return len(_instances(parts, name)) >= (int(index) if index.isdigit() else 1)
 
 
 def _mesh_teeth(
@@ -2329,6 +2339,7 @@ def _gear_train(
     meshes: list[tuple[str, str, float]],
     start: int,
     goal: int,
+    pushes: dict[int, int] | None = None,
 ) -> tuple[int, int, bool, bool] | str:
     """Turns of `goal` for one turn of `start`:
     (numerator, denominator, reversed, turned_a_corner).
@@ -2337,6 +2348,10 @@ def _gear_train(
     ratio, the other way. Two paths that disagree are an error, not an average.
     A pair that meets at a right angle still sets the fraction, but "the
     same way" stops meaning anything once the axles are not parallel.
+
+    `pushes`, if given, is filled with how many meshes lie between `start`
+    and each gear reached. Two gears on one axle are not a push, which is
+    why counting gears in a row stops working once gears are stacked.
     """
     by_index = {p.index: p for p in parts}
     adj: dict[int, list[tuple[int, int, int, bool, bool]]] = defaultdict(list)
@@ -2367,6 +2382,7 @@ def _gear_train(
             adj[j].append((i, tj, ti, True, skew))
 
     best: dict[int, tuple[int, int, bool, bool]] = {start: (1, 1, False, False)}
+    count = {start: 0}
     queue = [start]
     while queue:
         cur = queue.pop(0)
@@ -2382,7 +2398,10 @@ def _gear_train(
                     return "two paths through the gear train disagree"
                 continue
             best[nxt] = (nn, nd, nf, nb)
+            count[nxt] = count[cur] + (1 if flip else 0)
             queue.append(nxt)
+    if pushes is not None:
+        pushes.update(count)
     if goal not in best:
         return "the two gears are not in the same train"
     return best[goal]
@@ -2548,7 +2567,7 @@ def assertion_checks(
     front = directives.front
     for verb, args in directives.assertions:
         if partial and any(
-            not _instances(parts, name)
+            not _placed_yet(parts, name)
             for name in _assertion_subjects(verb, args)
         ):
             print(f"  skip  {verb} {' '.join(args)}  -- not placed yet")
@@ -3372,7 +3391,7 @@ def _hard_messages(
     adj = _joint_graph(len(parts), found)
     for verb, args in directives.assertions:
         if partial_assertions and any(
-            not _instances(parts, n) for n in _assertion_subjects(verb, args)
+            not _placed_yet(parts, n) for n in _assertion_subjects(verb, args)
         ):
             continue
         msg = _eval_assertion(
@@ -3415,6 +3434,9 @@ def steps_check(path: Path, ground: float | None = None) -> int:
               f"<{PAGE_TYPES_MAX} types and <={PAGE_PARTS_MAX} parts)")
         for s in range(1, max_step + 1):
             added = _page_added(parts, s)
+            if s in directives.carried:
+                print(f"  ok    step {s:2}  {len(added):2} parts  carried over from the part before")
+                continue
             counted = [
                 p for p in added if part_role(p.part) != "decorative"
             ]

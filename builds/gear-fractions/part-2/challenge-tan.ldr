@@ -1,0 +1,65 @@
+0 Sully's Slow Clock, part 2 card -- the knob on Tika
+0 Name: challenge-tan.ldr
+0 Author: ian-spike-learning
+0 !LICENSE Licensed as content of this repo; parts from LDraw library
+0 !LDRCHECK GROUND 8
+0 !LDRCHECK FRONT +Z
+0 !LDRCHECK PIVOT 44294.dat +Z
+0 !LDRCHECK PIVOT 3705.dat +Z
+0 !LDRCHECK SWEEP 32524.dat +Z 360
+0 !LDRCHECK SWEEP 44294.dat +Z 360
+0 !LDRCHECK JOINS 15535.dat 61332.dat
+0 !LDRCHECK MESH 18575.dat 46372.dat 60
+0 !LDRCHECK MESH 46372.dat 32498.dat 80
+0 !LDRCHECK RATIO 18575.dat 32498.dat 5/9 same
+0 !PAGES WHEEL 18575.dat
+0 !PAGES ARM 32498.dat
+
+0 // Card: Pip comes off, and the yellow axle, its spacers, the crank and
+0 // the knob move to Tika's hole. 20 teeth into 36: 5/9 of a turn each
+0 // time. Two pushes, so the same way. Pip's hole is empty.
+0 // The long arm reaches 110 from Sully's axle and the crank's reach ends
+0 // 140 - 40 = 100 away, so the arm passes behind the crank: arm front
+0 // z = 55, crank back z = 60.
+
+0 // the frame.
+1 15 0 0 0 1 0 0 0 1 0 0 0 1 92438.dat
+1 10 0 -24 -30 1 0 0 0 1 0 0 0 1 3703.dat
+1 0 -140 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 -60 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 60 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 140 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 14 0 -114 -10 0 0 1 1 0 0 0 1 0 39369.dat
+0 // tika's axle: the long yellow one now, with the crank.
+1 14 -80 -134 10 0 0 -1 0 1 0 1 0 0 44294.dat
+1 71 -80 -134 10 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 -80 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+1 19 -80 -134 -50 1 0 0 0 1 0 0 0 1 18575.dat
+1 71 -80 -134 30 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 -80 -134 50 1 0 0 0 1 0 0 0 1 3713.dat
+1 322 -80 -134 70 -1 0 0 0 0 1 0 1 0 60483.dat
+1 19 -80 -114 80 0 0 -1 0 1 0 1 0 0 6562.dat
+1 288 -80 -114 104 1 0 0 0 0 1 0 -1 0 6143.dat
+0 // coco.
+1 0 -20 -134 -20 0 0 -1 0 1 0 1 0 0 3705.dat
+1 71 -20 -134 10 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 -20 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 -20 -134 -50 1 0 0 0 1 0 0 0 1 46372.dat
+0 // sully, his hub and the long arm.
+1 0 60 -134 -20 0 0 -1 0 1 0 1 0 0 3705.dat
+1 71 60 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+1 0 60 -134 -50 1 0 0 0 1 0 0 0 1 32498.dat
+1 15 60 -134 17.5 1 0 0 0 1 0 0 0 1 65834.dat
+1 0 60 -114 35 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 60 -154 35 0 0 -1 0 1 0 1 0 0 61332.dat
+1 1 60 -94 45 -1 0 0 0 0 1 0 1 0 32524.dat
+0 // the garden.
+1 288 130 0 60 -1 0 0 0 1 0 0 0 -1 33320.dat
+1 10 -150 0 70 1 0 0 0 1 0 0 0 1 15279.dat
+1 10 150 0 -70 1 0 0 0 1 0 0 0 1 15279.dat
+0 // the two home dots: the knob's moved with the crank, the arm's where it was.
+1 0 -80 -34 0 0 0 -1 0 1 0 1 0 0 61332.dat
+1 25 -80 -34 20 1 0 0 0 0 1 0 -1 0 15535.dat
+1 0 60 -34 0 0 0 -1 0 1 0 1 0 0 61332.dat
+1 25 60 -34 20 1 0 0 0 0 1 0 -1 0 15535.dat
+0 STEP

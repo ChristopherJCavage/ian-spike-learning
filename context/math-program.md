@@ -31,8 +31,8 @@ card | kind | rung | goal | solution | claim | dial | asks | grown-up
 
 Each card is two pages in the preview. The question page takes his guess
 by tapping. The answer page comes after it: a clock on the screen he can
-wind (the wheel, the arm and the dots on the front, the gears behind the
-board), the math, and what you see on the real clock. The guess is shown
+wind (the knob, the hands and the dots on the front, the gears behind
+the board), the math, and what you see on the real clock. The guess is shown
 next to it, never marked right or wrong.
 
 - `kind` is GUESS, TRY, WHY or STRETCH.
@@ -44,7 +44,8 @@ next to it, never marked right or wrong.
   `32270 32498 1/3 reverse` is a `RATIO` line that one of the solutions
   must carry, word for word. `fit 32270 46372` is worked out from the
   tooth counts in `tools/connections.yml`.
-- `dial` is the paper clock face (3 or 9 dots), or `-`.
+- `dial` is a paper clock face (3 or 9 dots), or `-`. Nothing in the
+  clock uses one: we do not print, and the homes are orange dots.
 - `grown-up` is the "what you see" text on the answer page: the reason,
   told as what happens on the clock.
 
@@ -74,23 +75,40 @@ axle. 6589 and 32198 are single bevels; they meet a gear at a right
 angle and are not in this table. A pair fits on a straight beam when the
 tooth total divides by 16.
 
-The first build, `builds/gear-fractions` (Sully's Slow Clock), puts all
-four in one row: Pip 12, Tika 20, Coco 28, Sully 36. Its rungs:
+The first build, `builds/gear-fractions` (Sully's Slow Clock), is one
+clock built three times (`parts.md`), each part with its own cards.
+Every home is an orange round tile on a peg; nothing is printed.
 
-1. `ratio-direction`: which way. Each friend turns opposite to the next.
-2. `ratio-count`: count turns. Pip's wheel brings Sully's arm home in 3.
-3. `ratio-teeth`: why 3. 12, 24, 36.
-4. `ratio-idler`: take the middle friends out. Still 3. They only pass the teeth along, and they have no marker to watch.
-5. `ratio-non-unit`: Pip off, wheel on Tika. Home in 9 turns, and the arm went round 5 times.
-6. `ratio-fit`: why 12 and 28 can't sit side by side.
-7. `ratio-teams` (stretch): in one row the arm can never turn the same way as the wheel. Only a 12 or 28 fits next to a 20 or 36, so the two teams take turns, and 12 to 36 is always an even count.
+Part 1, the small gear and the big gear: Pip 12 turns Sully 36 directly.
 
-No card needs anything printed. The homes are two orange round tiles on
-pegs, one under the arm and one where the knob points.
+1. `ratio-direction`: which way. One push, so the other way.
+2. `ratio-count`: how many turns. 1/3, 2/3, 3/3: home in 3. Why 3 is in
+   the answer: 12, 24, 36 teeth.
 
-Later in this strand, as their own builds: a fraction of a fraction
-(`builds/gear-compound`: 1/3 of 1/3), and a gear the size he chooses for
-a fraction you name.
+Part 2, four friends in a row: Pip 12, Tika 20, Coco 28, Sully 36.
+
+3. `ratio-idler`: faster or slower? Still 3. The middle gears only pass
+   the teeth along.
+4. `ratio-non-unit`: Pip off, the knob on Tika. Home in 9 turns, and the
+   arm went round 5 times.
+
+Part 3, two hands: a 12 stacked on the big gear's axle turns a second 36.
+
+5. `compound-direction`: the slow hand turns the same way as the knob.
+6. `compound-count`: the fast hand is home every 3 turns, the slow hand
+   every 9.
+7. `ratio-compound`: why 9. 1/3 of 1/3 is 1/9.
+
+The direction rule is in pushes, not gears: every mesh is a push, and
+every push turns the next gear the other way. Odd pushes, the other way;
+even, the same way. Two gears stuck on one axle turn together, so that
+is not a push, which is why the slow hand can turn the same way. In one
+row of holes it never can: only a 12 or 28 fits next to a 20 or 36, so
+12 to 36 is always an odd number of pushes. That is a stretch for later,
+said out loud, not a card.
+
+Later in this strand: a gear the size he chooses for a fraction you
+name.
 
 ## Later strands
 
@@ -100,7 +118,7 @@ Parity and direction (`builds/gear-parity`):
 
 - A free 20-tooth gear in the middle flips the direction and leaves the
   fraction alone.
-- Odd or even number of gears tells you the direction.
+- Odd or even number of pushes tells you the direction.
 - A closed ring with an odd count jams.
 
 Balance (`builds/balance-beam`):

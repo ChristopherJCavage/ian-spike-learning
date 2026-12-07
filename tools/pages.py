@@ -12,6 +12,10 @@ step 1, the way the SPIKE App opens a project. They are a separate
 track on purpose: `screens.md` row N renders model step N, so a page
 inserted ahead of row 1 would silently render the wrong bricks.
 
+An optional `parts.md` makes the build a deck of parts, each its own
+folder with its own model, steps and cards, played one after another in
+one preview (see `parse_parts`).
+
     python3 tools/pages.py check builds/mining-drill-truck
     python3 tools/pages.py preview builds/mining-drill-truck
     python3 tools/pages.py pdf builds/mining-drill-truck
@@ -63,7 +67,7 @@ HERO_W, HERO_H = 2000, 1500
 HERO_MARGIN = 0.05
 
 STEP_HEAD = re.compile(r"^Step\s+(\d+)\s+--\s+(.*)$")
-FIELD = re.compile(r"^\s+(Sub|Bin|Add|Do|Check|Note):\s*(.*)$")
+FIELD = re.compile(r"^\s+(Sub|Bin|Remove|Add|Do|Check|Note):\s*(.*)$")
 
 
 @dataclass
@@ -72,6 +76,9 @@ class Step:
     title: str
     sub: str = ""
     bin: str = ""
+    # What comes off before this page's parts go on: the first page of a
+    # part that rebuilds the one before it.
+    remove: list[str] = field(default_factory=list)
     add: list[str] = field(default_factory=list)
     do: str = ""
     check: str = ""
@@ -135,6 +142,8 @@ def parse_steps(path: Path) -> list[Step]:
         text = " ".join(s.strip() for s in buf if s.strip())
         if field_name == "Add":
             current.add = [s.strip() for s in buf if s.strip()]
+        elif field_name == "Remove":
+            current.remove = [s.strip() for s in buf if s.strip()]
         elif field_name == "Sub":
             current.sub = text
         elif field_name == "Bin":
@@ -211,6 +220,47 @@ def parse_screens(path: Path) -> list[Screen]:
                 copy=copy,
             )
         )
+    return rows
+
+
+@dataclass
+class Part:
+    number: int
+    folder: str
+    title: str
+
+
+ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV", 5: "V", 6: "VI"}
+
+
+def parse_parts(path: Path) -> list[Part]:
+    """A build told in parts, one folder each, played in order.
+
+    part | folder | title
+
+    Each folder is a build on its own -- model.ldr, steps.md, screens.md,
+    challenges.md, renders/ -- so `check` and `render` run on it as they
+    would on any build. The parent keeps story.md and the one preview.
+    A later part starts from the model the part before it left: its first
+    step page says what comes off (`Remove:` in steps.md).
+    """
+    if not path.is_file():
+        return []
+    rows: list[Part] = []
+    in_fence = False
+    for line in path.read_text().splitlines():
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if not in_fence or "|" not in line:
+            continue
+        if line.lower().lstrip().startswith("part"):
+            continue
+        cells = [c.strip() for c in line.split("|")]
+        cells = [c for c in cells if c != ""]
+        if len(cells) < 3 or not cells[0].isdigit():
+            continue
+        rows.append(Part(int(cells[0]), cells[1], cells[2].strip().strip('"')))
     return rows
 
 
@@ -409,12 +459,16 @@ def _how_far(num: int, den: int) -> str:
     return f"around {whole} and {part}/{den} times"
 
 
-def claim_sentences(claim: Claim, dial: int = 0) -> list[str]:
-    """What the checker worked out, said the way a grown-up would say it."""
+def claim_sentences(
+    claim: Claim, dial: int = 0, names: tuple[str | None, str | None] = (None, None)
+) -> list[str]:
+    """What the checker worked out, said the way a grown-up would say it.
+    `names` are what the pages call the two gears ("knob", "slow hand")
+    when the card's machine knows; otherwise their tooth counts."""
     ta = ldrcheck.part_teeth(_gear_part(claim.driver))
     tb = ldrcheck.part_teeth(_gear_part(claim.driven))
-    a = f"{ta}-tooth gear" if ta else _gear_part(claim.driver)
-    b = f"{tb}-tooth gear" if tb else _gear_part(claim.driven)
+    a = names[0] or (f"{ta}-tooth gear" if ta else _gear_part(claim.driver))
+    b = names[1] or (f"{tb}-tooth gear" if tb else _gear_part(claim.driven))
     if claim.kind == "fit":
         total = (ta or 0) + (tb or 0)
         studs = total / 16
@@ -433,6 +487,12 @@ def claim_sentences(claim: Claim, dial: int = 0) -> list[str]:
         f"One turn of the {a} turns the {b} "
         f"{_how_far(claim.num, claim.den)}, {way}."
     ]
+    if claim.num == 1 and 1 < claim.den <= 4:
+        out.append(
+            "Turn by turn: "
+            + ", ".join(f"{k}/{claim.den}" for k in range(1, claim.den + 1))
+            + f". {claim.den}/{claim.den} is all the way round: home."
+        )
     if claim.den > 1:
         out.append(
             f"After {claim.den} turns of the {a}, both are home. "
@@ -547,11 +607,13 @@ def card_solutions(cards: list[Challenge]) -> list[str]:
     return list(seen)
 
 
-def check_challenges(build: Path, problems: list[str]) -> list[Challenge]:
+def check_challenges(build: Path, problems: list[str], first: int = 1) -> list[Challenge]:
+    """`first` is the number this file's first card must carry: in a build
+    told in parts the cards are numbered straight through the deck."""
     cards = parse_challenges(build / "challenges.md")
     if not cards:
         return cards
-    _contiguous([c.number for c in cards], "challenges.md", problems)
+    _contiguous([c.number for c in cards], "challenges.md", problems, first)
     checker = REPO / "tools" / "ldrcheck.py"
     verdict: dict[str, list[str] | None] = {}
     for name in card_solutions(cards):
@@ -657,11 +719,11 @@ def count_ldr_steps(path: Path) -> tuple[int, int]:
     return n_step_meta, max_part
 
 
-def _contiguous(nums: list[int], label: str, problems: list[str]) -> None:
+def _contiguous(nums: list[int], label: str, problems: list[str], first: int = 1) -> None:
     if not nums:
         problems.append(f"{label}: none found")
         return
-    expect = list(range(1, nums[-1] + 1))
+    expect = list(range(first, first + len(nums)))
     if nums != expect:
         problems.append(f"{label}: expected {expect}, got {nums}")
 
@@ -710,7 +772,39 @@ def check_story(build: Path, problems: list[str]) -> list[Slide]:
     return slides
 
 
-def check_build(build: Path) -> int:
+def check_deck(build: Path, parts: list[Part]) -> int:
+    """A build in parts: the story at the top, then each part checked as
+    the build it is, with its cards numbered on from the part before."""
+    problems: list[str] = []
+    slides = check_story(build, problems)
+    _contiguous([p.number for p in parts], "parts.md", problems)
+    first = 1
+    cards = 0
+    for part in parts:
+        folder = build / part.folder
+        if not (folder / "model.ldr").is_file():
+            problems.append(f"part {part.number}: no {part.folder}/model.ldr")
+            continue
+        if check_build(folder, first_card=first):
+            problems.append(f"part {part.number} ({part.folder}) has problems, above")
+        n = len(parse_challenges(folder / "challenges.md"))
+        first += n
+        cards += n
+        print()
+    print(f"{build}")
+    if slides:
+        print(f"  story.md     {len(slides)} slides before part 1")
+    print(f"  parts.md     {len(parts)} parts, {cards} cards")
+    if problems:
+        print(f"\n{len(problems)} problem(s)")
+        for p in problems:
+            print(f"  {p}")
+        return 1
+    print("\n0 problem(s)")
+    return 0
+
+
+def check_build(build: Path, first_card: int = 1) -> int:
     steps = parse_steps(build / "steps.md")
     screens = parse_screens(build / "screens.md")
     ldr = build / "model.ldr"
@@ -778,7 +872,7 @@ def check_build(build: Path) -> int:
         if missing:
             problems.append(f"screens.md names PNGs not on disk: {missing}")
 
-    cards = check_challenges(build, problems)
+    cards = check_challenges(build, problems, first_card)
 
     print(f"{build}")
     if slides:
@@ -805,7 +899,7 @@ def _esc(s: str) -> str:
 
 CARD_CSS = '\n  /* Challenge cards: a question page, then an answer page. */\n  .challenge header h1 { font-size: clamp(20px, 3.2vh, 34px); }\n  .challenge header h1.small { font-size: clamp(16px, 2.4vh, 24px); color: #444; }\n  .kind-guess .card-kind { background: #5e60ce; }\n  .kind-try .card-kind { background: #f08a3c; }\n  .kind-why .card-kind { background: #2a9d8f; }\n  .kind-stretch .card-kind { background: #e5679f; }\n  .card-kind.answer-badge { background: #e63946; }\n  .qmark { font-size: 60px; font-weight: 900; color: #f4a261; line-height: 1;\n    animation: bob 1.6s ease-in-out infinite; }\n  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-8deg); }\n    50% { transform: translateY(-10px) rotate(8deg); } }\n  .qbody { flex: 1 1 auto; min-height: 0; display: grid;\n    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; align-items: center; }\n  .qart { min-height: 0; height: 100%; display: flex; flex-direction: column;\n    align-items: center; justify-content: center; gap: 12px; }\n  .qart > .qpic { flex: 1 1 auto; min-height: 0; }\n  .gear-strip { flex: none; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }\n  .gear-card { margin: 0; display: flex; flex-direction: column; align-items: center;\n    background: #fbfaf5; border-radius: 16px; padding: 8px 12px 6px; }\n  .gear-card { justify-content: flex-end; }\n  .gear-card img { height: calc(min(22vh, 170px) * var(--s, 1)); width: auto; }\n  .gear-card figcaption { font-size: 20px; text-align: center; }\n  .gear-role { display: block; font-size: 15px; font-weight: 800; color: #5e60ce;\n    text-transform: uppercase; letter-spacing: .06em; }\n  .gear-card figcaption b { font-size: 34px; color: #e63946; }\n  .gear-card.big { padding: 14px 18px 10px; }\n  .gear-card.big img { height: calc(min(40vh, 280px) * var(--s, 1)); width: auto; }\n  .gear-card.big figcaption { font-size: 26px; }\n  .gear-card.big figcaption b { font-size: 48px; }\n  .gear-missing { width: 96px; height: 72px; display: flex; align-items: center; justify-content: center;\n    font-size: 28px; font-weight: 800; background: #eee; border-radius: 50%; }\n  .meet-row { flex: 1 1 auto; min-height: 0; display: flex; gap: 18px; align-items: center;\n    justify-content: center; flex-wrap: wrap; }\n  .meet-note { flex: none; text-align: center; font-size: 22px; margin: 8px 0; }\n  .card-kind.meet-badge { background: #2a9d8f; }\n  .qpic { max-width: 100%; max-height: 100%; object-fit: contain; }\n  .qpic.dial { width: min(100%, 44vh); height: auto; }\n  .wiggle { animation: wiggle 3.2s ease-in-out infinite; }\n  @keyframes wiggle { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }\n  .guess { background: #f4f1ff; border-radius: 22px; padding: 20px 22px; }\n  .guess-title { font-size: 28px; font-weight: 800; margin: 0 0 14px; }\n  .chips { display: flex; flex-wrap: wrap; gap: 12px; }\n  .chip { --chip: #5e60ce; border: 4px solid var(--chip); background: #fff; color: #111;\n    font: 800 26px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; min-width: 60px; height: 60px;\n    border-radius: 30px; cursor: pointer; transition: transform .15s; }\n  .chip:hover { transform: scale(1.08); }\n  .chip.picked { background: var(--chip); color: #fff; transform: scale(1.15); animation: pop .35s; }\n  @keyframes pop { 0% { transform: scale(.8); } 60% { transform: scale(1.3); } 100% { transform: scale(1.15); } }\n  .chips.big .chip { height: 88px; border-radius: 22px; padding: 0 24px; display: flex;\n    align-items: center; gap: 12px; font-size: 26px; }\n  .chip svg { width: 46px; height: 46px; pointer-events: none; }\n  .chip span { pointer-events: none; }\n  .chip.way { --chip: #4ea8de; } .chip.yes { --chip: #2a9d8f; } .chip.no { --chip: #e63946; }\n  .chip.said { --chip: #f08a3c; padding: 0 22px; border-radius: 22px; }\n  .say-bubble { display: flex; flex-direction: column; gap: 14px; align-items: flex-start;\n    font-size: 24px; font-weight: 700; }\n  .say-bubble > span { background: #fff; border: 3px solid #f08a3c; border-radius: 22px;\n    padding: 14px 20px; position: relative; }\n  .guess-said { min-height: 1.4em; font-size: 22px; font-weight: 800; color: #5e60ce; margin: 14px 0 0; }\n  .your-guess { margin: 6px 0 0; font-size: 20px; font-weight: 800; color: #5e60ce; min-height: 1.2em; }\n  .abody { flex: 1 1 auto; min-height: 0; display: grid;\n    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; margin-top: 6px; }\n  .play { min-height: 0; display: flex; flex-direction: column; gap: 10px; }\n  .toys { flex: 1 1 auto; min-height: 0; display: flex; gap: 12px; }\n  .toy { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column;\n    align-items: center; justify-content: center; background: #fbfaf5; border-radius: 18px; padding: 8px; }\n  .toy-stack { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }\n  .toys:has(.toy-stack) > .toy[data-kind="machine"] { flex-grow: 1.8; }\n  .toy img.shot { max-width: 100%; max-height: 100%; object-fit: contain; width: auto; }\n  .toy-svg { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; }\n  .toy-caption { font-size: 17px; font-weight: 700; margin: 2px 0; text-align: center; }\n  .toy-count { font-size: 18px; text-align: center; min-height: 1.3em; }\n  .toy-verdict { font-size: 24px; font-weight: 900; min-height: 1.3em; }\n  .toy-verdict.jam { color: #e63946; } .toy-verdict.miss { color: #4ea8de; } .toy-verdict.fit { color: #2a9d8f; }\n  .toy-controls, .fit-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center;\n    justify-content: center; }\n  .go { font: 700 18px "Helvetica Neue", Helvetica, Arial, sans-serif; padding: 12px 18px;\n    border: 0; border-radius: 14px; cursor: pointer; color: #fff; background: #2a9d8f; }\n  .go.home { background: #5e60ce; } .go.reset { background: #8d8d8d; } .go.fitpick { background: #f08a3c; }\n  .go.fitpick.on { outline: 4px solid #222; }\n  .go:disabled { opacity: .45; cursor: default; }\n  .turns { font-size: 22px; margin-left: 6px; }\n  .turn-arrow { opacity: 0; transition: opacity .5s; }\n  .moved .turn-arrow { opacity: 1; }\n  .explain { min-height: 0; overflow: auto; background: #fff8e8; border-radius: 18px; padding: 14px 18px; }\n  .explain h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .07em; color: #8a6d1f; margin: 8px 0 4px; }\n  .explain ul { padding-left: 20px; margin: 4px 0 10px; }\n  .explain li, .explain p { margin: 4px 0; font-size: 16px; line-height: 1.4; }\n  .toy-svg circle, .toy-svg polygon { transform-box: fill-box; transform-origin: center; }\n  .lit { animation: pop .45s; }\n  .star { transform-box: fill-box; transform-origin: center; }\n  .star.home { animation: starspin 1s ease-out; }\n  @keyframes starspin { 0% { transform: scale(1) rotate(0); } 45% { transform: scale(2) rotate(200deg); }\n    100% { transform: scale(1) rotate(360deg); } }\n  .jam { animation: shake .4s; }\n  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); }\n    75% { transform: translateX(5px); } }\n  .confetti { position: fixed; width: 11px; height: 11px; border-radius: 3px; pointer-events: none;\n    z-index: 10; animation: fly 1.2s ease-out forwards; }\n  @keyframes fly { to { transform: translate(var(--dx), var(--dy)) rotate(600deg); opacity: 0; } }\n  @media (max-width: 900px) {\n    .qbody, .abody { grid-template-columns: minmax(0, 1fr); }\n  }\n  @media print {\n    .toy-controls, .fit-controls { display: none !important; }\n    .qmark, .wiggle { animation: none !important; }\n  }\n'
 
-TOY_JS = '\nconst SVGNS = \'http://www.w3.org/2000/svg\';\nconst DOT_COLORS = [\'#e63946\', \'#f4a261\', \'#e9c46a\', \'#57cc99\', \'#2a9d8f\', \'#4ea8de\', \'#5e60ce\', \'#c77dff\', \'#f28ab2\'];\nconst GEAR_FILL = { 12: \'#2b2b2b\', 20: \'#d4a76a\', 28: \'#a3a8ad\', 36: \'#2b2b2b\' };\nconst K = 1.6;  // drawing pixels per tooth of pitch radius (1.25 LDU per tooth)\n\nfunction mk(tag, attrs, parent) {\n  const e = document.createElementNS(SVGNS, tag);\n  for (const k in attrs) e.setAttribute(k, attrs[k]);\n  if (parent) parent.appendChild(e);\n  return e;\n}\nfunction at(r, deg) {  // clockwise from the top\n  const a = deg * Math.PI / 180;\n  return [r * Math.sin(a), -r * Math.cos(a)];\n}\nfunction gearPath(teeth, r) {\n  const ro = r + 2 * K, ri = r - 2.4 * K, step = 360 / teeth;\n  let out = \'\';\n  for (let i = 0; i < teeth; i++) {\n    const c = i * step;\n    for (const [rr, dd] of [[ri, -0.32], [ro, -0.14], [ro, 0.14], [ri, 0.32]]) {\n      const [x, y] = at(rr, c + dd * step);\n      out += (out ? \'L\' : \'M\') + x.toFixed(2) + \',\' + y.toFixed(2);\n    }\n  }\n  return out + \'Z\';\n}\nfunction drawGear(svg, cx, cy, teeth, opts) {\n  const r = teeth * K;\n  const g = mk(\'g\', { transform: `translate(${cx} ${cy})`, class: opts.cls || \'\' }, svg);\n  const spin = mk(\'g\', {}, g);\n  const teethG = mk(\'g\', {}, spin);\n  mk(\'path\', { d: gearPath(teeth, r), fill: opts.fill || GEAR_FILL[teeth] || \'#666\',\n    stroke: \'#111\', \'stroke-width\': 1 }, teethG);\n  mk(\'circle\', { r: r * 0.62, fill: \'none\', stroke: \'rgba(255,255,255,.28)\', \'stroke-width\': 2 }, teethG);\n  // The red marker sits at the bottom, in the spinning group but not the\n  // tooth-phase group, so it lines up exactly with the knob (small gear) and\n  // the arm (big gear): both start pointing down at their homes.\n  const [mx, my] = at(r - 2.4 * K - 4, 180);\n  mk(\'circle\', { cx: mx, cy: my, r: Math.max(3, r * 0.08), fill: \'#e63946\' }, spin);\n  if (opts.label !== false) {\n    const t = mk(\'text\', { x: 0, y: Math.max(5, r * 0.15), \'text-anchor\': \'middle\',\n      \'font-size\': Math.max(12, r * 0.42), \'font-weight\': 800,\n      fill: teeth === 20 ? \'#3b2a12\' : \'#fff\', \'font-family\': \'Helvetica, Arial, sans-serif\' }, g);\n    t.textContent = teeth;\n  }\n  return { g, spin, teeth: teethG, r };\n}\nconst SAME = \'#2a9d8f\', OTHER = \'#9b5de5\';\nconst HOME = \'#fe8a18\';  // the orange round tiles on the real board\nfunction turnArrow(parent, cx, cy, r, cw, color) {\n  // An arc over the top of a part, its head pointing the way the part turns.\n  const a0 = cw ? -35 : 35, a1 = -a0;\n  const [x0, y0] = at(r, a0), [x1, y1] = at(r, a1);\n  const g = mk(\'g\', { class: \'turn-arrow\', transform: `translate(${cx} ${cy})` }, parent);\n  mk(\'path\', { d: `M${x0},${y0} A${r},${r} 0 0 ${cw ? 1 : 0} ${x1},${y1}`, fill: \'none\',\n    stroke: color, \'stroke-width\': 4, \'stroke-linecap\': \'round\' }, g);\n  const t = a1 * Math.PI / 180, s = cw ? 1 : -1;\n  const tx = s * Math.cos(t), ty = s * Math.sin(t), nx = Math.sin(t), ny = -Math.cos(t);\n  const pts = [[x1 + tx * 9, y1 + ty * 9], [x1 + nx * 7, y1 + ny * 7], [x1 - nx * 7, y1 - ny * 7]];\n  mk(\'polygon\', { points: pts.map(p => p.map(v => v.toFixed(2)).join(\',\')).join(\' \'), fill: color }, g);\n  return g;\n}\nfunction phase(teeth, contactDeg, toothThere) {\n  const step = 360 / teeth;\n  const base = ((contactDeg % step) + step) % step;\n  return toothThere ? base : base - step / 2;\n}\nfunction fracText(n, d) {\n  const g = (a, b) => b ? g(b, a % b) : a;\n  const k = g(n, d);\n  return `${n / k}/${d / k}`;\n}\nfunction roundsText(turns, num, den) {\n  const whole = Math.floor(turns * num / den), rem = (turns * num) % den;\n  if (!rem) return whole === 1 ? \'The arm went round <b>1</b> time.\' : `The arm went round <b>${whole}</b> times.`;\n  if (!whole) return `The arm went <b>${fracText(rem, den)}</b> of the way round.`;\n  return `The arm went round <b>${whole}</b> and <b>${fracText(rem, den)}</b> times.`;\n}\n\nfunction buildRatio(box) {\n  const a = +box.dataset.a, b = +box.dataset.b, num = +box.dataset.num, den = +box.dataset.den;\n  const same = box.dataset.way === \'same\', dots = +box.dataset.dots || den;\n  // Top row is the front of the clock: the wheel and its knob, the red gem,\n  // and the clock face with the arm. Bottom row is behind the board, drawn\n  // as if you could see through it, so every part turns the way it does\n  // from the front.\n  const R = 62, hub = 24, wr = 34, pad = 16, gap = 46;\n  const ra = a * K, rb = b * K, ti = 16, ri = ti * K;\n  const frontW = pad + 2 * wr + gap + 2 * R + pad;\n  const backW = pad + 2 * ra + (same ? 2 * ri : 0) + 2 * rb + pad;\n  const W = Math.max(frontW, backW) + 8;\n  const yF = 18 + R + 6, yB = yF + R + 34 + Math.max(rb, ra) + 4;\n  const H = yB + Math.max(rb, ra) + 14;\n  box.innerHTML = \'\';\n  const svg = mk(\'svg\', { viewBox: `0 0 ${W} ${H}`, class: \'toy-svg\', role: \'img\',\n    \'aria-label\': `${a} teeth turning ${b} teeth` }, box);\n  const label = (x, y, text) => {\n    const t = mk(\'text\', { x, y, \'font-size\': 8, \'font-weight\': 700, fill: \'#8a6d1f\',\n      \'font-family\': \'Helvetica, Arial, sans-serif\', \'letter-spacing\': \'0.06em\' }, svg);\n    t.textContent = text;\n  };\n  label(pad, 14, \'THE FRONT\');\n  label(pad, yF + R + 26, \'BEHIND THE BOARD\');\n\n  const xw = (W - frontW) / 2 + pad + wr, xd = xw + wr + gap + R;\n  mk(\'circle\', { cx: xd, cy: yF, r: R, fill: \'#fff6dc\', stroke: \'#e6cf8f\', \'stroke-width\': 3 }, svg);\n  const dotEls = [];\n  for (let k = 0; k < dots; k++) {\n    const [x, y] = at(R - 11, 180 + k * 360 / dots);\n    if (k === 0) {\n      dotEls.push(mk(\'circle\', { cx: xd + x, cy: yF + y, r: 9, fill: HOME,\n        stroke: \'#7a3b0c\', \'stroke-width\': 1.3, class: \'star\' }, svg));\n    } else {\n      dotEls.push(mk(\'circle\', { cx: xd + x, cy: yF + y, r: dots > 5 ? 5.5 : 7, fill: \'#fff\',\n        stroke: \'#222\', \'stroke-width\': 1.3 }, svg));\n    }\n  }\n  const arm = mk(\'g\', { transform: `translate(${xd} ${yF})` }, svg);\n  const armSpin = mk(\'g\', {}, arm);\n  mk(\'circle\', { r: hub, fill: \'#ffffff\', stroke: \'#b9b9b9\', \'stroke-width\': 2 }, armSpin);\n  mk(\'rect\', { x: -6, y: -18, width: 12, height: R - 6 + 18, rx: 6, fill: \'#1e66d0\',\n    stroke: \'#0b3a80\', \'stroke-width\': 1.2 }, armSpin);\n  mk(\'circle\', { cx: 0, cy: R - 8, r: 7, fill: \'#ffffff\', stroke: \'#0b3a80\', \'stroke-width\': 1.6 }, armSpin);\n\n  const wheel = mk(\'g\', { transform: `translate(${xw} ${yF})` }, svg);\n  const wheelSpin = mk(\'g\', {}, wheel);\n  mk(\'circle\', { r: wr, fill: \'#ffffff\', stroke: \'#9c9c9c\', \'stroke-width\': 3 }, wheelSpin);\n  mk(\'circle\', { r: wr - 9, fill: \'none\', stroke: \'#dddddd\', \'stroke-width\': 2 }, wheelSpin);\n  mk(\'circle\', { cx: 0, cy: 18, r: 10, fill: \'#1f7a43\', stroke: \'#0d3b1f\', \'stroke-width\': 1.6 }, wheelSpin);\n  mk(\'circle\', { r: 4, fill: \'#f2c94c\' }, wheelSpin);\n  const gy = yF + wr + 16;\n  mk(\'circle\', { cx: xw, cy: gy, r: 9, fill: HOME, stroke: \'#7a3b0c\', \'stroke-width\': 1.3 }, svg);\n\n  const x0 = (W - backW) / 2 + pad;\n  const xa = x0 + ra, xi = same ? xa + ra + ri : 0, xb = (same ? xi + ri : xa + ra) + rb;\n  const drv = drawGear(svg, xa, yB, a, {});\n  const idl = same ? drawGear(svg, xi, yB, ti, { fill: \'#d7dbe0\', label: false }) : null;\n  const drn = drawGear(svg, xb, yB, b, {});\n\n  const cap = document.createElement(\'div\');\n  cap.className = \'toy-caption\';\n  cap.innerHTML = `The ${a}-tooth gear turns the ${b}-tooth gear` + (same ? \', with a helper gear in between\' : \'\') + \'.\';\n  const count = document.createElement(\'div\');\n  count.className = \'toy-count\';\n  box.append(cap, count);\n\n  const pa = phase(a, 90, true);\n  let pi = 0, pb;\n  if (same) {\n    pi = phase(ti, 270, false);\n    const step = 360 / ti, rightIsTooth = Math.abs((((90 - pi) % step) + step) % step) < 0.01;\n    pb = phase(b, 270, !rightIsTooth);\n  } else {\n    pb = phase(b, 270, false);\n  }\n  drv.teeth.setAttribute(\'transform\', `rotate(${pa})`);\n  if (idl) idl.teeth.setAttribute(\'transform\', `rotate(${pi})`);\n  drn.teeth.setAttribute(\'transform\', `rotate(${pb})`);\n  const armAt = (turns) => turns * 360 * (a / b) * (same ? 1 : -1);\n  const toy = {\n    den,\n    pose(turns) {\n      wheelSpin.setAttribute(\'transform\', `rotate(${turns * 360})`);\n      drv.spin.setAttribute(\'transform\', `rotate(${turns * 360})`);\n      if (idl) idl.spin.setAttribute(\'transform\', `rotate(${-turns * 360 * a / ti})`);\n      drn.spin.setAttribute(\'transform\', `rotate(${armAt(turns)})`);\n      armSpin.setAttribute(\'transform\', `rotate(${armAt(turns)})`);\n    },\n    land(turns) {\n      count.innerHTML = roundsText(turns, num, den) + ` <span style="color:#777">(${a * turns} teeth pushed)</span>`;\n      const deg = ((armAt(turns) % 360) + 360) % 360, step = 360 / dots;\n      const k = Math.round(deg / step) % dots;\n      if (Math.abs(deg - Math.round(deg / step) * step) > 0.5) return false;\n      const dot = dotEls[k];\n      if (k === 0) {\n        if (turns > 0) {\n          dot.classList.remove(\'home\'); void dot.getBBox(); dot.classList.add(\'home\');\n          return dot;\n        }\n        return false;\n      }\n      dot.setAttribute(\'fill\', DOT_COLORS[k % DOT_COLORS.length]);\n      dot.classList.remove(\'lit\'); void dot.getBBox(); dot.classList.add(\'lit\');\n      return false;\n    },\n    reset() {\n      dotEls.forEach((d, k) => { if (k) d.setAttribute(\'fill\', \'#fff\'); d.classList.remove(\'lit\', \'home\'); });\n      toy.pose(0);\n      count.innerHTML = \'Turn the wheel and watch the arm.\';\n    },\n  };\n  toy.reset();\n  return toy;\n}\n\n\nfunction turnsText(turns, num, den) {\n  const tot = turns * num, whole = Math.floor(tot / den), rem = tot % den;\n  if (!tot) return \'0\';\n  if (!rem) return whole === 1 ? \'1 turn\' : `${whole} turns`;\n  if (!whole) return `${fracText(rem, den)} turn`;\n  return `${whole} and ${fracText(rem, den)} turns`;\n}\n\nfunction buildMachine(box) {\n  // The real gear row from the solution model, seen from the front: the\n  // front row is the wheel and the clock face where they really sit, the\n  // back row is every gear behind the board, drawn as if you could see\n  // through it. How far each gear turns comes from the checker.\n  // A "which way" card draws arrows instead of turn counts, and its face has\n  // only the home dot: thirds or "1/3 turn" would answer the next card.\n  const data = JSON.parse(box.dataset.machine);\n  const gears = data.gears, dots = +box.dataset.dots, way = box.dataset.mode === \'way\';\n  const s = K / 1.25;\n  const wheelG = gears.find(g => g.wheel), armG = gears.find(g => g.arm);\n  const sx = (g) => -g.x * s;\n  const wr = 34, pad = 18;\n  const gap = Math.abs(sx(armG) - sx(wheelG));\n  const R = Math.max(30, Math.min(62, gap - wr - 10));\n  const spans = [[sx(armG) - R, sx(armG) + R], [sx(wheelG) - wr, sx(wheelG) + wr]];\n  gears.forEach(g => spans.push([sx(g) - g.t * K - 5, sx(g) + g.t * K + 5]));\n  const lo = Math.min(...spans.map(v => v[0])), hi = Math.max(...spans.map(v => v[1]));\n  const off = pad - lo, W = hi - lo + 2 * pad;\n  const rmax = Math.max(...gears.map(g => g.t * K));\n  const yF = 20 + R + 4 + (way ? 12 : 0);\n  const behindY = Math.max(yF + R, yF + wr + 28) + 22;\n  const yB = behindY + 10 + rmax + (way ? 16 : 0);\n  const H = yB + rmax + 40;\n  box.innerHTML = \'\';\n  const svg = mk(\'svg\', { viewBox: `0 0 ${W} ${H}`, class: \'toy-svg\', role: \'img\',\n    \'aria-label\': `the wheel on the ${wheelG.t}-tooth gear, the arm on the ${armG.t}-tooth gear` }, box);\n  const label = (x, y, text) => {\n    const t = mk(\'text\', { x, y, \'font-size\': 8, \'font-weight\': 700, fill: \'#8a6d1f\',\n      \'font-family\': \'Helvetica, Arial, sans-serif\', \'letter-spacing\': \'0.06em\' }, svg);\n    t.textContent = text;\n  };\n  label(pad, 12, \'THE FRONT\');\n  label(pad, behindY, \'BEHIND THE BOARD\');\n\n  const xd = sx(armG) + off, xw = sx(wheelG) + off;\n  mk(\'circle\', { cx: xd, cy: yF, r: R, fill: \'#fff6dc\', stroke: \'#e6cf8f\', \'stroke-width\': 3 }, svg);\n  const dotEls = [];\n  for (let k = 0; k < dots; k++) {\n    const [x, y] = at(R - 11, 180 + k * 360 / dots);\n    if (k === 0) {\n      dotEls.push(mk(\'circle\', { cx: xd + x, cy: yF + y, r: 9, fill: HOME,\n        stroke: \'#7a3b0c\', \'stroke-width\': 1.3, class: \'star\' }, svg));\n    } else {\n      dotEls.push(mk(\'circle\', { cx: xd + x, cy: yF + y, r: dots > 5 ? 5.5 : 7, fill: \'#fff\',\n        stroke: \'#222\', \'stroke-width\': 1.3 }, svg));\n    }\n  }\n  const armSpin = mk(\'g\', {}, mk(\'g\', { transform: `translate(${xd} ${yF})` }, svg));\n  const reach = data.short ? Math.max(18, R * 0.45) : R - 6;\n  if (!data.short) mk(\'circle\', { r: Math.min(24, R * 0.4), fill: \'#ffffff\', stroke: \'#b9b9b9\', \'stroke-width\': 2 }, armSpin);\n  mk(\'rect\', { x: -6, y: -14, width: 12, height: reach + 14, rx: 6,\n    fill: data.short ? \'#4ea8de\' : \'#1e66d0\', stroke: \'#0b3a80\', \'stroke-width\': 1.2 }, armSpin);\n  mk(\'circle\', { cx: 0, cy: reach - 2, r: 7, fill: \'#ffffff\', stroke: \'#0b3a80\', \'stroke-width\': 1.6 }, armSpin);\n\n  const wheelSpin = mk(\'g\', {}, mk(\'g\', { transform: `translate(${xw} ${yF})` }, svg));\n  mk(\'circle\', { r: wr, fill: \'#ffffff\', stroke: \'#9c9c9c\', \'stroke-width\': 3 }, wheelSpin);\n  mk(\'circle\', { r: wr - 9, fill: \'none\', stroke: \'#dddddd\', \'stroke-width\': 2 }, wheelSpin);\n  mk(\'circle\', { cx: 0, cy: 18, r: 10, fill: \'#1f7a43\', stroke: \'#0d3b1f\', \'stroke-width\': 1.6 }, wheelSpin);\n  mk(\'circle\', { r: 4, fill: \'#f2c94c\' }, wheelSpin);\n  const gemY = yF + wr + 16;\n  mk(\'circle\', { cx: xw, cy: gemY, r: 9, fill: HOME, stroke: \'#7a3b0c\', \'stroke-width\': 1.3 }, svg);\n  const wayOf = (g) => g.way === \'reverse\' ? OTHER : SAME;\n  if (way) {\n    turnArrow(svg, xw, yF, wr + 9, true, SAME);\n    turnArrow(svg, xd, yF, R + 8, armG.way !== \'reverse\', wayOf(armG));\n  }\n\n  // Back row, left to right as seen from the front. Each neighbour pair\n  // gets its teeth phased so a tooth sits in a gap.\n  const drawn = [];\n  let rightIsTooth = true;\n  gears.forEach((g, i) => {\n    const d = drawGear(svg, sx(g) + off, yB, g.t, {});\n    let ph;\n    if (i === 0) ph = phase(g.t, 90, true);\n    else ph = phase(g.t, 270, !rightIsTooth);\n    d.teeth.setAttribute(\'transform\', `rotate(${ph})`);\n    const step = 360 / g.t;\n    rightIsTooth = Math.abs((((90 - ph) % step) + step) % step) < 0.01 ||\n      Math.abs((((90 - ph) % step) + step) % step - step) < 0.01;\n    if (g.wheel || g.arm) {\n      const tag = mk(\'text\', { x: sx(g) + off, y: yB + g.t * K + 28, \'text-anchor\': \'middle\',\n        \'font-size\': 9, \'font-weight\': 800, fill: \'#5e60ce\', \'font-family\': \'Helvetica, Arial, sans-serif\' }, svg);\n      tag.textContent = g.wheel ? \'WHEEL\' : \'ARM\';\n    }\n    const cap = mk(\'text\', { x: sx(g) + off, y: yB + g.t * K + 16, \'text-anchor\': \'middle\',\n      \'font-size\': 9, fill: way ? wayOf(g) : \'#555\', \'font-weight\': way ? 800 : 400,\n      \'font-family\': \'Helvetica, Arial, sans-serif\' }, svg);\n    if (way) turnArrow(svg, sx(g) + off, yB, g.t * K + 2 * K + 8, g.way !== \'reverse\', wayOf(g));\n    drawn.push({ g, d, cap });\n  });\n\n  const caption = document.createElement(\'div\');\n  caption.className = \'toy-caption\';\n  caption.textContent = `The wheel is on the ${wheelG.t}-tooth gear. The arm is on the ${armG.t}-tooth gear.`;\n  const count = document.createElement(\'div\');\n  count.className = \'toy-count\';\n  box.append(caption, count);\n\n  const row = Math.abs(gears.indexOf(armG) - gears.indexOf(wheelG)) + 1;\n  const armWay = armG.way === \'reverse\' ? \'the other way\' : \'the same way\';\n  const angle = (g, turns) => turns * 360 * (g.num / g.den) * (g.way === \'reverse\' ? -1 : 1);\n  const toy = {\n    den: armG.den,\n    pose(turns) {\n      wheelSpin.setAttribute(\'transform\', `rotate(${turns * 360})`);\n      armSpin.setAttribute(\'transform\', `rotate(${angle(armG, turns)})`);\n      drawn.forEach(({ g, d }) => d.spin.setAttribute(\'transform\', `rotate(${angle(g, turns)})`));\n      if (way && turns > 0 && !box.classList.contains(\'moved\')) {\n        box.classList.add(\'moved\');\n        drawn.forEach(({ g, cap }) => {\n          cap.textContent = g.wheel ? \'clock way\' : (g.way === \'reverse\' ? \'other way\' : \'same way\');\n        });\n        count.innerHTML = `The arm goes <b style="color:${wayOf(armG)}">${armWay}</b>. ` +\n          `From the wheel to the arm is <b>${row}</b> gears: ${row % 2 ? \'odd\' : \'even\'}, so ${armWay}.`;\n      }\n    },\n    land(turns) {\n      if (way) return false;\n      count.innerHTML = roundsText(turns, armG.num, armG.den) +\n        ` <span style="color:#777">(${wheelG.t * turns} teeth pushed along the row)</span>`;\n      drawn.forEach(({ g, cap }) => { cap.textContent = turnsText(turns, g.num, g.den); });\n      const deg = ((angle(armG, turns) % 360) + 360) % 360, step = 360 / dots;\n      const k = Math.round(deg / step) % dots;\n      if (Math.abs(deg - Math.round(deg / step) * step) > 0.5) return false;\n      const dot = dotEls[k];\n      if (k === 0) {\n        if (turns > 0) { dot.classList.remove(\'home\'); void dot.getBBox(); dot.classList.add(\'home\'); return dot; }\n        return false;\n      }\n      dot.setAttribute(\'fill\', DOT_COLORS[k % DOT_COLORS.length]);\n      dot.classList.remove(\'lit\'); void dot.getBBox(); dot.classList.add(\'lit\');\n      return false;\n    },\n    reset() {\n      dotEls.forEach((d, k) => { if (k) d.setAttribute(\'fill\', \'#fff\'); d.classList.remove(\'lit\', \'home\'); });\n      box.classList.remove(\'moved\');\n      drawn.forEach(({ cap }) => { cap.textContent = way ? \'\' : \'0\'; });\n      toy.pose(0);\n      count.innerHTML = way ? \'Turn the wheel the way a clock goes. Watch which way each gear goes.\'\n        : \'Turn the wheel and watch the arm.\';\n    },\n  };\n  toy.reset();\n  return toy;\n}\n\nfunction buildFit(box) {\n  const a = +box.dataset.a, b = +box.dataset.b, ra = a * K, rb = b * K, stud = 16 * K;\n  const need = (a + b) / 16, holes = 6, pad = 20;\n  const W = pad * 2 + ra + stud * 4 + rb + 10, H = 2 * Math.max(ra, rb) + 70, cy = Math.max(ra, rb) + 18;\n  box.innerHTML = \'\';\n  const svg = mk(\'svg\', { viewBox: `0 0 ${W} ${H}`, class: \'toy-svg\', role: \'img\',\n    \'aria-label\': `${a} teeth next to ${b} teeth` }, box);\n  const x0 = pad + ra;\n  mk(\'rect\', { x: pad / 2, y: cy - 12, width: W - pad, height: 24, rx: 8, fill: \'#f2c94c\', stroke: \'#c9a227\' }, svg);\n  for (let k = -1; k < holes; k++) mk(\'circle\', { cx: x0 + k * stud, cy, r: 6, fill: \'#fff6dc\', stroke: \'#b08c1a\' }, svg);\n  const ga = drawGear(svg, x0, cy, a, {});\n  ga.teeth.setAttribute(\'transform\', `rotate(${phase(a, 90, true)})`);\n  const gb = drawGear(svg, x0 + 2 * stud, cy, b, {});\n  gb.teeth.setAttribute(\'transform\', `rotate(${phase(b, 270, false)})`);\n  gb.g.style.transition = \'transform .6s ease\';\n  const verdict = document.createElement(\'div\');\n  verdict.className = \'toy-verdict\';\n  const cap = document.createElement(\'div\');\n  cap.className = \'toy-caption\';\n  cap.textContent = `${a} teeth and ${b} teeth. Which holes work?`;\n  const row = document.createElement(\'div\');\n  row.className = \'fit-controls\';\n  const pick = (s) => {\n    gb.g.style.transform = `translate(${x0 + s * stud}px, ${cy}px)`;\n    gb.spin.classList.remove(\'jam\');\n    row.querySelectorAll(\'.fitpick\').forEach(btn => btn.classList.toggle(\'on\', +btn.dataset.s === s));\n    setTimeout(() => {\n      if (s * 16 < a + b) { verdict.className = \'toy-verdict jam\'; verdict.textContent = \'Jam! The teeth crash.\'; void gb.spin.getBBox(); gb.spin.classList.add(\'jam\'); }\n      else if (s * 16 > a + b) { verdict.className = \'toy-verdict miss\'; verdict.textContent = \'Miss! They do not touch.\'; }\n      else { verdict.className = \'toy-verdict fit\'; verdict.textContent = \'They fit!\'; }\n    }, 620);\n  };\n  for (let s = 1; s <= 4; s++) {\n    const btn = document.createElement(\'button\');\n    btn.type = \'button\'; btn.className = \'go fitpick\'; btn.dataset.s = s;\n    btn.textContent = s === 1 ? \'1 hole\' : `${s} holes`;\n    btn.addEventListener(\'click\', () => pick(s));\n    row.append(btn);\n  }\n  box.append(cap, verdict, row);\n  pick(Number.isInteger(need) ? need - 1 : Math.floor(need));\n  return null;\n}\n\nfunction confettiAt(el) {\n  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;\n  for (let k = 0; k < 22; k++) {\n    const c = document.createElement(\'span\');\n    c.className = \'confetti\';\n    const ang = Math.random() * Math.PI * 2, dist = 60 + Math.random() * 120;\n    c.style.left = cx + \'px\'; c.style.top = cy + \'px\';\n    c.style.background = DOT_COLORS[k % DOT_COLORS.length];\n    c.style.setProperty(\'--dx\', Math.cos(ang) * dist + \'px\');\n    c.style.setProperty(\'--dy\', Math.sin(ang) * dist - 40 + \'px\');\n    document.body.appendChild(c);\n    setTimeout(() => c.remove(), 1300);\n  }\n}\n\nfunction lcm(a, b) { const g = (x, y) => y ? g(y, x % y) : x; return a / g(a, b) * b; }\n\nfunction setupAnswer(page) {\n  if (page._ready) return;\n  page._ready = true;\n  page._turns = 0;\n  page._toys = [];\n  page.querySelectorAll(\'.toy\').forEach(box => {\n    const kind = box.dataset.kind;\n    const toy = kind === \'fit\' ? buildFit(box) : kind === \'machine\' ? buildMachine(box) : buildRatio(box);\n    if (toy) page._toys.push(toy);\n  });\n  const ctl = page.querySelector(\'.toy-controls\');\n  if (!ctl) return;\n  const turnsEl = ctl.querySelector(\'.turns b\');\n  const nudge = +(ctl.dataset.step || 1);\n  const btns = [...ctl.querySelectorAll(\'button\')];\n  const period = page._toys.reduce((m, t) => lcm(m, t.den), 1);\n  const run = (target) => {\n    const start = page._turns, span = target - start;\n    if (span <= 0) return;\n    const per = Math.max(180, Math.min(1000, 7000 / span)), total = span < 1 ? 1400 : per * span;\n    let shown = Math.floor(start), t0 = null;\n    btns.forEach(b => b.disabled = true);\n    const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;\n    const frame = (now) => {\n      if (t0 === null) t0 = now;\n      const t = Math.min(1, (now - t0) / total), cur = start + span * ease(t);\n      page._toys.forEach(toy => toy.pose(cur));\n      while (shown < Math.floor(cur + 1e-9)) {\n        shown += 1;\n        if (turnsEl) turnsEl.textContent = shown;\n        page._toys.forEach(toy => { const star = toy.land(shown); if (star) confettiAt(star); });\n      }\n      if (t < 1) requestAnimationFrame(frame);\n      else { page._turns = target; btns.forEach(b => b.disabled = false); }\n    };\n    requestAnimationFrame(frame);\n  };\n  ctl.querySelector(\'.once\').addEventListener(\'click\', () => run(page._turns + nudge));\n  const home = ctl.querySelector(\'.home\');\n  if (home) home.addEventListener(\'click\', () => run((Math.floor(page._turns / period) + 1) * period));\n  ctl.querySelector(\'.reset\').addEventListener(\'click\', () => {\n    page._turns = 0; if (turnsEl) turnsEl.textContent = \'0\'; page._toys.forEach(toy => toy.reset());\n  });\n}\n\nfunction showGuess(page) {\n  const out = page.querySelector(\'.your-guess\');\n  if (!out) return;\n  // Keyed by rung, not card number, so reordering the cards cannot show\n  // one card\'s guess on another card\'s answer.\n  const g = sessionStorage.getItem(\'guess-\' + out.dataset.key);\n  out.textContent = !g ? \'\' : (g === \'said it\' ? \'You said your answer out loud. Now check it!\'\n    : `You guessed: ${g}. Turn the wheel and see!`);\n}\n\ndocument.querySelectorAll(\'.guess\').forEach(panel => {\n  const said = panel.querySelector(\'.guess-said\');\n  panel.querySelectorAll(\'.chip\').forEach(chip => chip.addEventListener(\'click\', () => {\n    panel.querySelectorAll(\'.chip\').forEach(c => c.classList.remove(\'picked\'));\n    void chip.offsetWidth;\n    chip.classList.add(\'picked\');\n    sessionStorage.setItem(\'guess-\' + panel.dataset.key, chip.dataset.guess);\n    said.textContent = chip.dataset.guess === \'said it\' ? \'Great! Now tap See the answer.\'\n      : `You picked ${chip.dataset.guess}. Tap See the answer!`;\n  }));\n});\n'
+TOY_JS = '\nconst SVGNS = \'http://www.w3.org/2000/svg\';\nconst DOT_COLORS = [\'#e63946\', \'#f4a261\', \'#e9c46a\', \'#57cc99\', \'#2a9d8f\', \'#4ea8de\', \'#5e60ce\', \'#c77dff\', \'#f28ab2\'];\nconst GEAR_FILL = { 12: \'#2b2b2b\', 20: \'#d4a76a\', 28: \'#a3a8ad\', 36: \'#2b2b2b\' };\nconst K = 1.6;  // drawing pixels per tooth of pitch radius (1.25 LDU per tooth)\n\nfunction mk(tag, attrs, parent) {\n  const e = document.createElementNS(SVGNS, tag);\n  for (const k in attrs) e.setAttribute(k, attrs[k]);\n  if (parent) parent.appendChild(e);\n  return e;\n}\nfunction at(r, deg) {  // clockwise from the top\n  const a = deg * Math.PI / 180;\n  return [r * Math.sin(a), -r * Math.cos(a)];\n}\nfunction gearPath(teeth, r) {\n  const ro = r + 2 * K, ri = r - 2.4 * K, step = 360 / teeth;\n  let out = \'\';\n  for (let i = 0; i < teeth; i++) {\n    const c = i * step;\n    for (const [rr, dd] of [[ri, -0.32], [ro, -0.14], [ro, 0.14], [ri, 0.32]]) {\n      const [x, y] = at(rr, c + dd * step);\n      out += (out ? \'L\' : \'M\') + x.toFixed(2) + \',\' + y.toFixed(2);\n    }\n  }\n  return out + \'Z\';\n}\nfunction drawGear(svg, cx, cy, teeth, opts) {\n  const r = teeth * K;\n  const g = mk(\'g\', { transform: `translate(${cx} ${cy})`, class: opts.cls || \'\' }, svg);\n  const spin = mk(\'g\', {}, g);\n  const teethG = mk(\'g\', {}, spin);\n  mk(\'path\', { d: gearPath(teeth, r), fill: opts.fill || GEAR_FILL[teeth] || \'#666\',\n    stroke: \'#111\', \'stroke-width\': 1 }, teethG);\n  mk(\'circle\', { r: r * 0.62, fill: \'none\', stroke: \'rgba(255,255,255,.28)\', \'stroke-width\': 2 }, teethG);\n  // The red marker sits at the bottom, in the spinning group but not the\n  // tooth-phase group, so it lines up exactly with the knob (small gear) and\n  // the arm (big gear): both start pointing down at their homes.\n  const [mx, my] = at(r - 2.4 * K - 4, 180);\n  mk(\'circle\', { cx: mx, cy: my, r: Math.max(3, r * 0.08), fill: \'#e63946\' }, spin);\n  if (opts.label !== false) {\n    const t = mk(\'text\', { x: 0, y: Math.max(5, r * 0.15), \'text-anchor\': \'middle\',\n      \'font-size\': Math.max(12, r * 0.42), \'font-weight\': 800,\n      fill: teeth === 20 ? \'#3b2a12\' : \'#fff\', \'font-family\': \'Helvetica, Arial, sans-serif\' }, g);\n    t.textContent = teeth;\n  }\n  return { g, spin, teeth: teethG, r };\n}\nconst SAME = \'#2a9d8f\', OTHER = \'#9b5de5\';\nconst HOME = \'#fe8a18\';  // the orange round tiles on the real board\nfunction turnArrow(parent, cx, cy, r, cw, color) {\n  // An arc over the top of a part, its head pointing the way the part turns.\n  const a0 = cw ? -35 : 35, a1 = -a0;\n  const [x0, y0] = at(r, a0), [x1, y1] = at(r, a1);\n  const g = mk(\'g\', { class: \'turn-arrow\', transform: `translate(${cx} ${cy})` }, parent);\n  mk(\'path\', { d: `M${x0},${y0} A${r},${r} 0 0 ${cw ? 1 : 0} ${x1},${y1}`, fill: \'none\',\n    stroke: color, \'stroke-width\': 4, \'stroke-linecap\': \'round\' }, g);\n  const t = a1 * Math.PI / 180, s = cw ? 1 : -1;\n  const tx = s * Math.cos(t), ty = s * Math.sin(t), nx = Math.sin(t), ny = -Math.cos(t);\n  const pts = [[x1 + tx * 9, y1 + ty * 9], [x1 + nx * 7, y1 + ny * 7], [x1 - nx * 7, y1 - ny * 7]];\n  mk(\'polygon\', { points: pts.map(p => p.map(v => v.toFixed(2)).join(\',\')).join(\' \'), fill: color }, g);\n  return g;\n}\nfunction phase(teeth, contactDeg, toothThere) {\n  const step = 360 / teeth;\n  const base = ((contactDeg % step) + step) % step;\n  return toothThere ? base : base - step / 2;\n}\nfunction fracText(n, d) {\n  const g = (a, b) => b ? g(b, a % b) : a;\n  const k = g(n, d);\n  return `${n / k}/${d / k}`;\n}\nfunction roundsText(turns, num, den, who) {\n  who = who || \'The arm\';\n  const whole = Math.floor(turns * num / den), rem = (turns * num) % den;\n  if (!rem) return whole === 1 ? `${who} went round <b>1</b> time.` : `${who} went round <b>${whole}</b> times.`;\n  if (!whole) return `${who} went <b>${fracText(rem, den)}</b> of the way round.`;\n  return `${who} went round <b>${whole}</b> and <b>${fracText(rem, den)}</b> times.`;\n}\n\nfunction buildRatio(box) {\n  const a = +box.dataset.a, b = +box.dataset.b, num = +box.dataset.num, den = +box.dataset.den;\n  const same = box.dataset.way === \'same\', dots = +box.dataset.dots || den;\n  // Top row is the front of the clock: the wheel and its knob, the red gem,\n  // and the clock face with the arm. Bottom row is behind the board, drawn\n  // as if you could see through it, so every part turns the way it does\n  // from the front.\n  const R = 62, hub = 24, wr = 34, pad = 16, gap = 46;\n  const ra = a * K, rb = b * K, ti = 16, ri = ti * K;\n  const frontW = pad + 2 * wr + gap + 2 * R + pad;\n  const backW = pad + 2 * ra + (same ? 2 * ri : 0) + 2 * rb + pad;\n  const W = Math.max(frontW, backW) + 8;\n  const yF = 18 + R + 6, yB = yF + R + 34 + Math.max(rb, ra) + 4;\n  const H = yB + Math.max(rb, ra) + 14;\n  box.innerHTML = \'\';\n  const svg = mk(\'svg\', { viewBox: `0 0 ${W} ${H}`, class: \'toy-svg\', role: \'img\',\n    \'aria-label\': `${a} teeth turning ${b} teeth` }, box);\n  const label = (x, y, text) => {\n    const t = mk(\'text\', { x, y, \'font-size\': 8, \'font-weight\': 700, fill: \'#8a6d1f\',\n      \'font-family\': \'Helvetica, Arial, sans-serif\', \'letter-spacing\': \'0.06em\' }, svg);\n    t.textContent = text;\n  };\n  label(pad, 14, \'THE FRONT\');\n  label(pad, yF + R + 26, \'BEHIND THE BOARD\');\n\n  const xw = (W - frontW) / 2 + pad + wr, xd = xw + wr + gap + R;\n  mk(\'circle\', { cx: xd, cy: yF, r: R, fill: \'#fff6dc\', stroke: \'#e6cf8f\', \'stroke-width\': 3 }, svg);\n  const dotEls = [];\n  for (let k = 0; k < dots; k++) {\n    const [x, y] = at(R - 11, 180 + k * 360 / dots);\n    if (k === 0) {\n      dotEls.push(mk(\'circle\', { cx: xd + x, cy: yF + y, r: 9, fill: HOME,\n        stroke: \'#7a3b0c\', \'stroke-width\': 1.3, class: \'star\' }, svg));\n    } else {\n      dotEls.push(mk(\'circle\', { cx: xd + x, cy: yF + y, r: dots > 5 ? 5.5 : 7, fill: \'#fff\',\n        stroke: \'#222\', \'stroke-width\': 1.3 }, svg));\n    }\n  }\n  const arm = mk(\'g\', { transform: `translate(${xd} ${yF})` }, svg);\n  const armSpin = mk(\'g\', {}, arm);\n  mk(\'circle\', { r: hub, fill: \'#ffffff\', stroke: \'#b9b9b9\', \'stroke-width\': 2 }, armSpin);\n  mk(\'rect\', { x: -6, y: -18, width: 12, height: R - 6 + 18, rx: 6, fill: \'#1e66d0\',\n    stroke: \'#0b3a80\', \'stroke-width\': 1.2 }, armSpin);\n  mk(\'circle\', { cx: 0, cy: R - 8, r: 7, fill: \'#ffffff\', stroke: \'#0b3a80\', \'stroke-width\': 1.6 }, armSpin);\n\n  const wheel = mk(\'g\', { transform: `translate(${xw} ${yF})` }, svg);\n  const wheelSpin = mk(\'g\', {}, wheel);\n  mk(\'circle\', { r: wr, fill: \'#ffffff\', stroke: \'#9c9c9c\', \'stroke-width\': 3 }, wheelSpin);\n  mk(\'circle\', { r: wr - 9, fill: \'none\', stroke: \'#dddddd\', \'stroke-width\': 2 }, wheelSpin);\n  mk(\'circle\', { cx: 0, cy: 18, r: 10, fill: \'#1f7a43\', stroke: \'#0d3b1f\', \'stroke-width\': 1.6 }, wheelSpin);\n  mk(\'circle\', { r: 4, fill: \'#f2c94c\' }, wheelSpin);\n  const gy = yF + wr + 16;\n  mk(\'circle\', { cx: xw, cy: gy, r: 9, fill: HOME, stroke: \'#7a3b0c\', \'stroke-width\': 1.3 }, svg);\n\n  const x0 = (W - backW) / 2 + pad;\n  const xa = x0 + ra, xi = same ? xa + ra + ri : 0, xb = (same ? xi + ri : xa + ra) + rb;\n  const drv = drawGear(svg, xa, yB, a, {});\n  const idl = same ? drawGear(svg, xi, yB, ti, { fill: \'#d7dbe0\', label: false }) : null;\n  const drn = drawGear(svg, xb, yB, b, {});\n\n  const cap = document.createElement(\'div\');\n  cap.className = \'toy-caption\';\n  cap.innerHTML = `The ${a}-tooth gear turns the ${b}-tooth gear` + (same ? \', with a helper gear in between\' : \'\') + \'.\';\n  const count = document.createElement(\'div\');\n  count.className = \'toy-count\';\n  box.append(cap, count);\n\n  const pa = phase(a, 90, true);\n  let pi = 0, pb;\n  if (same) {\n    pi = phase(ti, 270, false);\n    const step = 360 / ti, rightIsTooth = Math.abs((((90 - pi) % step) + step) % step) < 0.01;\n    pb = phase(b, 270, !rightIsTooth);\n  } else {\n    pb = phase(b, 270, false);\n  }\n  drv.teeth.setAttribute(\'transform\', `rotate(${pa})`);\n  if (idl) idl.teeth.setAttribute(\'transform\', `rotate(${pi})`);\n  drn.teeth.setAttribute(\'transform\', `rotate(${pb})`);\n  const armAt = (turns) => turns * 360 * (a / b) * (same ? 1 : -1);\n  const toy = {\n    den,\n    pose(turns) {\n      wheelSpin.setAttribute(\'transform\', `rotate(${turns * 360})`);\n      drv.spin.setAttribute(\'transform\', `rotate(${turns * 360})`);\n      if (idl) idl.spin.setAttribute(\'transform\', `rotate(${-turns * 360 * a / ti})`);\n      drn.spin.setAttribute(\'transform\', `rotate(${armAt(turns)})`);\n      armSpin.setAttribute(\'transform\', `rotate(${armAt(turns)})`);\n    },\n    land(turns) {\n      count.innerHTML = roundsText(turns, num, den) + ` <span style="color:#777">(${a * turns} teeth pushed)</span>`;\n      const deg = ((armAt(turns) % 360) + 360) % 360, step = 360 / dots;\n      const k = Math.round(deg / step) % dots;\n      if (Math.abs(deg - Math.round(deg / step) * step) > 0.5) return false;\n      const dot = dotEls[k];\n      if (k === 0) {\n        if (turns > 0) {\n          dot.classList.remove(\'home\'); void dot.getBBox(); dot.classList.add(\'home\');\n          return dot;\n        }\n        return false;\n      }\n      dot.setAttribute(\'fill\', DOT_COLORS[k % DOT_COLORS.length]);\n      dot.classList.remove(\'lit\'); void dot.getBBox(); dot.classList.add(\'lit\');\n      return false;\n    },\n    reset() {\n      dotEls.forEach((d, k) => { if (k) d.setAttribute(\'fill\', \'#fff\'); d.classList.remove(\'lit\', \'home\'); });\n      toy.pose(0);\n      count.innerHTML = \'Turn the wheel and watch the arm.\';\n    },\n  };\n  toy.reset();\n  return toy;\n}\n\n\nfunction turnsText(turns, num, den) {\n  const tot = turns * num, whole = Math.floor(tot / den), rem = tot % den;\n  if (!tot) return \'0\';\n  if (!rem) return whole === 1 ? \'1 turn\' : `${whole} turns`;\n  if (!whole) return `${fracText(rem, den)} turn`;\n  return `${whole} and ${fracText(rem, den)} turns`;\n}\n\nfunction buildMachine(box) {\n  // The real gear train from the solution model, seen from the front: the\n  // front row is the wheel and a clock face per hand where they really\n  // sit; behind the board is every gear, drawn as if you could see through\n  // it. Gears stacked on one axle sit in a second row, joined to their\n  // partner by a dashed axle. How far each gear turns comes from the checker.\n  // A "which way" card draws arrows instead of turn counts, and its faces\n  // have only the home dot: thirds or "1/3 turn" would answer the next card.\n  const data = JSON.parse(box.dataset.machine);\n  const gears = data.gears, way = box.dataset.mode === \'way\';\n  const dotsAttr = +box.dataset.dots || 0;\n  const s = K / 1.25;\n  const wheelG = gears.find(g => g.wheel);\n  const hands = gears.filter(g => g.arm).sort((a, b) => a.arm - b.arm);\n  const sx = (g) => -g.x * s;\n  const wr = 26, pad = 18;  // the crank and its knob reach about 26 from the axle\n  const fronts = [{ x: sx(wheelG), face: false }, ...hands.map(h => ({ x: sx(h), face: true }))]\n    .sort((a, b) => a.x - b.x);\n  let R = 62;\n  for (let k = 1; k < fronts.length; k++) {\n    const d = fronts[k].x - fronts[k - 1].x;\n    R = Math.min(R, fronts[k].face && fronts[k - 1].face ? d / 2 - 4 : d - wr - 10);\n  }\n  R = Math.max(26, R);\n  const spans = fronts.map(f => [f.x - (f.face ? R : wr), f.x + (f.face ? R : wr)]);\n  gears.forEach(g => spans.push([sx(g) - g.t * K - 5, sx(g) + g.t * K + 5]));\n  const lo = Math.min(...spans.map(v => v[0])), hi = Math.max(...spans.map(v => v[1]));\n  const off = pad - lo, W = hi - lo + 2 * pad;\n  const yF = 20 + R + 4 + (way ? 12 : 0);\n  const behindY = Math.max(yF + R, yF + wr + 28) + 22;\n  // One row per layer of gears, the layer nearest the board first.\n  const zs = [...new Set(gears.map(g => g.z))].sort((a, b) => b - a);\n  const rowY = {};\n  let y = behindY + 10;\n  zs.forEach(z => {\n    const r = Math.max(...gears.filter(g => g.z === z).map(g => g.t * K));\n    y += (way ? 16 : 0) + r;\n    rowY[z] = y;\n    y += r + 40;\n  });\n  const H = y;\n  box.innerHTML = \'\';\n  const svg = mk(\'svg\', { viewBox: `0 0 ${W} ${H}`, class: \'toy-svg\', role: \'img\',\n    \'aria-label\': `the knob on the ${wheelG.t}-tooth gear, ` +\n      hands.map(h => `the ${h.role} on a ${h.t}-tooth gear`).join(\', \') }, box);\n  const label = (x, ly, text) => {\n    const t = mk(\'text\', { x, y: ly, \'font-size\': 8, \'font-weight\': 700, fill: \'#8a6d1f\',\n      \'font-family\': \'Helvetica, Arial, sans-serif\', \'letter-spacing\': \'0.06em\' }, svg);\n    t.textContent = text;\n  };\n  label(pad, 12, \'THE FRONT\');\n  label(pad, behindY, \'BEHIND THE BOARD\');\n\n  const wayOf = (g) => g.way === \'reverse\' ? OTHER : SAME;\n  const faces = hands.map(h => {\n    const xd = sx(h) + off, dots = dotsAttr || h.den;\n    mk(\'circle\', { cx: xd, cy: yF, r: R, fill: \'#fff6dc\', stroke: \'#e6cf8f\', \'stroke-width\': 3 }, svg);\n    const dotEls = [];\n    for (let k = 0; k < dots; k++) {\n      const [dx, dy] = at(R - 11, 180 + k * 360 / dots);\n      if (k === 0) {\n        dotEls.push(mk(\'circle\', { cx: xd + dx, cy: yF + dy, r: 9, fill: HOME,\n          stroke: \'#7a3b0c\', \'stroke-width\': 1.3, class: \'star\' }, svg));\n      } else {\n        dotEls.push(mk(\'circle\', { cx: xd + dx, cy: yF + dy, r: dots > 5 ? 5.5 : 7, fill: \'#fff\',\n          stroke: \'#222\', \'stroke-width\': 1.3 }, svg));\n      }\n    }\n    const armSpin = mk(\'g\', {}, mk(\'g\', { transform: `translate(${xd} ${yF})` }, svg));\n    const reach = h.short ? Math.max(18, R * 0.55) : R - 6;\n    if (!h.short) mk(\'circle\', { r: Math.min(24, R * 0.4), fill: \'#ffffff\', stroke: \'#b9b9b9\', \'stroke-width\': 2 }, armSpin);\n    mk(\'rect\', { x: -6, y: -14, width: 12, height: reach + 14, rx: 6,\n      fill: h.short ? \'#4ea8de\' : \'#1e66d0\', stroke: \'#0b3a80\', \'stroke-width\': 1.2 }, armSpin);\n    mk(\'circle\', { cx: 0, cy: reach - 2, r: 7, fill: \'#ffffff\', stroke: \'#0b3a80\', \'stroke-width\': 1.6 }, armSpin);\n    if (hands.length > 1) {\n      const t = mk(\'text\', { x: xd, y: yF - R - 6, \'text-anchor\': \'middle\', \'font-size\': 9,\n        \'font-weight\': 800, fill: \'#5e60ce\', \'font-family\': \'Helvetica, Arial, sans-serif\' }, svg);\n      t.textContent = h.role.toUpperCase();\n    }\n    if (way) turnArrow(svg, xd, yF, R + 8, h.way !== \'reverse\', wayOf(h));\n    return { h, armSpin, dotEls, dots };\n  });\n\n  // The crank: the azure 1x2 on the end of the knob\'s axle, the green\n  // knob on its round hole, pointing down at its home dot.\n  const xw = sx(wheelG) + off;\n  const wheelSpin = mk(\'g\', {}, mk(\'g\', { transform: `translate(${xw} ${yF})` }, svg));\n  mk(\'rect\', { x: -9, y: -9, width: 18, height: 36, rx: 9, fill: \'#4ea8de\',\n    stroke: \'#0b3a80\', \'stroke-width\': 1.4 }, wheelSpin);\n  mk(\'circle\', { r: 4.5, fill: \'#f2c94c\', stroke: \'#8a6d1f\', \'stroke-width\': 1 }, wheelSpin);\n  mk(\'circle\', { cx: 0, cy: 18, r: 11, fill: \'#1f7a43\', stroke: \'#0d3b1f\', \'stroke-width\': 1.6 }, wheelSpin);\n  mk(\'circle\', { cx: xw, cy: yF + wr + 16, r: 9, fill: HOME, stroke: \'#7a3b0c\', \'stroke-width\': 1.3 }, svg);\n  if (way) turnArrow(svg, xw, yF, wr + 2, true, SAME);\n\n  // Axles that carry a gear in more than one row: a dashed line between.\n  const byX = {};\n  gears.forEach(g => { (byX[g.x] = byX[g.x] || []).push(g); });\n  Object.values(byX).forEach(list => {\n    if (list.length < 2) return;\n    const ys = list.map(g => rowY[g.z]);\n    mk(\'line\', { x1: sx(list[0]) + off, x2: sx(list[0]) + off, y1: Math.min(...ys), y2: Math.max(...ys),\n      stroke: \'#8a8a8a\', \'stroke-width\': 4, \'stroke-dasharray\': \'5 4\' }, svg);\n  });\n\n  // Each row, left to right as seen from the front. Each neighbour pair\n  // gets its teeth phased so a tooth sits in a gap.\n  const drawn = [];\n  zs.forEach(z => {\n    const layer = gears.filter(g => g.z === z).sort((a, b) => sx(a) - sx(b));\n    const yB = rowY[z];\n    let rightIsTooth = true;\n    layer.forEach((g, i) => {\n      const d = drawGear(svg, sx(g) + off, yB, g.t, {});\n      const ph = i === 0 ? phase(g.t, 90, true) : phase(g.t, 270, !rightIsTooth);\n      d.teeth.setAttribute(\'transform\', `rotate(${ph})`);\n      const step = 360 / g.t;\n      rightIsTooth = Math.abs((((90 - ph) % step) + step) % step) < 0.01 ||\n        Math.abs((((90 - ph) % step) + step) % step - step) < 0.01;\n      if (g.role) {\n        const tag = mk(\'text\', { x: sx(g) + off, y: yB + g.t * K + 28, \'text-anchor\': \'middle\',\n          \'font-size\': 9, \'font-weight\': 800, fill: \'#5e60ce\', \'font-family\': \'Helvetica, Arial, sans-serif\' }, svg);\n        tag.textContent = g.role.toUpperCase();\n      }\n      const cap = mk(\'text\', { x: sx(g) + off, y: yB + g.t * K + 16, \'text-anchor\': \'middle\',\n        \'font-size\': 9, fill: way ? wayOf(g) : \'#555\', \'font-weight\': way ? 800 : 400,\n        \'font-family\': \'Helvetica, Arial, sans-serif\' }, svg);\n      if (way) turnArrow(svg, sx(g) + off, yB, g.t * K + 2 * K + 8, g.way !== \'reverse\', wayOf(g));\n      drawn.push({ g, d, cap });\n    });\n  });\n\n  const caption = document.createElement(\'div\');\n  caption.className = \'toy-caption\';\n  caption.textContent = `The knob turns the ${wheelG.t}-tooth gear. ` +\n    hands.map(h => `The ${h.role} is on ${hands.length > 1 ? \'a\' : \'the\'} ${h.t}-tooth gear.`).join(\' \');\n  const count = document.createElement(\'div\');\n  count.className = \'toy-count\';\n  box.append(caption, count);\n\n  const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);\n  const wayWord = (g) => g.way === \'reverse\' ? \'the other way\' : \'the same way\';\n  const angle = (g, turns) => turns * 360 * (g.num / g.den) * (g.way === \'reverse\' ? -1 : 1);\n  const toy = {\n    den: hands.reduce((m, h) => lcm(m, h.den), 1),\n    pose(turns) {\n      wheelSpin.setAttribute(\'transform\', `rotate(${turns * 360})`);\n      faces.forEach(f => f.armSpin.setAttribute(\'transform\', `rotate(${angle(f.h, turns)})`));\n      drawn.forEach(({ g, d }) => d.spin.setAttribute(\'transform\', `rotate(${angle(g, turns)})`));\n      if (way && turns > 0 && !box.classList.contains(\'moved\')) {\n        box.classList.add(\'moved\');\n        drawn.forEach(({ g, cap }) => {\n          cap.textContent = g.wheel ? \'clock way\' : (g.way === \'reverse\' ? \'other way\' : \'same way\');\n        });\n        count.innerHTML = hands.map(h => {\n          const n = h.pushes, word = n === 1 ? \'push\' : \'pushes\';\n          return `${cap1(\'the \' + h.role)} goes <b style="color:${wayOf(h)}">${wayWord(h)}</b>. ` +\n            `<b>${n}</b> ${word} from the knob: ${n % 2 ? \'odd\' : \'even\'}, so ${wayWord(h)}.`;\n        }).join(\'<br>\');\n      }\n    },\n    land(turns) {\n      if (way) return false;\n      count.innerHTML = hands.map(h => roundsText(turns, h.num, h.den, cap1(\'the \' + h.role))).join(\'<br>\') +\n        (hands.length === 1 ? ` <span style="color:#777">(${wheelG.t * turns} teeth pushed along the row)</span>` : \'\');\n      drawn.forEach(({ g, cap }) => { cap.textContent = turnsText(turns, g.num, g.den); });\n      let star = false;\n      faces.forEach(f => {\n        const deg = ((angle(f.h, turns) % 360) + 360) % 360, step = 360 / f.dots;\n        const k = Math.round(deg / step) % f.dots;\n        if (Math.abs(deg - Math.round(deg / step) * step) > 0.5) return;\n        const dot = f.dotEls[k];\n        if (k === 0) {\n          if (turns > 0) { dot.classList.remove(\'home\'); void dot.getBBox(); dot.classList.add(\'home\'); star = star || dot; }\n          return;\n        }\n        dot.setAttribute(\'fill\', DOT_COLORS[k % DOT_COLORS.length]);\n        dot.classList.remove(\'lit\'); void dot.getBBox(); dot.classList.add(\'lit\');\n      });\n      return star;\n    },\n    reset() {\n      faces.forEach(f => f.dotEls.forEach((d, k) => { if (k) d.setAttribute(\'fill\', \'#fff\'); d.classList.remove(\'lit\', \'home\'); }));\n      box.classList.remove(\'moved\');\n      drawn.forEach(({ cap }) => { cap.textContent = way ? \'\' : \'0\'; });\n      toy.pose(0);\n      count.innerHTML = way ? \'Turn the knob the way a clock goes. Watch which way each gear goes.\'\n        : (hands.length > 1 ? \'Turn the knob and watch both hands.\' : \'Turn the knob and watch the arm.\');\n    },\n  };\n  toy.reset();\n  return toy;\n}\n\nfunction buildFit(box) {\n  const a = +box.dataset.a, b = +box.dataset.b, ra = a * K, rb = b * K, stud = 16 * K;\n  const need = (a + b) / 16, holes = 6, pad = 20;\n  const W = pad * 2 + ra + stud * 4 + rb + 10, H = 2 * Math.max(ra, rb) + 70, cy = Math.max(ra, rb) + 18;\n  box.innerHTML = \'\';\n  const svg = mk(\'svg\', { viewBox: `0 0 ${W} ${H}`, class: \'toy-svg\', role: \'img\',\n    \'aria-label\': `${a} teeth next to ${b} teeth` }, box);\n  const x0 = pad + ra;\n  mk(\'rect\', { x: pad / 2, y: cy - 12, width: W - pad, height: 24, rx: 8, fill: \'#f2c94c\', stroke: \'#c9a227\' }, svg);\n  for (let k = -1; k < holes; k++) mk(\'circle\', { cx: x0 + k * stud, cy, r: 6, fill: \'#fff6dc\', stroke: \'#b08c1a\' }, svg);\n  const ga = drawGear(svg, x0, cy, a, {});\n  ga.teeth.setAttribute(\'transform\', `rotate(${phase(a, 90, true)})`);\n  const gb = drawGear(svg, x0 + 2 * stud, cy, b, {});\n  gb.teeth.setAttribute(\'transform\', `rotate(${phase(b, 270, false)})`);\n  gb.g.style.transition = \'transform .6s ease\';\n  const verdict = document.createElement(\'div\');\n  verdict.className = \'toy-verdict\';\n  const cap = document.createElement(\'div\');\n  cap.className = \'toy-caption\';\n  cap.textContent = `${a} teeth and ${b} teeth. Which holes work?`;\n  const row = document.createElement(\'div\');\n  row.className = \'fit-controls\';\n  const pick = (s) => {\n    gb.g.style.transform = `translate(${x0 + s * stud}px, ${cy}px)`;\n    gb.spin.classList.remove(\'jam\');\n    row.querySelectorAll(\'.fitpick\').forEach(btn => btn.classList.toggle(\'on\', +btn.dataset.s === s));\n    setTimeout(() => {\n      if (s * 16 < a + b) { verdict.className = \'toy-verdict jam\'; verdict.textContent = \'Jam! The teeth crash.\'; void gb.spin.getBBox(); gb.spin.classList.add(\'jam\'); }\n      else if (s * 16 > a + b) { verdict.className = \'toy-verdict miss\'; verdict.textContent = \'Miss! They do not touch.\'; }\n      else { verdict.className = \'toy-verdict fit\'; verdict.textContent = \'They fit!\'; }\n    }, 620);\n  };\n  for (let s = 1; s <= 4; s++) {\n    const btn = document.createElement(\'button\');\n    btn.type = \'button\'; btn.className = \'go fitpick\'; btn.dataset.s = s;\n    btn.textContent = s === 1 ? \'1 hole\' : `${s} holes`;\n    btn.addEventListener(\'click\', () => pick(s));\n    row.append(btn);\n  }\n  box.append(cap, verdict, row);\n  pick(Number.isInteger(need) ? need - 1 : Math.floor(need));\n  return null;\n}\n\nfunction confettiAt(el) {\n  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;\n  for (let k = 0; k < 22; k++) {\n    const c = document.createElement(\'span\');\n    c.className = \'confetti\';\n    const ang = Math.random() * Math.PI * 2, dist = 60 + Math.random() * 120;\n    c.style.left = cx + \'px\'; c.style.top = cy + \'px\';\n    c.style.background = DOT_COLORS[k % DOT_COLORS.length];\n    c.style.setProperty(\'--dx\', Math.cos(ang) * dist + \'px\');\n    c.style.setProperty(\'--dy\', Math.sin(ang) * dist - 40 + \'px\');\n    document.body.appendChild(c);\n    setTimeout(() => c.remove(), 1300);\n  }\n}\n\nfunction lcm(a, b) { const g = (x, y) => y ? g(y, x % y) : x; return a / g(a, b) * b; }\n\nfunction setupAnswer(page) {\n  if (page._ready) return;\n  page._ready = true;\n  page._turns = 0;\n  page._toys = [];\n  page.querySelectorAll(\'.toy\').forEach(box => {\n    const kind = box.dataset.kind;\n    const toy = kind === \'fit\' ? buildFit(box) : kind === \'machine\' ? buildMachine(box) : buildRatio(box);\n    if (toy) page._toys.push(toy);\n  });\n  const ctl = page.querySelector(\'.toy-controls\');\n  if (!ctl) return;\n  const turnsEl = ctl.querySelector(\'.turns b\');\n  const nudge = +(ctl.dataset.step || 1);\n  const btns = [...ctl.querySelectorAll(\'button\')];\n  const period = page._toys.reduce((m, t) => lcm(m, t.den), 1);\n  const run = (target) => {\n    const start = page._turns, span = target - start;\n    if (span <= 0) return;\n    const per = Math.max(180, Math.min(1000, 7000 / span)), total = span < 1 ? 1400 : per * span;\n    let shown = Math.floor(start), t0 = null;\n    btns.forEach(b => b.disabled = true);\n    const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;\n    const frame = (now) => {\n      if (t0 === null) t0 = now;\n      const t = Math.min(1, (now - t0) / total), cur = start + span * ease(t);\n      page._toys.forEach(toy => toy.pose(cur));\n      while (shown < Math.floor(cur + 1e-9)) {\n        shown += 1;\n        if (turnsEl) turnsEl.textContent = shown;\n        page._toys.forEach(toy => { const star = toy.land(shown); if (star) confettiAt(star); });\n      }\n      if (t < 1) requestAnimationFrame(frame);\n      else { page._turns = target; btns.forEach(b => b.disabled = false); }\n    };\n    requestAnimationFrame(frame);\n  };\n  ctl.querySelector(\'.once\').addEventListener(\'click\', () => run(page._turns + nudge));\n  const home = ctl.querySelector(\'.home\');\n  if (home) home.addEventListener(\'click\', () => run((Math.floor(page._turns / period) + 1) * period));\n  ctl.querySelector(\'.reset\').addEventListener(\'click\', () => {\n    page._turns = 0; if (turnsEl) turnsEl.textContent = \'0\'; page._toys.forEach(toy => toy.reset());\n  });\n}\n\nfunction showGuess(page) {\n  const out = page.querySelector(\'.your-guess\');\n  if (!out) return;\n  // Keyed by rung, not card number, so reordering the cards cannot show\n  // one card\'s guess on another card\'s answer.\n  const g = sessionStorage.getItem(\'guess-\' + out.dataset.key);\n  out.textContent = !g ? \'\' : (g === \'said it\' ? \'You said your answer out loud. Now check it!\'\n    : `You guessed: ${g}. Turn the knob and see!`);\n}\n\ndocument.querySelectorAll(\'.guess\').forEach(panel => {\n  const said = panel.querySelector(\'.guess-said\');\n  panel.querySelectorAll(\'.chip\').forEach(chip => chip.addEventListener(\'click\', () => {\n    panel.querySelectorAll(\'.chip\').forEach(c => c.classList.remove(\'picked\'));\n    void chip.offsetWidth;\n    chip.classList.add(\'picked\');\n    sessionStorage.setItem(\'guess-\' + panel.dataset.key, chip.dataset.guess);\n    said.textContent = chip.dataset.guess === \'said it\' ? \'Great! Now tap See the answer.\'\n      : `You picked ${chip.dataset.guess}. Tap See the answer!`;\n  }));\n});\n'
 
 
 PAGES_META = re.compile(r"^0\s+!PAGES\s+(WHEEL|ARM)\s+(\S+)(?:\s+(SHORT))?\s*$", re.I | re.M)
@@ -814,13 +908,16 @@ _MACHINES: dict[str, dict | None] = {}
 
 
 def machine_data(path: Path) -> dict | None:
-    """The gear row a solution model really has, for the pictures.
+    """The gear train a solution model really has, for the pictures.
 
-    `0 !PAGES WHEEL part` and `0 !PAGES ARM part [SHORT]` say which gear the
-    crank wheel and the arm ride on. Every other number comes from ldrcheck:
-    the gears and where they sit come from the model, and how far each one
-    turns for one turn of the wheel comes from the same gear-train code that
-    checks RATIO. Gears stacked on one axle are not followed here yet.
+    `0 !PAGES WHEEL part` names the gear the crank (the knob) rides on. Each
+    `0 !PAGES ARM part[#n] [SHORT]` names a gear that carries a hand; a
+    clock with two hands has two ARM lines, fast hand first. Every other
+    number comes from ldrcheck: the gears and where they sit come from the
+    model, and how far each one turns for one turn of the wheel comes from
+    the same gear-train code that checks RATIO. Gears keyed to one axle
+    turn together, and each gear carries how many pushes (meshes) it is
+    from the wheel: two gears on one axle are not a push.
     """
     key = str(path.resolve())
     if key in _MACHINES:
@@ -828,44 +925,66 @@ def machine_data(path: Path) -> dict | None:
     _MACHINES[key] = None
     if not path.is_file():
         return None
-    meta = {
-        m.group(1).upper(): (ldrcheck.dat_name(m.group(2)).lower(), bool(m.group(3)))
-        for m in PAGES_META.finditer(path.read_text())
-    }
-    if "WHEEL" not in meta or "ARM" not in meta:
+    wheel_ref = None
+    arm_refs: list[tuple[str, bool]] = []
+    for m in PAGES_META.finditer(path.read_text()):
+        if m.group(1).upper() == "WHEEL":
+            wheel_ref = m.group(2)
+        else:
+            arm_refs.append((m.group(2), bool(m.group(3))))
+    if wheel_ref is None or not arm_refs:
         return None
     global _LIBRARY
     if _LIBRARY is None:
         _LIBRARY = ldrcheck.Library(ldrcheck.LIBRARY)
     parts = ldrcheck.load_model(path, _LIBRARY, None)
     meshes = ldrcheck.parse_directives(path).meshes
+    solids = {p.index: ldrcheck.solid_voxels(p) for p in parts if p.tris}
+    found = ldrcheck.joints(parts, _LIBRARY, solids)
+    wheel, _ = ldrcheck._pick_gear(parts, wheel_ref)
+    arms = [ldrcheck._pick_gear(parts, ref)[0] for ref, _short in arm_refs]
+    if wheel is None or any(a is None for a in arms):
+        return None
     gears = [
         p for p in parts
         if ldrcheck.part_teeth(p.part) and ldrcheck.part_mesh(p.part) == "parallel"
     ]
-    wheel = next((g for g in gears if g.part.lower() == meta["WHEEL"][0]), None)
-    arm = next((g for g in gears if g.part.lower() == meta["ARM"][0]), None)
-    if wheel is None or arm is None:
-        return None
+    pushes: dict[int, int] = {}
     row = []
     for g in gears:
-        got = ldrcheck._gear_train(parts, [], meshes, wheel.index, g.index)
+        got = ldrcheck._gear_train(parts, found, meshes, wheel.index, g.index, pushes)
         if isinstance(got, str):
             continue
         num, den, flips, _bent = got
+        arm = next((k + 1 for k, a in enumerate(arms) if a.index == g.index), 0)
+        copies = [p.index for p in ldrcheck._instances(parts, g.part)]
         row.append({
             "t": ldrcheck.part_teeth(g.part),
             "part": g.part.lower(),
+            "n": copies.index(g.index) + 1,  # which copy, in file order: RATIO's #n
             "x": g.offset[0],
+            "z": g.offset[2],
             "num": num,
             "den": den,
             "way": "reverse" if flips else "same",
+            "pushes": pushes.get(g.index, 0),
             "wheel": g.index == wheel.index,
-            "arm": g.index == arm.index,
+            "arm": arm,
+            "short": arm_refs[arm - 1][1] if arm else False,
         })
-    # From the front, +X is on the left.
-    row.sort(key=lambda d: -d["x"])
-    _MACHINES[key] = {"gears": row, "short": meta["ARM"][1]}
+    if len(arms) == 1:
+        names = ["arm"]
+    else:
+        speed = sorted(range(len(arms)), key=lambda k: -next(
+            g["num"] / g["den"] for g in row if g["arm"] == k + 1))
+        names = [""] * len(arms)
+        for rank, k in enumerate(speed):
+            names[k] = "fast hand" if rank == 0 else ("slow hand" if rank == len(arms) - 1 else "hand")
+    for g in row:
+        g["role"] = "knob" if g["wheel"] else (names[g["arm"] - 1] if g["arm"] else "")
+    # From the front, +X is on the left; the layer nearest the board first.
+    row.sort(key=lambda d: (-d["x"], -d["z"]))
+    _MACHINES[key] = {"gears": row, "short": arm_refs[0][1]}
     return _MACHINES[key]
 
 
@@ -923,9 +1042,10 @@ def all_gear_parts(build: Path, cards: list["Challenge"]) -> dict[str, int]:
     return wanted
 
 
-def _gear_figures(build: Path, parts: list, big: bool = False) -> str:
+def _gear_figures(build: Path, parts: list, big: bool = False, rel: str = "") -> str:
     """`parts` is part names, or (part, label) pairs; a label such as
-    "wheel" or "arm" goes under the tooth count."""
+    "knob" or "arm" goes under the tooth count. `rel` is the path from
+    the preview to `build`: empty, or a part's folder in a deck."""
     figs = []
     for item in parts:
         part, role = (item, "") if isinstance(item, str) else item
@@ -938,7 +1058,7 @@ def _gear_figures(build: Path, parts: list, big: bool = False) -> str:
         # 36-tooth gear (47 LDU) is full size.
         scale = (1.25 * teeth + 2) / 47
         img = (
-            f'<img src="{_esc(png)}" alt="{teeth}-tooth gear" style="--s:{scale:.3f}">'
+            f'<img src="{_esc(rel + png)}" alt="{teeth}-tooth gear" style="--s:{scale:.3f}">'
             if (build / png).is_file()
             else f'<div class="gear-missing">{teeth}</div>'
         )
@@ -950,7 +1070,7 @@ def _gear_figures(build: Path, parts: list, big: bool = False) -> str:
     return "".join(figs)
 
 
-def meet_page(build: Path) -> str:
+def meet_page(build: Path, rel: str = "") -> str:
     parts = [part for part, _ in model_gears(build)]
     if not parts:
         return ""
@@ -960,7 +1080,7 @@ def meet_page(build: Path) -> str:
     <span class="badge card-kind meet-badge">GEARS</span>
     <h1>Meet the gears</h1>
   </header>
-  <div class="meet-row">{_gear_figures(build, parts, big=True)}</div>
+  <div class="meet-row">{_gear_figures(build, parts, big=True, rel=rel)}</div>
   <p class="meet-note">The number is how many teeth each gear has. No need to count them.
   The gear with more teeth is the bigger one.</p>
   <footer>
@@ -975,15 +1095,11 @@ def meet_page(build: Path) -> str:
 
 def _strip_items(build: Path, card: "Challenge") -> list:
     """The gears on the card's machine, in the same order as the picture
-    of it, with the wheel's and the arm's gear named. A card with no
+    of it, with the knob's and the arm's gear named. A card with no
     machine (a fit card) shows its gears smallest first."""
     machines = card_machines(build, card)
     if machines:
-        items = []
-        for g in machines[0][1]["gears"]:
-            role = "wheel" if g["wheel"] else ("arm" if g["arm"] else "")
-            items.append((g["part"], role))
-        return items
+        return [(g["part"], g["role"]) for g in machines[0][1]["gears"]]
     return sorted(card_gears(card), key=lambda part: ldrcheck.part_teeth(part) or 0)
 
 
@@ -1035,14 +1151,14 @@ def _guess_html(card: Challenge) -> str:
     )
 
 
-def _toy_html(build: Path, card: Challenge) -> str:
+def _toy_html(build: Path, card: Challenge, rel: str = "") -> str:
     """One moving picture per claim, built by the page's script from these
     numbers. The numbers come from the claim, which the checker has already
     matched against a model, so the picture cannot say something the model
     does not. Without the script (the PDF) the solution render shows."""
     face = next((c.driven for c in card.claims if c is not None), "")
     fallback = "".join(
-        f'<img class="shot" src="{_esc(solution_png(name))}" alt="the machine">'
+        f'<img class="shot" src="{_esc(rel + solution_png(name))}" alt="the machine">'
         for name in card.solutions[:1]
         if (build / solution_png(name)).is_file()
     )
@@ -1050,8 +1166,10 @@ def _toy_html(build: Path, card: Challenge) -> str:
     way = card.asks == "way"
     machines = card_machines(build, card)
     for name, data in machines:
-        # Only the home dot on a "which way" face: thirds would answer the next card.
-        dots = 1 if way else card.dial or next(g["den"] for g in data["gears"] if g["arm"])
+        # Only the home dot on a "which way" face: thirds would answer the
+        # next card. Otherwise each hand's face gets as many dots as its
+        # gear takes turns to come home, unless the card names a dial.
+        dots = 1 if way else card.dial
         payload = _esc(json.dumps(data))
         mode = ' data-mode="way"' if way else ""
         toys.append(
@@ -1087,50 +1205,74 @@ def _toy_html(build: Path, card: Challenge) -> str:
     if way and machines:
         controls = (
             '<div class="toy-controls" data-step="0.25">'
-            '<button type="button" class="go once">Turn the wheel a little</button>'
+            '<button type="button" class="go once">Turn the knob a little</button>'
             '<button type="button" class="go reset">Start again</button>'
             "</div>"
         )
     elif machines or any(c is not None and c.kind == "ratio" for c in card.claims):
         controls = (
             '<div class="toy-controls">'
-            '<button type="button" class="go once">Turn the wheel once</button>'
+            '<button type="button" class="go once">Turn the knob once</button>'
             '<button type="button" class="go home">Turn until it is home</button>'
             '<button type="button" class="go reset">Start again</button>'
-            '<span class="turns">Wheel turns: <b>0</b></span>'
+            '<span class="turns">Knob turns: <b>0</b></span>'
             "</div>"
         )
     return f'<div class="toys">{"".join(toys)}</div>{controls}'
 
 
+def _claim_gears(build: Path, card: Challenge, claim: Claim) -> tuple[dict | None, dict | None]:
+    """The two gears a claim is about, as the card's machine draws them:
+    `32498.dat#2` is the second 36 in the model, which a clock with two
+    hands calls the slow hand."""
+    def copy(ref: str) -> int:
+        return int(ref.partition("#")[2] or 1)
+
+    for _name, data in card_machines(build, card):
+        return tuple(
+            next(
+                (g for g in data["gears"]
+                 if g["part"] == _gear_part(ref) and g["n"] == copy(ref)),
+                None,
+            )
+            for ref in (claim.driver, claim.driven)
+        )
+    return None, None
+
+
+def _claim_names(build: Path, card: Challenge, claim: Claim) -> tuple[str | None, str | None]:
+    return tuple(g["role"] if g and g["role"] else None for g in _claim_gears(build, card, claim))
+
+
 def way_sentences(build: Path, card: Challenge, claim: Claim) -> list[str]:
     """A "which way" answer says the direction and the even/odd count of
-    gears, never how far: how far is the next card's question."""
+    pushes, never how far: how far is the next card's question. Pushes,
+    not gears: two gears on one axle turn together and are not a push."""
     ta = ldrcheck.part_teeth(_gear_part(claim.driver))
     tb = ldrcheck.part_teeth(_gear_part(claim.driven))
-    a = f"{ta}-tooth gear" if ta else _gear_part(claim.driver)
-    b = f"{tb}-tooth gear" if tb else _gear_part(claim.driven)
+    names = _claim_names(build, card, claim)
+    a = names[0] or (f"{ta}-tooth gear" if ta else _gear_part(claim.driver))
+    b = names[1] or (f"{tb}-tooth gear" if tb else _gear_part(claim.driven))
     way = "the other way" if claim.way == "reverse" else "the same way"
     out = [
         f"The {b} turns the other way from the {a}."
         if claim.way == "reverse"
         else f"The {b} turns the same way as the {a}."
     ]
-    for _name, data in card_machines(build, card):
-        parts = [g["part"] for g in data["gears"]]
-        ends = (_gear_part(claim.driver).lower(), _gear_part(claim.driven).lower())
-        if all(p in parts for p in ends):
-            n = abs(parts.index(ends[1]) - parts.index(ends[0])) + 1
-            out.append(
-                f"From the {a} to the {b} is {n} gears in a row. "
-                f"{'Odd' if n % 2 else 'Even'}, so {way}."
-            )
-            break
+    start, driven = _claim_gears(build, card, claim)
+    if start and driven and start["wheel"]:
+        n = driven["pushes"]
+        word = "push" if n == 1 else "pushes"
+        out.append(
+            f"From the {a} to the {b} is {n} {word}. Each push turns the next "
+            f"gear the other way. {'Odd' if n % 2 else 'Even'}, so {way}."
+        )
     return out
 
 
-def card_pages(build: Path, card: Challenge, start_shot: str) -> list[str]:
-    """Two pages per card: the question, then the answer."""
+def card_pages(build: Path, card: Challenge, start_shot: str, rel: str = "") -> list[str]:
+    """Two pages per card: the question, then the answer. `start_shot` is
+    already relative to the preview; `rel` leads from it to `build`."""
     said: list[str] = []
     face = next((c.driven for c in card.claims if c is not None), "")
     for claim in card.claims:
@@ -1140,12 +1282,12 @@ def card_pages(build: Path, card: Challenge, start_shot: str) -> list[str]:
             said.extend(way_sentences(build, card, claim))
         else:
             dial = card.dial if claim.driven == face else 0
-            said.extend(claim_sentences(claim, dial))
+            said.extend(claim_sentences(claim, dial, _claim_names(build, card, claim)))
     math_html = "".join(f"<li>{_esc(s)}</li>" for s in said)
     kind = card.kind.lower()
     if card.dial:
         picture = (
-            f'<img class="qpic dial wiggle" src="renders/dial-{card.dial}.svg" '
+            f'<img class="qpic dial wiggle" src="{_esc(rel)}renders/dial-{card.dial}.svg" '
             f'alt="clock face with {card.dial} dots">'
         )
     elif start_shot:
@@ -1160,7 +1302,7 @@ def card_pages(build: Path, card: Challenge, start_shot: str) -> list[str]:
     <span class="qmark" aria-hidden="true">?</span>
   </header>
   <div class="qbody">
-    <div class="qart">{picture}<div class="gear-strip">{_gear_figures(build, _strip_items(build, card))}</div></div>
+    <div class="qart">{picture}<div class="gear-strip">{_gear_figures(build, _strip_items(build, card), rel=rel)}</div></div>
     {_guess_html(card)}
   </div>
   <footer>
@@ -1179,7 +1321,7 @@ def card_pages(build: Path, card: Challenge, start_shot: str) -> list[str]:
   </header>
   <p class="your-guess" data-card="{card.number}" data-key="{_esc(card.rung)}"></p>
   <div class="abody">
-    <div class="play">{_toy_html(build, card)}</div>
+    <div class="play">{_toy_html(build, card, rel)}</div>
     <div class="explain">
       <h2>The math</h2>
       <ul>{math_html}</ul>
@@ -1198,11 +1340,7 @@ def card_pages(build: Path, card: Challenge, start_shot: str) -> list[str]:
     return [question, answer]
 
 
-def write_preview(build: Path) -> Path:
-    steps = parse_steps(build / "steps.md")
-    screens = parse_screens(build / "screens.md")
-    if len(steps) != len(screens):
-        sys.exit("steps.md and screens.md length mismatch -- run pages.py check")
+def story_pages(build: Path) -> list[str]:
     pages = []
     for sl in parse_story(build / "story.md"):
         if sl.has_art:
@@ -1231,12 +1369,28 @@ def write_preview(build: Path) -> Path:
   <footer><p class="check">{_esc(sl.who)}</p></footer>
 </section>"""
         )
+    return pages
+
+
+def step_pages(build: Path, rel: str = "", part_label: str = "") -> list[str]:
+    """One page per build step. `rel` leads from the preview to `build`;
+    `part_label` names the part in a deck, next to the bin hint."""
+    steps = parse_steps(build / "steps.md")
+    screens = parse_screens(build / "screens.md")
+    if len(steps) != len(screens):
+        sys.exit(f"{build}: steps.md and screens.md length mismatch -- run pages.py check")
+    pages = []
     for st, sc in zip(steps, screens):
         add_html = "".join(f"<li>{_esc(a)}</li>" for a in st.add) or "<li>(none)</li>"
+        remove_html = ""
+        if st.remove:
+            things = [t.strip() for r in st.remove for t in r.split("|") if t.strip()]
+            items = "".join(f"<li>{_esc(t)}</li>" for t in things)
+            remove_html = f"<h2>Take off</h2>\n      <ul class=\"remove\">{items}</ul>\n      "
         img = ""
         if sc.has_png:
             img = (
-                f'<img class="hero" src="{_esc(sc.png)}" '
+                f'<img class="hero" src="{_esc(rel + sc.png)}" '
                 f'alt="Step {st.number}: {_esc(st.title)}">'
             )
         else:
@@ -1244,17 +1398,18 @@ def write_preview(build: Path) -> Path:
                 f'<div class="hero placeholder">'
                 f'<p>{_esc(st.do or sc.copy or "Coding page")}</p></div>'
             )
+        bin_text = f"{part_label} · {st.bin}" if part_label else st.bin
         pages.append(
             f"""
 <section class="page" data-step="{st.number}" hidden>
   <header>
     <span class="badge">{st.number}</span>
     <h1>{_esc(st.title)}</h1>
-    <span class="bin">{_esc(st.bin)}</span>
+    <span class="bin">{_esc(bin_text)}</span>
   </header>
   <div class="body">
     <aside>
-      <h2>Add</h2>
+      {remove_html}<h2>Add</h2>
       <ul>{add_html}</ul>
       <p class="copy">{_esc(sc.copy or st.do)}</p>
     </aside>
@@ -1269,25 +1424,74 @@ def write_preview(build: Path) -> Path:
   </footer>
 </section>"""
         )
+    return pages
+
+
+def card_section(build: Path, rel: str = "", met: set[str] | None = None) -> list[str]:
+    """The "meet the gears" page and every card, after a build's steps.
+    In a deck, `met` holds the gears earlier parts already introduced: a
+    part that brings no new ones goes straight to its cards."""
     cards = parse_challenges(build / "challenges.md")
     write_dials(build, cards)
     start_shot = ""
     if (build / solution_png("model.ldr")).is_file():
-        start_shot = solution_png("model.ldr")
-    if cards:
-        meet = meet_page(build)
+        start_shot = rel + solution_png("model.ldr")
+    pages = []
+    gears = {part for part, _ in model_gears(build)}
+    if cards and (met is None or not gears <= met):
+        meet = meet_page(build, rel)
         if meet:
             pages.append(meet)
+    if met is not None:
+        met |= gears
     for card in cards:
-        pages.extend(card_pages(build, card, start_shot))
+        pages.extend(card_pages(build, card, start_shot, rel))
+    return pages
+
+
+def part_title_page(part: Part) -> str:
+    return f"""
+<section class="page part-title" data-part="{part.number}" hidden>
+  <div class="part-card">
+    <p class="part-no">Part {ROMAN.get(part.number, str(part.number))}</p>
+    <h1>{_esc(part.title)}</h1>
+  </div>
+  <footer>
+    <p class="check">Build it first. Then the cards.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>"""
+
+
+def write_preview(build: Path) -> Path:
+    pages = story_pages(build)
+    parts = parse_parts(build / "parts.md")
+    if parts:
+        met: set[str] = set()
+        for part in parts:
+            folder, rel = build / part.folder, f"{part.folder}/"
+            pages.append(part_title_page(part))
+            pages.extend(step_pages(folder, rel, f"Part {ROMAN.get(part.number, part.number)}"))
+            pages.extend(card_section(folder, rel, met))
+    else:
+        pages.extend(step_pages(build))
+        pages.extend(card_section(build))
     out = build / "preview.html"
-    out.write_text(
-        f"""<!DOCTYPE html>
+    out.write_text(_html_doc(build.name, pages))
+    print(f"wrote {out}")
+    return out
+
+
+def _html_doc(title: str, pages: list[str]) -> str:
+    return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{_esc(build.name)} instructions</title>
+<title>{_esc(title)} instructions</title>
 <style>
   /* One instruction page is exactly the window. The picture is a 2000px
      PNG; without min-width: 0 the grid refuses to get narrower than that,
@@ -1354,6 +1558,13 @@ def write_preview(build: Path) -> Path:
   .answer ul {{ margin: 4px 0 8px; padding-left: 20px; }}
   .shots {{ display: flex; gap: 12px; flex-wrap: wrap; }}
   .shot {{ width: min(260px, 100%); height: auto; background: #fff; border-radius: 8px; }}
+  .part-title {{ background: #fff8e8; }}
+  .part-card {{ flex: 1 1 auto; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 12px; text-align: center; min-height: 0; }}
+  .part-no {{ margin: 0; font-size: clamp(32px, 7vh, 72px); font-weight: 900; color: #e31c3d;
+    letter-spacing: .04em; }}
+  .part-card h1 {{ flex: none; font-size: clamp(28px, 6vh, 56px); max-width: 24ch; }}
+  aside ul.remove {{ margin-bottom: 14px; color: #b3261e; }}
   @media print {{
     @page {{ size: landscape; margin: 10mm; }}
     html, body {{ background: #fff; overflow: visible; height: auto; }}
@@ -1417,9 +1628,6 @@ show(0);
 </body>
 </html>
 """
-    )
-    print(f"wrote {out}")
-    return out
 
 
 STACKED_STYLE = """
@@ -1475,6 +1683,12 @@ STACKED_STYLE = """
     font-size: 36px; line-height: 1.2; font-weight: 700; }
   .slide .check { color: #9fd9b6; font-size: 16px; }
   .slide footer { justify-content: flex-start; }
+  .part-title { background: #fff8e8; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .part-card { flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 12px; text-align: center; }
+  .part-no { margin: 0; font-size: 64px; font-weight: 900; color: #e31c3d; }
+  .part-card h1 { flex: none; font-size: 48px; }
+  aside ul.remove { margin-bottom: 14px; color: #b3261e; }
 """
 
 
@@ -1612,7 +1826,8 @@ def _shrink_for_pdf(html_text: str, build: Path, dest: Path) -> str:
                 (round(im.width * scale), round(im.height * scale)),
                 Image.LANCZOS,
             )
-        stem = Path(src).stem
+        # The whole path, so a deck's part-1 and part-2 step-001 stay apart.
+        stem = Path(src).with_suffix("").as_posix().replace("/", "-")
         if flatten:
             bg = Image.new("RGB", im.size, (255, 255, 255))
             bg.paste(im, mask=im.split()[-1])
@@ -1743,6 +1958,45 @@ def fit_hero(png: Path) -> None:
     out.resize((HERO_W, HERO_H), Image.LANCZOS).save(png)
 
 
+def _render_story(build: Path, model: Path, step: int) -> int:
+    """Story slides that name a camera are LeoCAD shots of the model at
+    `step`, so the "here is what you are making" page cannot drift."""
+    failed = 0
+    for sl in parse_story(build / "story.md"):
+        if not (sl.is_render and sl.has_art):
+            continue
+        png = build / sl.art
+        cmd = _leocad_cmd(model, png, step, sl.camera, highlight=False, fade=False)
+        print(" ".join(cmd))
+        before = png.stat().st_mtime if png.is_file() else 0
+        result = subprocess.run(cmd, env=os.environ.copy(), capture_output=True, text=True)
+        if (
+            png.is_file()
+            and png.stat().st_size > 1000
+            and png.stat().st_mtime > before
+        ):
+            fit_hero(png)
+            print(f"ok  slide {sl.number} -> {png.name}")
+        else:
+            print(result.stderr, file=sys.stderr)
+            print(f"FAIL slide {sl.number} (exit {result.returncode})")
+            failed += 1
+    return failed
+
+
+def render_deck(build: Path, parts: list[Part]) -> int:
+    """Every part renders as its own build. The story's camera slide shows
+    what part 1 builds: that is the picture he is about to copy."""
+    failed = 0
+    for part in parts:
+        failed += render_build(build / part.folder)
+    first = build / parts[0].folder
+    screens = parse_screens(first / "screens.md")
+    last = max((s.number for s in screens if s.has_png), default=1)
+    failed += _render_story(build, first / "model.ldr", last)
+    return 1 if failed else 0
+
+
 def render_build(build: Path) -> int:
     if not LEOCAD.is_file():
         sys.exit(f"LeoCAD not found at {LEOCAD}")
@@ -1777,30 +2031,8 @@ def render_build(build: Path) -> int:
             print(result.stderr, file=sys.stderr)
             print(f"FAIL step {sc.number} (exit {result.returncode})")
             failed += 1
-    # Story slides that name a camera are LeoCAD shots of the *finished*
-    # model, so the "here is what you are making" page cannot drift.
     max_step = max((s.number for s in screens if s.has_png), default=1)
-    for sl in parse_story(build / "story.md"):
-        if not (sl.is_render and sl.has_art):
-            continue
-        png = build / sl.art
-        cmd = _leocad_cmd(
-            model, png, max_step, sl.camera, highlight=False, fade=False
-        )
-        print(" ".join(cmd))
-        before = png.stat().st_mtime if png.is_file() else 0
-        result = subprocess.run(cmd, env=env, capture_output=True, text=True)
-        if (
-            png.is_file()
-            and png.stat().st_size > 1000
-            and png.stat().st_mtime > before
-        ):
-            fit_hero(png)
-            print(f"ok  slide {sl.number} -> {png.name}")
-        else:
-            print(result.stderr, file=sys.stderr)
-            print(f"FAIL slide {sl.number} (exit {result.returncode})")
-            failed += 1
+    failed += _render_story(build, model, max_step)
 
     # Challenge solutions: the finished machine each card is checked
     # against, full colour, for the grown-up strip.
@@ -1896,15 +2128,16 @@ def main() -> int:
     build = args.build
     if not build.is_absolute():
         build = (Path.cwd() / build).resolve()
+    parts = parse_parts(build / "parts.md")
     if args.command == "check":
-        return check_build(build)
+        return check_deck(build, parts) if parts else check_build(build)
     if args.command == "preview":
         write_preview(build)
         return 0
     if args.command == "pdf":
         write_pdf(build)
         return 0
-    return render_build(build)
+    return render_deck(build, parts) if parts else render_build(build)
 
 
 if __name__ == "__main__":

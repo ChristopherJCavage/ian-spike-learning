@@ -70,6 +70,13 @@
   .answer ul { margin: 4px 0 8px; padding-left: 20px; }
   .shots { display: flex; gap: 12px; flex-wrap: wrap; }
   .shot { width: min(260px, 100%); height: auto; background: #fff; border-radius: 8px; }
+  .part-title { background: #fff8e8; }
+  .part-card { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 12px; text-align: center; min-height: 0; }
+  .part-no { margin: 0; font-size: clamp(32px, 7vh, 72px); font-weight: 900; color: #e31c3d;
+    letter-spacing: .04em; }
+  .part-card h1 { flex: none; font-size: clamp(28px, 6vh, 56px); max-width: 24ch; }
+  aside ul.remove { margin-bottom: 14px; color: #b3261e; }
   @media print {
     @page { size: landscape; margin: 10mm; }
     html, body { background: #fff; overflow: visible; height: auto; }
@@ -222,8 +229,8 @@
 </section>
 <section class="page slide" data-slide="3" hidden>
   <div class="scene">
-    <div class="stage"><img class="art" src="renders/story-03.png" alt="Turn the wheel. Watch the hand."></div>
-    <p class="tell">Turn the wheel. Watch the hand.</p>
+    <div class="stage"><img class="art" src="renders/story-03.png" alt="Turn the knob. Watch the hand."></div>
+    <p class="tell">Turn the knob. Watch the hand.</p>
   </div>
   <footer><p class="check">Sully, Pip</p></footer>
 </section>
@@ -234,11 +241,24 @@
   </div>
   <footer><p class="check">Coco</p></footer>
 </section>
+<section class="page part-title" data-part="1" hidden>
+  <div class="part-card">
+    <p class="part-no">Part I</p>
+    <h1>The small gear and the big gear</h1>
+  </div>
+  <footer>
+    <p class="check">Build it first. Then the cards.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
 <section class="page" data-step="1" hidden>
   <header>
     <span class="badge">1</span>
     <h1>the base</h1>
-    <span class="bin">Essential</span>
+    <span class="bin">Part I · Essential</span>
   </header>
   <div class="body">
     <aside>
@@ -246,7 +266,7 @@
       <ul><li>1x White 8x16 plate</li></ul>
       <p class="copy">The long white plate, studs up.</p>
     </aside>
-    <img class="hero" src="renders/step-001.png" alt="Step 1: the base">
+    <img class="hero" src="part-1/renders/step-001.png" alt="Step 1: the base">
   </div>
   <footer>
     <p class="check"><strong>Check:</strong> It sits flat. The whole clock stands on this.</p>
@@ -260,7 +280,7 @@
   <header>
     <span class="badge">2</span>
     <h1>the green brick</h1>
-    <span class="bin">Essential</span>
+    <span class="bin">Part I · Essential</span>
   </header>
   <div class="body">
     <aside>
@@ -268,7 +288,7 @@
       <ul><li>1x Bright Green 1x16 brick with holes</li></ul>
       <p class="copy">Green brick, third row from the back.</p>
     </aside>
-    <img class="hero" src="renders/step-002.png" alt="Step 2: the green brick">
+    <img class="hero" src="part-1/renders/step-002.png" alt="Step 2: the green brick">
   </div>
   <footer>
     <p class="check"><strong>Check:</strong> Its holes point front to back. Two rows of studs behind it, five in front.</p>
@@ -282,7 +302,7 @@
   <header>
     <span class="badge">3</span>
     <h1>four pegs</h1>
-    <span class="bin">Prime</span>
+    <span class="bin">Part I · Prime</span>
   </header>
   <div class="body">
     <aside>
@@ -290,7 +310,7 @@
       <ul><li>4x Black peg</li></ul>
       <p class="copy">Pegs in both end holes and the fifth hole in from each end.</p>
     </aside>
-    <img class="hero" src="renders/step-003.png" alt="Step 3: four pegs">
+    <img class="hero" src="part-1/renders/step-003.png" alt="Step 3: four pegs">
   </div>
   <footer>
     <p class="check"><strong>Check:</strong> Four pegs stick out the front. Five empty holes in the middle.</p>
@@ -304,7 +324,7 @@
   <header>
     <span class="badge">4</span>
     <h1>the clock face</h1>
-    <span class="bin">Prime</span>
+    <span class="bin">Part I · Prime</span>
   </header>
   <div class="body">
     <aside>
@@ -312,7 +332,7 @@
       <ul><li>1x Bright Yellow 11x19 board</li></ul>
       <p class="copy">Stand the yellow board on the pegs.</p>
     </aside>
-    <img class="hero" src="renders/step-004.png" alt="Step 4: the clock face">
+    <img class="hero" src="part-1/renders/step-004.png" alt="Step 4: the clock face">
   </div>
   <footer>
     <p class="check"><strong>Check:</strong> The board stands on its own. Its bottom edge sits on the studs.</p>
@@ -326,7 +346,7 @@
   <header>
     <span class="badge">5</span>
     <h1>Pip&#x27;s axle</h1>
-    <span class="bin">Prime</span>
+    <span class="bin">Part I · Prime</span>
   </header>
   <div class="body">
     <aside>
@@ -334,7 +354,7 @@
       <ul><li>1x Bright Yellow 7M axle | 1x Medium Stone Grey bush</li></ul>
       <p class="copy">Pip&#x27;s long yellow axle. Fifth row down, fourth hole in.</p>
     </aside>
-    <img class="hero" src="renders/step-005.png" alt="Step 5: Pip&#x27;s axle">
+    <img class="hero" src="part-1/renders/step-005.png" alt="Step 5: Pip&#x27;s axle">
   </div>
   <footer>
     <p class="check"><strong>Check:</strong> Most of the axle sticks out the front. A little sticks out the back.</p>
@@ -348,7 +368,7 @@
   <header>
     <span class="badge">6</span>
     <h1>Pip&#x27;s gear</h1>
-    <span class="bin">Prime</span>
+    <span class="bin">Part I · Prime</span>
   </header>
   <div class="body">
     <aside>
@@ -356,7 +376,7 @@
       <ul><li>1x Medium Stone Grey bush | 1x Black 12-tooth gear</li></ul>
       <p class="copy">Round the back: Pip, 12 teeth.</p>
     </aside>
-    <img class="hero" src="renders/step-006.png" alt="Step 6: Pip&#x27;s gear">
+    <img class="hero" src="part-1/renders/step-006.png" alt="Step 6: Pip&#x27;s gear">
   </div>
   <footer>
     <p class="check"><strong>Check:</strong> Pip turns when you turn the yellow axle at the front.</p>
@@ -369,19 +389,19 @@
 <section class="page" data-step="7" hidden>
   <header>
     <span class="badge">7</span>
-    <h1>Tika&#x27;s axle</h1>
-    <span class="bin">Prime</span>
+    <h1>Sully&#x27;s axle</h1>
+    <span class="bin">Part I · Prime</span>
   </header>
   <div class="body">
     <aside>
       <h2>Add</h2>
       <ul><li>1x Black 4M axle | 1x Medium Stone Grey bush</li></ul>
-      <p class="copy">Skip one hole. Tika&#x27;s axle.</p>
+      <p class="copy">Skip two holes. Sully&#x27;s axle, bush at the back.</p>
     </aside>
-    <img class="hero" src="renders/step-007.png" alt="Step 7: Tika&#x27;s axle">
+    <img class="hero" src="part-1/renders/step-007.png" alt="Step 7: Sully&#x27;s axle">
   </div>
   <footer>
-    <p class="check"><strong>Check:</strong> One empty hole between Pip&#x27;s axle and Tika&#x27;s.</p>
+    <p class="check"><strong>Check:</strong> Two empty holes between Pip&#x27;s axle and Sully&#x27;s. A bit of axle pokes out the front.</p>
     <div class="nav">
       <button type="button" class="back">Back</button>
       <button type="button" class="next">Next</button>
@@ -391,19 +411,19 @@
 <section class="page" data-step="8" hidden>
   <header>
     <span class="badge">8</span>
-    <h1>Tika&#x27;s gear</h1>
-    <span class="bin">Prime</span>
+    <h1>Sully&#x27;s gear</h1>
+    <span class="bin">Part I · Prime</span>
   </header>
   <div class="body">
     <aside>
       <h2>Add</h2>
-      <ul><li>1x Medium Stone Grey bush | 1x Brick Yellow 20-tooth gear</li></ul>
-      <p class="copy">Tika, 20 teeth. Teeth between Pip&#x27;s teeth.</p>
+      <ul><li>1x Black 36-tooth gear</li></ul>
+      <p class="copy">Sully, 36 teeth. His teeth in Pip&#x27;s.</p>
     </aside>
-    <img class="hero" src="renders/step-008.png" alt="Step 8: Tika&#x27;s gear">
+    <img class="hero" src="part-1/renders/step-008.png" alt="Step 8: Sully&#x27;s gear">
   </div>
   <footer>
-    <p class="check"><strong>Check:</strong> Turn Pip. Tika turns too.</p>
+    <p class="check"><strong>Check:</strong> Turn Pip. Sully turns too, slowly.</p>
     <div class="nav">
       <button type="button" class="back">Back</button>
       <button type="button" class="next">Next</button>
@@ -413,19 +433,19 @@
 <section class="page" data-step="9" hidden>
   <header>
     <span class="badge">9</span>
-    <h1>Coco&#x27;s axle</h1>
-    <span class="bin">Prime</span>
+    <h1>Sully&#x27;s arm</h1>
+    <span class="bin">Part I · Prime</span>
   </header>
   <div class="body">
     <aside>
       <h2>Add</h2>
-      <ul><li>1x Black 4M axle | 1x Medium Stone Grey bush</li></ul>
-      <p class="copy">Skip two holes. Coco&#x27;s axle.</p>
+      <ul><li>1x Medium Azure 1x2 beam with a cross hole</li></ul>
+      <p class="copy">Sully&#x27;s arm points straight down.</p>
     </aside>
-    <img class="hero" src="renders/step-009.png" alt="Step 9: Coco&#x27;s axle">
+    <img class="hero" src="part-1/renders/step-009.png" alt="Step 9: Sully&#x27;s arm">
   </div>
   <footer>
-    <p class="check"><strong>Check:</strong> Two empty holes between Tika&#x27;s axle and Coco&#x27;s.</p>
+    <p class="check"><strong>Check:</strong> Sully&#x27;s arm points down. Turn Pip and it moves.</p>
     <div class="nav">
       <button type="button" class="back">Back</button>
       <button type="button" class="next">Next</button>
@@ -435,140 +455,8 @@
 <section class="page" data-step="10" hidden>
   <header>
     <span class="badge">10</span>
-    <h1>Coco&#x27;s gear</h1>
-    <span class="bin">Prime</span>
-  </header>
-  <div class="body">
-    <aside>
-      <h2>Add</h2>
-      <ul><li>1x Medium Stone Grey bush | 1x Medium Stone Grey 28-tooth gear</li></ul>
-      <p class="copy">Coco, 28 teeth.</p>
-    </aside>
-    <img class="hero" src="renders/step-010.png" alt="Step 10: Coco&#x27;s gear">
-  </div>
-  <footer>
-    <p class="check"><strong>Check:</strong> Turn Pip. Tika and Coco both turn.</p>
-    <div class="nav">
-      <button type="button" class="back">Back</button>
-      <button type="button" class="next">Next</button>
-    </div>
-  </footer>
-</section>
-<section class="page" data-step="11" hidden>
-  <header>
-    <span class="badge">11</span>
-    <h1>Sully&#x27;s axle</h1>
-    <span class="bin">Prime</span>
-  </header>
-  <div class="body">
-    <aside>
-      <h2>Add</h2>
-      <ul><li>1x Black 4M axle | 1x Medium Stone Grey bush</li></ul>
-      <p class="copy">Skip three holes. Sully&#x27;s axle, bush at the back.</p>
-    </aside>
-    <img class="hero" src="renders/step-011.png" alt="Step 11: Sully&#x27;s axle">
-  </div>
-  <footer>
-    <p class="check"><strong>Check:</strong> Three empty holes between Coco&#x27;s axle and Sully&#x27;s. A bit of axle pokes out the front.</p>
-    <div class="nav">
-      <button type="button" class="back">Back</button>
-      <button type="button" class="next">Next</button>
-    </div>
-  </footer>
-</section>
-<section class="page" data-step="12" hidden>
-  <header>
-    <span class="badge">12</span>
-    <h1>Sully&#x27;s gear</h1>
-    <span class="bin">Prime</span>
-  </header>
-  <div class="body">
-    <aside>
-      <h2>Add</h2>
-      <ul><li>1x Black 36-tooth gear</li></ul>
-      <p class="copy">Sully, 36 teeth. The slowest friend.</p>
-    </aside>
-    <img class="hero" src="renders/step-012.png" alt="Step 12: Sully&#x27;s gear">
-  </div>
-  <footer>
-    <p class="check"><strong>Check:</strong> Turn Pip. All four friends turn. Sully is the slowest.</p>
-    <div class="nav">
-      <button type="button" class="back">Back</button>
-      <button type="button" class="next">Next</button>
-    </div>
-  </footer>
-</section>
-<section class="page" data-step="13" hidden>
-  <header>
-    <span class="badge">13</span>
-    <h1>Sully&#x27;s hub</h1>
-    <span class="bin">Essential</span>
-  </header>
-  <div class="body">
-    <aside>
-      <h2>Add</h2>
-      <ul><li>1x White 43 mm wheel</li></ul>
-      <p class="copy">A white wheel on Sully&#x27;s axle.</p>
-    </aside>
-    <img class="hero" src="renders/step-013.png" alt="Step 13: Sully&#x27;s hub">
-  </div>
-  <footer>
-    <p class="check"><strong>Check:</strong> The wheel turns when you turn Pip.</p>
-    <div class="nav">
-      <button type="button" class="back">Back</button>
-      <button type="button" class="next">Next</button>
-    </div>
-  </footer>
-</section>
-<section class="page" data-step="14" hidden>
-  <header>
-    <span class="badge">14</span>
-    <h1>two pegs</h1>
-    <span class="bin">Prime</span>
-  </header>
-  <div class="body">
-    <aside>
-      <h2>Add</h2>
-      <ul><li>2x Black peg</li></ul>
-      <p class="copy">One peg above the middle, one below.</p>
-    </aside>
-    <img class="hero" src="renders/step-014.png" alt="Step 14: two pegs">
-  </div>
-  <footer>
-    <p class="check"><strong>Check:</strong> Two pegs, one straight above the other.</p>
-    <div class="nav">
-      <button type="button" class="back">Back</button>
-      <button type="button" class="next">Next</button>
-    </div>
-  </footer>
-</section>
-<section class="page" data-step="15" hidden>
-  <header>
-    <span class="badge">15</span>
-    <h1>Sully&#x27;s arm</h1>
-    <span class="bin">Essential</span>
-  </header>
-  <div class="body">
-    <aside>
-      <h2>Add</h2>
-      <ul><li>1x Bright Blue 7M beam</li></ul>
-      <p class="copy">Sully&#x27;s arm hangs straight down.</p>
-    </aside>
-    <img class="hero" src="renders/step-015.png" alt="Step 15: Sully&#x27;s arm">
-  </div>
-  <footer>
-    <p class="check"><strong>Check:</strong> Sully&#x27;s arm hangs straight down. Turn Pip and it moves.</p>
-    <div class="nav">
-      <button type="button" class="back">Back</button>
-      <button type="button" class="next">Next</button>
-    </div>
-  </footer>
-</section>
-<section class="page" data-step="16" hidden>
-  <header>
-    <span class="badge">16</span>
     <h1>two spacers</h1>
-    <span class="bin">Prime</span>
+    <span class="bin">Part I · Prime</span>
   </header>
   <div class="body">
     <aside>
@@ -576,7 +464,7 @@
       <ul><li>2x Medium Stone Grey bush</li></ul>
       <p class="copy">Two more bushes on Pip&#x27;s axle.</p>
     </aside>
-    <img class="hero" src="renders/step-016.png" alt="Step 16: two spacers">
+    <img class="hero" src="part-1/renders/step-010.png" alt="Step 10: two spacers">
   </div>
   <footer>
     <p class="check"><strong>Check:</strong> Three bushes on Pip&#x27;s axle now, and still axle sticking out.</p>
@@ -586,33 +474,33 @@
     </div>
   </footer>
 </section>
-<section class="page" data-step="17" hidden>
+<section class="page" data-step="11" hidden>
   <header>
-    <span class="badge">17</span>
-    <h1>Pip&#x27;s wheel</h1>
-    <span class="bin">Essential</span>
+    <span class="badge">11</span>
+    <h1>the crank</h1>
+    <span class="bin">Part I · Prime</span>
   </header>
   <div class="body">
     <aside>
       <h2>Add</h2>
-      <ul><li>1x White 43 mm wheel</li></ul>
-      <p class="copy">Pip&#x27;s wheel.</p>
+      <ul><li>1x Medium Azure 1x2 beam with a cross hole</li></ul>
+      <p class="copy">The crank on the end of Pip&#x27;s axle.</p>
     </aside>
-    <img class="hero" src="renders/step-017.png" alt="Step 17: Pip&#x27;s wheel">
+    <img class="hero" src="part-1/renders/step-011.png" alt="Step 11: the crank">
   </div>
   <footer>
-    <p class="check"><strong>Check:</strong> Turn the wheel. Sully&#x27;s arm turns.</p>
+    <p class="check"><strong>Check:</strong> Turn the azure beam. Sully&#x27;s arm turns.</p>
     <div class="nav">
       <button type="button" class="back">Back</button>
       <button type="button" class="next">Next</button>
     </div>
   </footer>
 </section>
-<section class="page" data-step="18" hidden>
+<section class="page" data-step="12" hidden>
   <header>
-    <span class="badge">18</span>
+    <span class="badge">12</span>
     <h1>the knob</h1>
-    <span class="bin">Prime and Essential</span>
+    <span class="bin">Part I · Prime and Essential</span>
   </header>
   <div class="body">
     <aside>
@@ -620,7 +508,7 @@
       <ul><li>1x Brick Yellow peg with axle end | 1x Dark Green round brick</li></ul>
       <p class="copy">The knob. Hold it and wind.</p>
     </aside>
-    <img class="hero" src="renders/step-018.png" alt="Step 18: the knob">
+    <img class="hero" src="part-1/renders/step-012.png" alt="Step 12: the knob">
   </div>
   <footer>
     <p class="check"><strong>Check:</strong> Hold the green knob and wind it round. That is one turn.</p>
@@ -630,11 +518,11 @@
     </div>
   </footer>
 </section>
-<section class="page" data-step="19" hidden>
+<section class="page" data-step="13" hidden>
   <header>
-    <span class="badge">19</span>
+    <span class="badge">13</span>
     <h1>friends watching</h1>
-    <span class="bin">Essential</span>
+    <span class="bin">Part I · Essential</span>
   </header>
   <div class="body">
     <aside>
@@ -642,7 +530,7 @@
       <ul><li>1x Dark Green frog | 2x Bright Green grass</li></ul>
       <p class="copy">A frog watches the clock.</p>
     </aside>
-    <img class="hero" src="renders/step-019.png" alt="Step 19: friends watching">
+    <img class="hero" src="part-1/renders/step-013.png" alt="Step 13: friends watching">
   </div>
   <footer>
     <p class="check"><strong>Check:</strong> The frog can see the clock.</p>
@@ -652,11 +540,11 @@
     </div>
   </footer>
 </section>
-<section class="page" data-step="20" hidden>
+<section class="page" data-step="14" hidden>
   <header>
-    <span class="badge">20</span>
+    <span class="badge">14</span>
     <h1>two home dots</h1>
-    <span class="bin">Prime and Essential</span>
+    <span class="bin">Part I · Prime and Essential</span>
   </header>
   <div class="body">
     <aside>
@@ -664,10 +552,10 @@
       <ul><li>2x Black peg | 2x Bright Orange round tile with a hole</li></ul>
       <p class="copy">Two orange dots: the arm&#x27;s home and the knob&#x27;s home.</p>
     </aside>
-    <img class="hero" src="renders/step-020.png" alt="Step 20: two home dots">
+    <img class="hero" src="part-1/renders/step-014.png" alt="Step 14: two home dots">
   </div>
   <footer>
-    <p class="check"><strong>Check:</strong> The arm lies on its orange dot and the knob points at its orange dot. Ready for card 1.</p>
+    <p class="check"><strong>Check:</strong> The arm points at its orange dot and the knob points at its orange dot. Ready for card 1.</p>
     <div class="nav">
       <button type="button" class="back">Back</button>
       <button type="button" class="next">Next</button>
@@ -679,7 +567,7 @@
     <span class="badge card-kind meet-badge">GEARS</span>
     <h1>Meet the gears</h1>
   </header>
-  <div class="meet-row"><figure class="gear-card big"><img src="renders/gear-32270.png" alt="12-tooth gear" style="--s:0.362"><figcaption><b>12</b> teeth</figcaption></figure><figure class="gear-card big"><img src="renders/gear-18575.png" alt="20-tooth gear" style="--s:0.574"><figcaption><b>20</b> teeth</figcaption></figure><figure class="gear-card big"><img src="renders/gear-46372.png" alt="28-tooth gear" style="--s:0.787"><figcaption><b>28</b> teeth</figcaption></figure><figure class="gear-card big"><img src="renders/gear-32498.png" alt="36-tooth gear" style="--s:1.000"><figcaption><b>36</b> teeth</figcaption></figure></div>
+  <div class="meet-row"><figure class="gear-card big"><img src="part-1/renders/gear-32270.png" alt="12-tooth gear" style="--s:0.362"><figcaption><b>12</b> teeth</figcaption></figure><figure class="gear-card big"><img src="part-1/renders/gear-32498.png" alt="36-tooth gear" style="--s:1.000"><figcaption><b>36</b> teeth</figcaption></figure></div>
   <p class="meet-note">The number is how many teeth each gear has. No need to count them.
   The gear with more teeth is the bigger one.</p>
   <footer>
@@ -693,11 +581,11 @@
 <section class="page challenge question kind-guess" data-card="1" data-next-label="See the answer" hidden>
   <header>
     <span class="badge card-kind">GUESS</span>
-    <h1>Turn the wheel the way a clock goes. Which way does the arm go?</h1>
+    <h1>Turn the knob the way a clock goes. Which way does the arm go?</h1>
     <span class="qmark" aria-hidden="true">?</span>
   </header>
   <div class="qbody">
-    <div class="qart"><img class="qpic" src="renders/solution-model.png" alt="the clock"><div class="gear-strip"><figure class="gear-card"><img src="renders/gear-32498.png" alt="36-tooth gear" style="--s:1.000"><figcaption><b>36</b> teeth<span class="gear-role">arm</span></figcaption></figure><figure class="gear-card"><img src="renders/gear-46372.png" alt="28-tooth gear" style="--s:0.787"><figcaption><b>28</b> teeth</figcaption></figure><figure class="gear-card"><img src="renders/gear-18575.png" alt="20-tooth gear" style="--s:0.574"><figcaption><b>20</b> teeth</figcaption></figure><figure class="gear-card"><img src="renders/gear-32270.png" alt="12-tooth gear" style="--s:0.362"><figcaption><b>12</b> teeth<span class="gear-role">wheel</span></figcaption></figure></div></div>
+    <div class="qart"><img class="qpic" src="part-1/renders/solution-model.png" alt="the clock"><div class="gear-strip"><figure class="gear-card"><img src="part-1/renders/gear-32498.png" alt="36-tooth gear" style="--s:1.000"><figcaption><b>36</b> teeth<span class="gear-role">arm</span></figcaption></figure><figure class="gear-card"><img src="part-1/renders/gear-32270.png" alt="12-tooth gear" style="--s:0.362"><figcaption><b>12</b> teeth<span class="gear-role">knob</span></figcaption></figure></div></div>
     <div class="guess" data-card="1" data-key="ratio-direction"><p class="guess-title">What do you think?</p><div class="chips big"><button type="button" class="chip way" data-guess="the same way"><svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="M 0 -13 A 13 13 0 1 1 -12.4 4" fill="none" stroke="currentColor" stroke-width="4"/><path d="M -18 0 L -12 6 L -6 0 Z" fill="currentColor"/></svg><span>Same way</span></button><button type="button" class="chip way" data-guess="the other way"><svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="M 0 -13 A 13 13 0 1 0 12.4 4" fill="none" stroke="currentColor" stroke-width="4"/><path d="M 18 0 L 12 6 L 6 0 Z" fill="currentColor"/></svg><span>Other way</span></button></div><p class="guess-said" aria-live="polite"></p></div>
   </div>
   <footer>
@@ -711,16 +599,16 @@
 <section class="page challenge answer-page kind-guess" data-card="1" hidden>
   <header>
     <span class="badge card-kind answer-badge">ANSWER</span>
-    <h1 class="small">Turn the wheel the way a clock goes. Which way does the arm go?</h1>
+    <h1 class="small">Turn the knob the way a clock goes. Which way does the arm go?</h1>
   </header>
   <p class="your-guess" data-card="1" data-key="ratio-direction"></p>
   <div class="abody">
-    <div class="play"><div class="toys"><div class="toy" data-kind="machine" data-machine="{&quot;gears&quot;: [{&quot;t&quot;: 36, &quot;part&quot;: &quot;32498.dat&quot;, &quot;x&quot;: 60.0, &quot;num&quot;: 1, &quot;den&quot;: 3, &quot;way&quot;: &quot;reverse&quot;, &quot;wheel&quot;: false, &quot;arm&quot;: true}, {&quot;t&quot;: 28, &quot;part&quot;: &quot;46372.dat&quot;, &quot;x&quot;: -20.0, &quot;num&quot;: 3, &quot;den&quot;: 7, &quot;way&quot;: &quot;same&quot;, &quot;wheel&quot;: false, &quot;arm&quot;: false}, {&quot;t&quot;: 20, &quot;part&quot;: &quot;18575.dat&quot;, &quot;x&quot;: -80.0, &quot;num&quot;: 3, &quot;den&quot;: 5, &quot;way&quot;: &quot;reverse&quot;, &quot;wheel&quot;: false, &quot;arm&quot;: false}, {&quot;t&quot;: 12, &quot;part&quot;: &quot;32270.dat&quot;, &quot;x&quot;: -120.0, &quot;num&quot;: 1, &quot;den&quot;: 1, &quot;way&quot;: &quot;same&quot;, &quot;wheel&quot;: true, &quot;arm&quot;: false}], &quot;short&quot;: false}" data-dots="1" data-mode="way"><img class="shot" src="renders/solution-model.png" alt="the machine"></div></div><div class="toy-controls" data-step="0.25"><button type="button" class="go once">Turn the wheel a little</button><button type="button" class="go reset">Start again</button></div></div>
+    <div class="play"><div class="toys"><div class="toy" data-kind="machine" data-machine="{&quot;gears&quot;: [{&quot;t&quot;: 36, &quot;part&quot;: &quot;32498.dat&quot;, &quot;n&quot;: 1, &quot;x&quot;: -60.0, &quot;z&quot;: -50.0, &quot;num&quot;: 1, &quot;den&quot;: 3, &quot;way&quot;: &quot;reverse&quot;, &quot;pushes&quot;: 1, &quot;wheel&quot;: false, &quot;arm&quot;: 1, &quot;short&quot;: true, &quot;role&quot;: &quot;arm&quot;}, {&quot;t&quot;: 12, &quot;part&quot;: &quot;32270.dat&quot;, &quot;n&quot;: 1, &quot;x&quot;: -120.0, &quot;z&quot;: -50.0, &quot;num&quot;: 1, &quot;den&quot;: 1, &quot;way&quot;: &quot;same&quot;, &quot;pushes&quot;: 0, &quot;wheel&quot;: true, &quot;arm&quot;: 0, &quot;short&quot;: false, &quot;role&quot;: &quot;knob&quot;}], &quot;short&quot;: true}" data-dots="1" data-mode="way"><img class="shot" src="part-1/renders/solution-model.png" alt="the machine"></div></div><div class="toy-controls" data-step="0.25"><button type="button" class="go once">Turn the knob a little</button><button type="button" class="go reset">Start again</button></div></div>
     <div class="explain">
       <h2>The math</h2>
-      <ul><li>The 36-tooth gear turns the other way from the 12-tooth gear.</li><li>From the 12-tooth gear to the 36-tooth gear is 4 gears in a row. Even, so the other way.</li><li>The 28-tooth gear turns the same way as the 12-tooth gear.</li><li>From the 12-tooth gear to the 28-tooth gear is 3 gears in a row. Odd, so the same way.</li></ul>
+      <ul><li>The arm turns the other way from the knob.</li><li>From the knob to the arm is 1 push. Each push turns the next gear the other way. Odd, so the other way.</li></ul>
       <h2>What you see</h2>
-      <p>Look behind the board. Each gear pushes the next one the other way. The arm is three pushes from the wheel, so it goes backwards. The grey gear is two pushes away, so it goes the same way as the wheel.</p>
+      <p>Look behind the board. The small gear&#x27;s teeth push the big gear&#x27;s teeth, and a pushed gear turns the other way. One push from the knob&#x27;s gear to the arm&#x27;s gear, so the arm goes backwards.</p>
     </div>
   </div>
   <footer>
@@ -734,11 +622,11 @@
 <section class="page challenge question kind-guess" data-card="2" data-next-label="See the answer" hidden>
   <header>
     <span class="badge card-kind">GUESS</span>
-    <h1>The knob and the arm are on their orange dots. How many turns of the wheel until the arm is back on its dot?</h1>
+    <h1>The knob and the arm are on their orange dots. How many turns of the knob until the arm is back on its dot?</h1>
     <span class="qmark" aria-hidden="true">?</span>
   </header>
   <div class="qbody">
-    <div class="qart"><img class="qpic" src="renders/solution-model.png" alt="the clock"><div class="gear-strip"><figure class="gear-card"><img src="renders/gear-32498.png" alt="36-tooth gear" style="--s:1.000"><figcaption><b>36</b> teeth<span class="gear-role">arm</span></figcaption></figure><figure class="gear-card"><img src="renders/gear-46372.png" alt="28-tooth gear" style="--s:0.787"><figcaption><b>28</b> teeth</figcaption></figure><figure class="gear-card"><img src="renders/gear-18575.png" alt="20-tooth gear" style="--s:0.574"><figcaption><b>20</b> teeth</figcaption></figure><figure class="gear-card"><img src="renders/gear-32270.png" alt="12-tooth gear" style="--s:0.362"><figcaption><b>12</b> teeth<span class="gear-role">wheel</span></figcaption></figure></div></div>
+    <div class="qart"><img class="qpic" src="part-1/renders/solution-model.png" alt="the clock"><div class="gear-strip"><figure class="gear-card"><img src="part-1/renders/gear-32498.png" alt="36-tooth gear" style="--s:1.000"><figcaption><b>36</b> teeth<span class="gear-role">arm</span></figcaption></figure><figure class="gear-card"><img src="part-1/renders/gear-32270.png" alt="12-tooth gear" style="--s:0.362"><figcaption><b>12</b> teeth<span class="gear-role">knob</span></figcaption></figure></div></div>
     <div class="guess" data-card="2" data-key="ratio-count"><p class="guess-title">What do you think?</p><div class="chips"><button type="button" class="chip" data-guess="1" style="--chip:#e63946">1</button><button type="button" class="chip" data-guess="2" style="--chip:#f4a261">2</button><button type="button" class="chip" data-guess="3" style="--chip:#e9c46a">3</button><button type="button" class="chip" data-guess="4" style="--chip:#57cc99">4</button><button type="button" class="chip" data-guess="5" style="--chip:#2a9d8f">5</button><button type="button" class="chip" data-guess="6" style="--chip:#4ea8de">6</button><button type="button" class="chip" data-guess="7" style="--chip:#5e60ce">7</button><button type="button" class="chip" data-guess="8" style="--chip:#c77dff">8</button><button type="button" class="chip" data-guess="9" style="--chip:#f28ab2">9</button><button type="button" class="chip" data-guess="10" style="--chip:#e63946">10</button><button type="button" class="chip" data-guess="11" style="--chip:#f4a261">11</button><button type="button" class="chip" data-guess="12" style="--chip:#e9c46a">12</button></div><p class="guess-said" aria-live="polite"></p></div>
   </div>
   <footer>
@@ -752,16 +640,16 @@
 <section class="page challenge answer-page kind-guess" data-card="2" hidden>
   <header>
     <span class="badge card-kind answer-badge">ANSWER</span>
-    <h1 class="small">The knob and the arm are on their orange dots. How many turns of the wheel until the arm is back on its dot?</h1>
+    <h1 class="small">The knob and the arm are on their orange dots. How many turns of the knob until the arm is back on its dot?</h1>
   </header>
   <p class="your-guess" data-card="2" data-key="ratio-count"></p>
   <div class="abody">
-    <div class="play"><div class="toys"><div class="toy" data-kind="machine" data-machine="{&quot;gears&quot;: [{&quot;t&quot;: 36, &quot;part&quot;: &quot;32498.dat&quot;, &quot;x&quot;: 60.0, &quot;num&quot;: 1, &quot;den&quot;: 3, &quot;way&quot;: &quot;reverse&quot;, &quot;wheel&quot;: false, &quot;arm&quot;: true}, {&quot;t&quot;: 28, &quot;part&quot;: &quot;46372.dat&quot;, &quot;x&quot;: -20.0, &quot;num&quot;: 3, &quot;den&quot;: 7, &quot;way&quot;: &quot;same&quot;, &quot;wheel&quot;: false, &quot;arm&quot;: false}, {&quot;t&quot;: 20, &quot;part&quot;: &quot;18575.dat&quot;, &quot;x&quot;: -80.0, &quot;num&quot;: 3, &quot;den&quot;: 5, &quot;way&quot;: &quot;reverse&quot;, &quot;wheel&quot;: false, &quot;arm&quot;: false}, {&quot;t&quot;: 12, &quot;part&quot;: &quot;32270.dat&quot;, &quot;x&quot;: -120.0, &quot;num&quot;: 1, &quot;den&quot;: 1, &quot;way&quot;: &quot;same&quot;, &quot;wheel&quot;: true, &quot;arm&quot;: false}], &quot;short&quot;: false}" data-dots="3"><img class="shot" src="renders/solution-model.png" alt="the machine"></div></div><div class="toy-controls"><button type="button" class="go once">Turn the wheel once</button><button type="button" class="go home">Turn until it is home</button><button type="button" class="go reset">Start again</button><span class="turns">Wheel turns: <b>0</b></span></div></div>
+    <div class="play"><div class="toys"><div class="toy" data-kind="machine" data-machine="{&quot;gears&quot;: [{&quot;t&quot;: 36, &quot;part&quot;: &quot;32498.dat&quot;, &quot;n&quot;: 1, &quot;x&quot;: -60.0, &quot;z&quot;: -50.0, &quot;num&quot;: 1, &quot;den&quot;: 3, &quot;way&quot;: &quot;reverse&quot;, &quot;pushes&quot;: 1, &quot;wheel&quot;: false, &quot;arm&quot;: 1, &quot;short&quot;: true, &quot;role&quot;: &quot;arm&quot;}, {&quot;t&quot;: 12, &quot;part&quot;: &quot;32270.dat&quot;, &quot;n&quot;: 1, &quot;x&quot;: -120.0, &quot;z&quot;: -50.0, &quot;num&quot;: 1, &quot;den&quot;: 1, &quot;way&quot;: &quot;same&quot;, &quot;pushes&quot;: 0, &quot;wheel&quot;: true, &quot;arm&quot;: 0, &quot;short&quot;: false, &quot;role&quot;: &quot;knob&quot;}], &quot;short&quot;: true}" data-dots="0"><img class="shot" src="part-1/renders/solution-model.png" alt="the machine"></div></div><div class="toy-controls"><button type="button" class="go once">Turn the knob once</button><button type="button" class="go home">Turn until it is home</button><button type="button" class="go reset">Start again</button><span class="turns">Knob turns: <b>0</b></span></div></div>
     <div class="explain">
       <h2>The math</h2>
-      <ul><li>One turn of the 12-tooth gear turns the 36-tooth gear 1/3 of the way around, the other way.</li><li>After 3 turns of the 12-tooth gear, both are home. The 36-tooth gear went around 1 time.</li></ul>
+      <ul><li>One turn of the knob turns the arm 1/3 of the way around, the other way.</li><li>Turn by turn: 1/3, 2/3, 3/3. 3/3 is all the way round: home.</li><li>After 3 turns of the knob, both are home. The arm went around 1 time.</li></ul>
       <h2>What you see</h2>
-      <p>The arm is fixed to the big gear, behind the white hub. Each turn of the small gear walks that big gear one third of the way round, the other way. Three turns and the arm is on its dot again.</p>
+      <p>Each turn walks the arm one third of the way round: 1/3, then 2/3, then 3/3, and 3/3 is all the way home. Put a finger on one tooth of the big gear: one turn of the small gear pushes 12 teeth past it. The big gear has 36, so it takes 12, 24, 36: three turns.</p>
     </div>
   </div>
   <footer>
@@ -772,37 +660,310 @@
     </div>
   </footer>
 </section>
-<section class="page challenge question kind-why" data-card="3" data-next-label="See the answer" hidden>
-  <header>
-    <span class="badge card-kind">WHY</span>
-    <h1>The wheel&#x27;s gear has 12 teeth. The arm&#x27;s gear has 36. Why is it 3 turns?</h1>
-    <span class="qmark" aria-hidden="true">?</span>
-  </header>
-  <div class="qbody">
-    <div class="qart"><img class="qpic" src="renders/solution-model.png" alt="the clock"><div class="gear-strip"><figure class="gear-card"><img src="renders/gear-32498.png" alt="36-tooth gear" style="--s:1.000"><figcaption><b>36</b> teeth<span class="gear-role">arm</span></figcaption></figure><figure class="gear-card"><img src="renders/gear-46372.png" alt="28-tooth gear" style="--s:0.787"><figcaption><b>28</b> teeth</figcaption></figure><figure class="gear-card"><img src="renders/gear-18575.png" alt="20-tooth gear" style="--s:0.574"><figcaption><b>20</b> teeth</figcaption></figure><figure class="gear-card"><img src="renders/gear-32270.png" alt="12-tooth gear" style="--s:0.362"><figcaption><b>12</b> teeth<span class="gear-role">wheel</span></figcaption></figure></div></div>
-    <div class="guess" data-card="3" data-key="ratio-teeth"><p class="guess-title">What do you think?</p><div class="say-bubble"><span>Say it out loud first.</span><button type="button" class="chip said" data-guess="said it">I said it!</button></div><p class="guess-said" aria-live="polite"></p></div>
+<section class="page part-title" data-part="2" hidden>
+  <div class="part-card">
+    <p class="part-no">Part II</p>
+    <h1>Four friends in a row</h1>
   </div>
   <footer>
-    <p class="check"><strong>Card 3.</strong> Say why. Show it on the clock.</p>
+    <p class="check">Build it first. Then the cards.</p>
     <div class="nav">
       <button type="button" class="back">Back</button>
       <button type="button" class="next">Next</button>
     </div>
   </footer>
 </section>
-<section class="page challenge answer-page kind-why" data-card="3" hidden>
+<section class="page" data-step="1" hidden>
+  <header>
+    <span class="badge">1</span>
+    <h1>what stays</h1>
+    <span class="bin">Part II · Prime</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Take off</h2>
+      <ul class="remove"><li>Sully&#x27;s azure arm</li><li>Sully&#x27;s 36-tooth gear</li><li>Sully&#x27;s black axle and its bush</li><li>the arm&#x27;s orange dot and its peg</li></ul>
+      <h2>Add</h2>
+      <ul><li>(nothing new)</li></ul>
+      <p class="copy">Take Sully off. Pip and the knob stay.</p>
+    </aside>
+    <img class="hero" src="part-2/renders/step-001.png" alt="Step 1: what stays">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> Only Pip is left behind the board.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="2" hidden>
+  <header>
+    <span class="badge">2</span>
+    <h1>Tika&#x27;s axle</h1>
+    <span class="bin">Part II · Prime</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x Black 4M axle | 1x Medium Stone Grey bush</li></ul>
+      <p class="copy">Skip one hole. Tika&#x27;s axle.</p>
+    </aside>
+    <img class="hero" src="part-2/renders/step-002.png" alt="Step 2: Tika&#x27;s axle">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> One empty hole between Pip&#x27;s axle and Tika&#x27;s: 12 and 20 teeth make 32, two holes apart.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="3" hidden>
+  <header>
+    <span class="badge">3</span>
+    <h1>Tika&#x27;s gear</h1>
+    <span class="bin">Part II · Prime</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x Medium Stone Grey bush | 1x Brick Yellow 20-tooth gear</li></ul>
+      <p class="copy">Tika, 20 teeth. Teeth between Pip&#x27;s teeth.</p>
+    </aside>
+    <img class="hero" src="part-2/renders/step-003.png" alt="Step 3: Tika&#x27;s gear">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> Turn the knob. Tika turns too.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="4" hidden>
+  <header>
+    <span class="badge">4</span>
+    <h1>Coco&#x27;s axle</h1>
+    <span class="bin">Part II · Prime</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x Black 4M axle | 1x Medium Stone Grey bush</li></ul>
+      <p class="copy">Skip two holes. Coco&#x27;s axle.</p>
+    </aside>
+    <img class="hero" src="part-2/renders/step-004.png" alt="Step 4: Coco&#x27;s axle">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> Two empty holes between Tika&#x27;s axle and Coco&#x27;s: 20 and 28 make 48, three holes apart.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="5" hidden>
+  <header>
+    <span class="badge">5</span>
+    <h1>Coco&#x27;s gear</h1>
+    <span class="bin">Part II · Prime</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x Medium Stone Grey bush | 1x Medium Stone Grey 28-tooth gear</li></ul>
+      <p class="copy">Coco, 28 teeth.</p>
+    </aside>
+    <img class="hero" src="part-2/renders/step-005.png" alt="Step 5: Coco&#x27;s gear">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> Turn the knob. Tika and Coco both turn.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="6" hidden>
+  <header>
+    <span class="badge">6</span>
+    <h1>Sully&#x27;s axle</h1>
+    <span class="bin">Part II · Prime</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x Black 4M axle | 1x Medium Stone Grey bush</li></ul>
+      <p class="copy">Skip three holes. Sully&#x27;s axle, bush at the back.</p>
+    </aside>
+    <img class="hero" src="part-2/renders/step-006.png" alt="Step 6: Sully&#x27;s axle">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> Three empty holes between Coco&#x27;s axle and Sully&#x27;s: 28 and 36 make 64, four holes apart.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="7" hidden>
+  <header>
+    <span class="badge">7</span>
+    <h1>Sully&#x27;s gear</h1>
+    <span class="bin">Part II · Prime</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x Black 36-tooth gear</li></ul>
+      <p class="copy">Sully, 36 teeth. The slowest friend.</p>
+    </aside>
+    <img class="hero" src="part-2/renders/step-007.png" alt="Step 7: Sully&#x27;s gear">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> Turn the knob. All four friends turn. Sully is the slowest.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="8" hidden>
+  <header>
+    <span class="badge">8</span>
+    <h1>Sully&#x27;s hub</h1>
+    <span class="bin">Part II · Essential</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x White 43 mm wheel</li></ul>
+      <p class="copy">A white wheel on Sully&#x27;s axle.</p>
+    </aside>
+    <img class="hero" src="part-2/renders/step-008.png" alt="Step 8: Sully&#x27;s hub">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> The wheel turns when you turn the knob.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="9" hidden>
+  <header>
+    <span class="badge">9</span>
+    <h1>two pegs</h1>
+    <span class="bin">Part II · Prime</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>2x Black peg</li></ul>
+      <p class="copy">One peg above the middle, one below.</p>
+    </aside>
+    <img class="hero" src="part-2/renders/step-009.png" alt="Step 9: two pegs">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> Two pegs, one straight above the other.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="10" hidden>
+  <header>
+    <span class="badge">10</span>
+    <h1>Sully&#x27;s long arm</h1>
+    <span class="bin">Part II · Essential</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x Bright Blue 7M beam</li></ul>
+      <p class="copy">Sully&#x27;s long arm hangs straight down.</p>
+    </aside>
+    <img class="hero" src="part-2/renders/step-010.png" alt="Step 10: Sully&#x27;s long arm">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> Sully&#x27;s arm hangs straight down. Turn the knob and it moves.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="11" hidden>
+  <header>
+    <span class="badge">11</span>
+    <h1>the arm&#x27;s dot</h1>
+    <span class="bin">Part II · Prime and Essential</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x Black peg | 1x Bright Orange round tile with a hole</li></ul>
+      <p class="copy">The arm&#x27;s orange dot, under its new home.</p>
+    </aside>
+    <img class="hero" src="part-2/renders/step-011.png" alt="Step 11: the arm&#x27;s dot">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> The knob points at its dot and the arm points at its own. Ready for card 3.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page meet" data-meet="1" hidden>
+  <header>
+    <span class="badge card-kind meet-badge">GEARS</span>
+    <h1>Meet the gears</h1>
+  </header>
+  <div class="meet-row"><figure class="gear-card big"><img src="part-2/renders/gear-32270.png" alt="12-tooth gear" style="--s:0.362"><figcaption><b>12</b> teeth</figcaption></figure><figure class="gear-card big"><img src="part-2/renders/gear-18575.png" alt="20-tooth gear" style="--s:0.574"><figcaption><b>20</b> teeth</figcaption></figure><figure class="gear-card big"><img src="part-2/renders/gear-46372.png" alt="28-tooth gear" style="--s:0.787"><figcaption><b>28</b> teeth</figcaption></figure><figure class="gear-card big"><img src="part-2/renders/gear-32498.png" alt="36-tooth gear" style="--s:1.000"><figcaption><b>36</b> teeth</figcaption></figure></div>
+  <p class="meet-note">The number is how many teeth each gear has. No need to count them.
+  The gear with more teeth is the bigger one.</p>
+  <footer>
+    <p class="check">These are the gears on the back of the clock.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page challenge question kind-guess" data-card="3" data-next-label="See the answer" hidden>
+  <header>
+    <span class="badge card-kind">GUESS</span>
+    <h1>Now there are four gears in a row. Is the arm faster or slower than before? Count the turns until it is back on its dot.</h1>
+    <span class="qmark" aria-hidden="true">?</span>
+  </header>
+  <div class="qbody">
+    <div class="qart"><img class="qpic" src="part-2/renders/solution-model.png" alt="the clock"><div class="gear-strip"><figure class="gear-card"><img src="part-2/renders/gear-32498.png" alt="36-tooth gear" style="--s:1.000"><figcaption><b>36</b> teeth<span class="gear-role">arm</span></figcaption></figure><figure class="gear-card"><img src="part-2/renders/gear-46372.png" alt="28-tooth gear" style="--s:0.787"><figcaption><b>28</b> teeth</figcaption></figure><figure class="gear-card"><img src="part-2/renders/gear-18575.png" alt="20-tooth gear" style="--s:0.574"><figcaption><b>20</b> teeth</figcaption></figure><figure class="gear-card"><img src="part-2/renders/gear-32270.png" alt="12-tooth gear" style="--s:0.362"><figcaption><b>12</b> teeth<span class="gear-role">knob</span></figcaption></figure></div></div>
+    <div class="guess" data-card="3" data-key="ratio-idler"><p class="guess-title">What do you think?</p><div class="chips"><button type="button" class="chip" data-guess="1" style="--chip:#e63946">1</button><button type="button" class="chip" data-guess="2" style="--chip:#f4a261">2</button><button type="button" class="chip" data-guess="3" style="--chip:#e9c46a">3</button><button type="button" class="chip" data-guess="4" style="--chip:#57cc99">4</button><button type="button" class="chip" data-guess="5" style="--chip:#2a9d8f">5</button><button type="button" class="chip" data-guess="6" style="--chip:#4ea8de">6</button><button type="button" class="chip" data-guess="7" style="--chip:#5e60ce">7</button><button type="button" class="chip" data-guess="8" style="--chip:#c77dff">8</button><button type="button" class="chip" data-guess="9" style="--chip:#f28ab2">9</button><button type="button" class="chip" data-guess="10" style="--chip:#e63946">10</button><button type="button" class="chip" data-guess="11" style="--chip:#f4a261">11</button><button type="button" class="chip" data-guess="12" style="--chip:#e9c46a">12</button></div><p class="guess-said" aria-live="polite"></p></div>
+  </div>
+  <footer>
+    <p class="check"><strong>Card 3.</strong> Guess first. Then turn it and see.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page challenge answer-page kind-guess" data-card="3" hidden>
   <header>
     <span class="badge card-kind answer-badge">ANSWER</span>
-    <h1 class="small">The wheel&#x27;s gear has 12 teeth. The arm&#x27;s gear has 36. Why is it 3 turns?</h1>
+    <h1 class="small">Now there are four gears in a row. Is the arm faster or slower than before? Count the turns until it is back on its dot.</h1>
   </header>
-  <p class="your-guess" data-card="3" data-key="ratio-teeth"></p>
+  <p class="your-guess" data-card="3" data-key="ratio-idler"></p>
   <div class="abody">
-    <div class="play"><div class="toys"><div class="toy" data-kind="machine" data-machine="{&quot;gears&quot;: [{&quot;t&quot;: 36, &quot;part&quot;: &quot;32498.dat&quot;, &quot;x&quot;: 60.0, &quot;num&quot;: 1, &quot;den&quot;: 3, &quot;way&quot;: &quot;reverse&quot;, &quot;wheel&quot;: false, &quot;arm&quot;: true}, {&quot;t&quot;: 28, &quot;part&quot;: &quot;46372.dat&quot;, &quot;x&quot;: -20.0, &quot;num&quot;: 3, &quot;den&quot;: 7, &quot;way&quot;: &quot;same&quot;, &quot;wheel&quot;: false, &quot;arm&quot;: false}, {&quot;t&quot;: 20, &quot;part&quot;: &quot;18575.dat&quot;, &quot;x&quot;: -80.0, &quot;num&quot;: 3, &quot;den&quot;: 5, &quot;way&quot;: &quot;reverse&quot;, &quot;wheel&quot;: false, &quot;arm&quot;: false}, {&quot;t&quot;: 12, &quot;part&quot;: &quot;32270.dat&quot;, &quot;x&quot;: -120.0, &quot;num&quot;: 1, &quot;den&quot;: 1, &quot;way&quot;: &quot;same&quot;, &quot;wheel&quot;: true, &quot;arm&quot;: false}], &quot;short&quot;: false}" data-dots="3"><img class="shot" src="renders/solution-model.png" alt="the machine"></div></div><div class="toy-controls"><button type="button" class="go once">Turn the wheel once</button><button type="button" class="go home">Turn until it is home</button><button type="button" class="go reset">Start again</button><span class="turns">Wheel turns: <b>0</b></span></div></div>
+    <div class="play"><div class="toys"><div class="toy" data-kind="machine" data-machine="{&quot;gears&quot;: [{&quot;t&quot;: 36, &quot;part&quot;: &quot;32498.dat&quot;, &quot;n&quot;: 1, &quot;x&quot;: 60.0, &quot;z&quot;: -50.0, &quot;num&quot;: 1, &quot;den&quot;: 3, &quot;way&quot;: &quot;reverse&quot;, &quot;pushes&quot;: 3, &quot;wheel&quot;: false, &quot;arm&quot;: 1, &quot;short&quot;: false, &quot;role&quot;: &quot;arm&quot;}, {&quot;t&quot;: 28, &quot;part&quot;: &quot;46372.dat&quot;, &quot;n&quot;: 1, &quot;x&quot;: -20.0, &quot;z&quot;: -50.0, &quot;num&quot;: 3, &quot;den&quot;: 7, &quot;way&quot;: &quot;same&quot;, &quot;pushes&quot;: 2, &quot;wheel&quot;: false, &quot;arm&quot;: 0, &quot;short&quot;: false, &quot;role&quot;: &quot;&quot;}, {&quot;t&quot;: 20, &quot;part&quot;: &quot;18575.dat&quot;, &quot;n&quot;: 1, &quot;x&quot;: -80.0, &quot;z&quot;: -50.0, &quot;num&quot;: 3, &quot;den&quot;: 5, &quot;way&quot;: &quot;reverse&quot;, &quot;pushes&quot;: 1, &quot;wheel&quot;: false, &quot;arm&quot;: 0, &quot;short&quot;: false, &quot;role&quot;: &quot;&quot;}, {&quot;t&quot;: 12, &quot;part&quot;: &quot;32270.dat&quot;, &quot;n&quot;: 1, &quot;x&quot;: -120.0, &quot;z&quot;: -50.0, &quot;num&quot;: 1, &quot;den&quot;: 1, &quot;way&quot;: &quot;same&quot;, &quot;pushes&quot;: 0, &quot;wheel&quot;: true, &quot;arm&quot;: 0, &quot;short&quot;: false, &quot;role&quot;: &quot;knob&quot;}], &quot;short&quot;: false}" data-dots="0"><img class="shot" src="part-2/renders/solution-model.png" alt="the machine"></div></div><div class="toy-controls"><button type="button" class="go once">Turn the knob once</button><button type="button" class="go home">Turn until it is home</button><button type="button" class="go reset">Start again</button><span class="turns">Knob turns: <b>0</b></span></div></div>
     <div class="explain">
       <h2>The math</h2>
-      <ul><li>One turn of the 12-tooth gear turns the 36-tooth gear 1/3 of the way around, the other way.</li><li>After 3 turns of the 12-tooth gear, both are home. The 36-tooth gear went around 1 time.</li></ul>
+      <ul><li>One turn of the knob turns the arm 1/3 of the way around, the other way.</li><li>Turn by turn: 1/3, 2/3, 3/3. 3/3 is all the way round: home.</li><li>After 3 turns of the knob, both are home. The arm went around 1 time.</li></ul>
       <h2>What you see</h2>
-      <p>Put a finger on one tooth of the big gear. One turn of the small gear pushes 12 teeth past your finger. The big gear has 36 teeth, so it takes three pushes to come all the way home: 12, then 24, then 36.</p>
+      <p>Still 3, just like with two gears. The tan and grey gears in the middle only pass the 12 teeth along: one turn of the small gear pushes 12 teeth of every gear in the row, and 12 of the big gear&#x27;s 36 is a third. The middle gears spin, but they do not change how far the big gear goes. Now it is 3 pushes from the knob to the arm, still odd, so the arm still goes the other way.</p>
     </div>
   </div>
   <footer>
@@ -816,12 +977,12 @@
 <section class="page challenge question kind-try" data-card="4" data-next-label="See the answer" hidden>
   <header>
     <span class="badge card-kind">TRY</span>
-    <h1>Take the tan gear and the grey gear off. Put the big gear three holes from the small one. Is the arm faster now?</h1>
+    <h1>Take the small gear off. Move the yellow axle, the crank and the knob to the tan gear&#x27;s hole. How many turns until the arm is back on its dot?</h1>
     <span class="qmark" aria-hidden="true">?</span>
   </header>
   <div class="qbody">
-    <div class="qart"><img class="qpic" src="renders/solution-model.png" alt="the clock"><div class="gear-strip"><figure class="gear-card"><img src="renders/gear-32498.png" alt="36-tooth gear" style="--s:1.000"><figcaption><b>36</b> teeth<span class="gear-role">arm</span></figcaption></figure><figure class="gear-card"><img src="renders/gear-32270.png" alt="12-tooth gear" style="--s:0.362"><figcaption><b>12</b> teeth<span class="gear-role">wheel</span></figcaption></figure></div></div>
-    <div class="guess" data-card="4" data-key="ratio-idler"><p class="guess-title">What do you think?</p><div class="chips big"><button type="button" class="chip yes" data-guess="yes">Yes</button><button type="button" class="chip no" data-guess="no">No</button></div><p class="guess-said" aria-live="polite"></p></div>
+    <div class="qart"><img class="qpic" src="part-2/renders/solution-model.png" alt="the clock"><div class="gear-strip"><figure class="gear-card"><img src="part-2/renders/gear-32498.png" alt="36-tooth gear" style="--s:1.000"><figcaption><b>36</b> teeth<span class="gear-role">arm</span></figcaption></figure><figure class="gear-card"><img src="part-2/renders/gear-46372.png" alt="28-tooth gear" style="--s:0.787"><figcaption><b>28</b> teeth</figcaption></figure><figure class="gear-card"><img src="part-2/renders/gear-18575.png" alt="20-tooth gear" style="--s:0.574"><figcaption><b>20</b> teeth<span class="gear-role">knob</span></figcaption></figure></div></div>
+    <div class="guess" data-card="4" data-key="ratio-non-unit"><p class="guess-title">What do you think?</p><div class="chips"><button type="button" class="chip" data-guess="1" style="--chip:#e63946">1</button><button type="button" class="chip" data-guess="2" style="--chip:#f4a261">2</button><button type="button" class="chip" data-guess="3" style="--chip:#e9c46a">3</button><button type="button" class="chip" data-guess="4" style="--chip:#57cc99">4</button><button type="button" class="chip" data-guess="5" style="--chip:#2a9d8f">5</button><button type="button" class="chip" data-guess="6" style="--chip:#4ea8de">6</button><button type="button" class="chip" data-guess="7" style="--chip:#5e60ce">7</button><button type="button" class="chip" data-guess="8" style="--chip:#c77dff">8</button><button type="button" class="chip" data-guess="9" style="--chip:#f28ab2">9</button><button type="button" class="chip" data-guess="10" style="--chip:#e63946">10</button><button type="button" class="chip" data-guess="11" style="--chip:#f4a261">11</button><button type="button" class="chip" data-guess="12" style="--chip:#e9c46a">12</button></div><p class="guess-said" aria-live="polite"></p></div>
   </div>
   <footer>
     <p class="check"><strong>Card 4.</strong> Build it. Guess before you turn it.</p>
@@ -834,16 +995,16 @@
 <section class="page challenge answer-page kind-try" data-card="4" hidden>
   <header>
     <span class="badge card-kind answer-badge">ANSWER</span>
-    <h1 class="small">Take the tan gear and the grey gear off. Put the big gear three holes from the small one. Is the arm faster now?</h1>
+    <h1 class="small">Take the small gear off. Move the yellow axle, the crank and the knob to the tan gear&#x27;s hole. How many turns until the arm is back on its dot?</h1>
   </header>
-  <p class="your-guess" data-card="4" data-key="ratio-idler"></p>
+  <p class="your-guess" data-card="4" data-key="ratio-non-unit"></p>
   <div class="abody">
-    <div class="play"><div class="toys"><div class="toy" data-kind="machine" data-machine="{&quot;gears&quot;: [{&quot;t&quot;: 36, &quot;part&quot;: &quot;32498.dat&quot;, &quot;x&quot;: -60.0, &quot;num&quot;: 1, &quot;den&quot;: 3, &quot;way&quot;: &quot;reverse&quot;, &quot;wheel&quot;: false, &quot;arm&quot;: true}, {&quot;t&quot;: 12, &quot;part&quot;: &quot;32270.dat&quot;, &quot;x&quot;: -120.0, &quot;num&quot;: 1, &quot;den&quot;: 1, &quot;way&quot;: &quot;same&quot;, &quot;wheel&quot;: true, &quot;arm&quot;: false}], &quot;short&quot;: true}" data-dots="3"><img class="shot" src="renders/solution-challenge-no-middle.png" alt="the machine"></div></div><div class="toy-controls"><button type="button" class="go once">Turn the wheel once</button><button type="button" class="go home">Turn until it is home</button><button type="button" class="go reset">Start again</button><span class="turns">Wheel turns: <b>0</b></span></div></div>
+    <div class="play"><div class="toys"><div class="toy" data-kind="machine" data-machine="{&quot;gears&quot;: [{&quot;t&quot;: 36, &quot;part&quot;: &quot;32498.dat&quot;, &quot;n&quot;: 1, &quot;x&quot;: 60.0, &quot;z&quot;: -50.0, &quot;num&quot;: 5, &quot;den&quot;: 9, &quot;way&quot;: &quot;same&quot;, &quot;pushes&quot;: 2, &quot;wheel&quot;: false, &quot;arm&quot;: 1, &quot;short&quot;: false, &quot;role&quot;: &quot;arm&quot;}, {&quot;t&quot;: 28, &quot;part&quot;: &quot;46372.dat&quot;, &quot;n&quot;: 1, &quot;x&quot;: -20.0, &quot;z&quot;: -50.0, &quot;num&quot;: 5, &quot;den&quot;: 7, &quot;way&quot;: &quot;reverse&quot;, &quot;pushes&quot;: 1, &quot;wheel&quot;: false, &quot;arm&quot;: 0, &quot;short&quot;: false, &quot;role&quot;: &quot;&quot;}, {&quot;t&quot;: 20, &quot;part&quot;: &quot;18575.dat&quot;, &quot;n&quot;: 1, &quot;x&quot;: -80.0, &quot;z&quot;: -50.0, &quot;num&quot;: 1, &quot;den&quot;: 1, &quot;way&quot;: &quot;same&quot;, &quot;pushes&quot;: 0, &quot;wheel&quot;: true, &quot;arm&quot;: 0, &quot;short&quot;: false, &quot;role&quot;: &quot;knob&quot;}], &quot;short&quot;: false}" data-dots="0"><img class="shot" src="part-2/renders/solution-challenge-tan.png" alt="the machine"></div></div><div class="toy-controls"><button type="button" class="go once">Turn the knob once</button><button type="button" class="go home">Turn until it is home</button><button type="button" class="go reset">Start again</button><span class="turns">Knob turns: <b>0</b></span></div></div>
     <div class="explain">
       <h2>The math</h2>
-      <ul><li>One turn of the 12-tooth gear turns the 36-tooth gear 1/3 of the way around, the other way.</li><li>After 3 turns of the 12-tooth gear, both are home. The 36-tooth gear went around 1 time.</li></ul>
+      <ul><li>One turn of the knob turns the arm 5/9 of the way around, the same way.</li><li>After 9 turns of the knob, both are home. The arm went around 5 times.</li></ul>
       <h2>What you see</h2>
-      <p>The arm still needs 3 turns. The two gears you took off were only passing the 12 teeth along. They never changed how far the big gear turns. Skip two holes: the big gear goes in the third hole from the small one. Use the short azure arm, so it does not hit the wheel, and move the arm&#x27;s orange dot under it.</p>
+      <p>The knob is on the 20-tooth gear now. One turn pushes 20 of the big gear&#x27;s 36 teeth, which is five ninths of a turn, so the arm goes most of the way round and is not home. Nine turns bring it home, and by then the arm has gone round 5 times. Two pushes between the knob and the arm, so they turn the same way.</p>
     </div>
   </div>
   <footer>
@@ -854,37 +1015,250 @@
     </div>
   </footer>
 </section>
-<section class="page challenge question kind-try" data-card="5" data-next-label="See the answer" hidden>
-  <header>
-    <span class="badge card-kind">TRY</span>
-    <h1>Take the small gear off. Move the yellow axle, the wheel and the knob to the tan gear&#x27;s hole. How many turns until the arm is back on its dot?</h1>
-    <span class="qmark" aria-hidden="true">?</span>
-  </header>
-  <div class="qbody">
-    <div class="qart"><img class="qpic" src="renders/solution-model.png" alt="the clock"><div class="gear-strip"><figure class="gear-card"><img src="renders/gear-32498.png" alt="36-tooth gear" style="--s:1.000"><figcaption><b>36</b> teeth<span class="gear-role">arm</span></figcaption></figure><figure class="gear-card"><img src="renders/gear-46372.png" alt="28-tooth gear" style="--s:0.787"><figcaption><b>28</b> teeth</figcaption></figure><figure class="gear-card"><img src="renders/gear-18575.png" alt="20-tooth gear" style="--s:0.574"><figcaption><b>20</b> teeth<span class="gear-role">wheel</span></figcaption></figure></div></div>
-    <div class="guess" data-card="5" data-key="ratio-non-unit"><p class="guess-title">What do you think?</p><div class="chips"><button type="button" class="chip" data-guess="1" style="--chip:#e63946">1</button><button type="button" class="chip" data-guess="2" style="--chip:#f4a261">2</button><button type="button" class="chip" data-guess="3" style="--chip:#e9c46a">3</button><button type="button" class="chip" data-guess="4" style="--chip:#57cc99">4</button><button type="button" class="chip" data-guess="5" style="--chip:#2a9d8f">5</button><button type="button" class="chip" data-guess="6" style="--chip:#4ea8de">6</button><button type="button" class="chip" data-guess="7" style="--chip:#5e60ce">7</button><button type="button" class="chip" data-guess="8" style="--chip:#c77dff">8</button><button type="button" class="chip" data-guess="9" style="--chip:#f28ab2">9</button><button type="button" class="chip" data-guess="10" style="--chip:#e63946">10</button><button type="button" class="chip" data-guess="11" style="--chip:#f4a261">11</button><button type="button" class="chip" data-guess="12" style="--chip:#e9c46a">12</button></div><p class="guess-said" aria-live="polite"></p></div>
+<section class="page part-title" data-part="3" hidden>
+  <div class="part-card">
+    <p class="part-no">Part III</p>
+    <h1>Two hands</h1>
   </div>
   <footer>
-    <p class="check"><strong>Card 5.</strong> Build it. Guess before you turn it.</p>
+    <p class="check">Build it first. Then the cards.</p>
     <div class="nav">
       <button type="button" class="back">Back</button>
       <button type="button" class="next">Next</button>
     </div>
   </footer>
 </section>
-<section class="page challenge answer-page kind-try" data-card="5" hidden>
+<section class="page" data-step="1" hidden>
+  <header>
+    <span class="badge">1</span>
+    <h1>what stays</h1>
+    <span class="bin">Part III · Prime</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Take off</h2>
+      <ul class="remove"><li>Sully&#x27;s long arm, its two pegs and the white hub</li><li>Sully&#x27;s 36-tooth gear, axle and bush</li><li>Coco&#x27;s 28-tooth gear, axle and two bushes</li><li>Tika&#x27;s 20-tooth gear, axle and two bushes</li><li>the arm&#x27;s orange dot and its peg</li></ul>
+      <h2>Add</h2>
+      <ul><li>(nothing new)</li></ul>
+      <p class="copy">Take Sully, Coco and Tika off. Pip and the knob stay.</p>
+    </aside>
+    <img class="hero" src="part-3/renders/step-001.png" alt="Step 1: what stays">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> Only Pip is left behind the board, the same as at the start of part 2.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="2" hidden>
+  <header>
+    <span class="badge">2</span>
+    <h1>the fast hand&#x27;s axle</h1>
+    <span class="bin">Part III · Prime</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x Medium Stone Grey 5M axle | 1x Medium Stone Grey bush</li></ul>
+      <p class="copy">Skip two holes. A grey axle, bush at the back.</p>
+    </aside>
+    <img class="hero" src="part-3/renders/step-002.png" alt="Step 2: the fast hand&#x27;s axle">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> Two empty holes between Pip&#x27;s axle and this one, just like Sully&#x27;s in part 1. A little axle pokes out the front.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="3" hidden>
+  <header>
+    <span class="badge">3</span>
+    <h1>the first big gear</h1>
+    <span class="bin">Part III · Prime</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x Black 36-tooth gear</li></ul>
+      <p class="copy">A big gear, its teeth in Pip&#x27;s.</p>
+    </aside>
+    <img class="hero" src="part-3/renders/step-003.png" alt="Step 3: the first big gear">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> Turn the knob. The big gear turns too.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="4" hidden>
+  <header>
+    <span class="badge">4</span>
+    <h1>a small gear behind it</h1>
+    <span class="bin">Part III · Prime</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x Black 12-tooth gear</li></ul>
+      <p class="copy">A small gear behind it, on the same axle.</p>
+    </aside>
+    <img class="hero" src="part-3/renders/step-004.png" alt="Step 4: a small gear behind it">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> Turn the knob. The small gear turns with the big one.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="5" hidden>
+  <header>
+    <span class="badge">5</span>
+    <h1>the fast hand</h1>
+    <span class="bin">Part III · Prime</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x Medium Azure 1x2 beam with a cross hole</li></ul>
+      <p class="copy">The fast hand points down.</p>
+    </aside>
+    <img class="hero" src="part-3/renders/step-005.png" alt="Step 5: the fast hand">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> The fast hand points down. Turn the knob and it moves.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="6" hidden>
+  <header>
+    <span class="badge">6</span>
+    <h1>the slow hand&#x27;s axle</h1>
+    <span class="bin">Part III · Essential and Prime</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x Bright Red 6M axle | 2x Medium Stone Grey bush</li></ul>
+      <p class="copy">Skip two more holes. The red axle, two bushes at the back.</p>
+    </aside>
+    <img class="hero" src="part-3/renders/step-006.png" alt="Step 6: the slow hand&#x27;s axle">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> Two empty holes between the two hands&#x27; axles. The red axle sticks out the front and further out the back.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="7" hidden>
+  <header>
+    <span class="badge">7</span>
+    <h1>the second big gear</h1>
+    <span class="bin">Part III · Prime</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x Black 36-tooth gear</li></ul>
+      <p class="copy">The second big gear, level with the small one.</p>
+    </aside>
+    <img class="hero" src="part-3/renders/step-007.png" alt="Step 7: the second big gear">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> Turn the knob. Both big gears turn. The second one is very slow.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="8" hidden>
+  <header>
+    <span class="badge">8</span>
+    <h1>the slow hand</h1>
+    <span class="bin">Part III · Prime</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>1x Medium Stone Grey bush | 1x Medium Azure 1x2 beam with a cross hole</li></ul>
+      <p class="copy">The slow hand, one bush out.</p>
+    </aside>
+    <img class="hero" src="part-3/renders/step-008.png" alt="Step 8: the slow hand">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> The slow hand points down, a little further out than the fast hand.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page" data-step="9" hidden>
+  <header>
+    <span class="badge">9</span>
+    <h1>the hands&#x27; dots</h1>
+    <span class="bin">Part III · Prime and Essential</span>
+  </header>
+  <div class="body">
+    <aside>
+      <h2>Add</h2>
+      <ul><li>2x Black peg | 2x Bright Orange round tile with a hole</li></ul>
+      <p class="copy">An orange dot under each hand.</p>
+    </aside>
+    <img class="hero" src="part-3/renders/step-009.png" alt="Step 9: the hands&#x27; dots">
+  </div>
+  <footer>
+    <p class="check"><strong>Check:</strong> The knob and both hands point at their orange dots. Ready for card 5.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page challenge question kind-guess" data-card="5" data-next-label="See the answer" hidden>
+  <header>
+    <span class="badge card-kind">GUESS</span>
+    <h1>Turn the knob the way a clock goes. Which way does the slow hand go?</h1>
+    <span class="qmark" aria-hidden="true">?</span>
+  </header>
+  <div class="qbody">
+    <div class="qart"><img class="qpic" src="part-3/renders/solution-model.png" alt="the clock"><div class="gear-strip"><figure class="gear-card"><img src="part-3/renders/gear-32498.png" alt="36-tooth gear" style="--s:1.000"><figcaption><b>36</b> teeth<span class="gear-role">slow hand</span></figcaption></figure><figure class="gear-card"><img src="part-3/renders/gear-32498.png" alt="36-tooth gear" style="--s:1.000"><figcaption><b>36</b> teeth<span class="gear-role">fast hand</span></figcaption></figure><figure class="gear-card"><img src="part-3/renders/gear-32270.png" alt="12-tooth gear" style="--s:0.362"><figcaption><b>12</b> teeth</figcaption></figure><figure class="gear-card"><img src="part-3/renders/gear-32270.png" alt="12-tooth gear" style="--s:0.362"><figcaption><b>12</b> teeth<span class="gear-role">knob</span></figcaption></figure></div></div>
+    <div class="guess" data-card="5" data-key="compound-direction"><p class="guess-title">What do you think?</p><div class="chips big"><button type="button" class="chip way" data-guess="the same way"><svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="M 0 -13 A 13 13 0 1 1 -12.4 4" fill="none" stroke="currentColor" stroke-width="4"/><path d="M -18 0 L -12 6 L -6 0 Z" fill="currentColor"/></svg><span>Same way</span></button><button type="button" class="chip way" data-guess="the other way"><svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="M 0 -13 A 13 13 0 1 0 12.4 4" fill="none" stroke="currentColor" stroke-width="4"/><path d="M 18 0 L 12 6 L 6 0 Z" fill="currentColor"/></svg><span>Other way</span></button></div><p class="guess-said" aria-live="polite"></p></div>
+  </div>
+  <footer>
+    <p class="check"><strong>Card 5.</strong> Guess first. Then turn it and see.</p>
+    <div class="nav">
+      <button type="button" class="back">Back</button>
+      <button type="button" class="next">Next</button>
+    </div>
+  </footer>
+</section>
+<section class="page challenge answer-page kind-guess" data-card="5" hidden>
   <header>
     <span class="badge card-kind answer-badge">ANSWER</span>
-    <h1 class="small">Take the small gear off. Move the yellow axle, the wheel and the knob to the tan gear&#x27;s hole. How many turns until the arm is back on its dot?</h1>
+    <h1 class="small">Turn the knob the way a clock goes. Which way does the slow hand go?</h1>
   </header>
-  <p class="your-guess" data-card="5" data-key="ratio-non-unit"></p>
+  <p class="your-guess" data-card="5" data-key="compound-direction"></p>
   <div class="abody">
-    <div class="play"><div class="toys"><div class="toy" data-kind="machine" data-machine="{&quot;gears&quot;: [{&quot;t&quot;: 36, &quot;part&quot;: &quot;32498.dat&quot;, &quot;x&quot;: 60.0, &quot;num&quot;: 5, &quot;den&quot;: 9, &quot;way&quot;: &quot;same&quot;, &quot;wheel&quot;: false, &quot;arm&quot;: true}, {&quot;t&quot;: 28, &quot;part&quot;: &quot;46372.dat&quot;, &quot;x&quot;: -20.0, &quot;num&quot;: 5, &quot;den&quot;: 7, &quot;way&quot;: &quot;reverse&quot;, &quot;wheel&quot;: false, &quot;arm&quot;: false}, {&quot;t&quot;: 20, &quot;part&quot;: &quot;18575.dat&quot;, &quot;x&quot;: -80.0, &quot;num&quot;: 1, &quot;den&quot;: 1, &quot;way&quot;: &quot;same&quot;, &quot;wheel&quot;: true, &quot;arm&quot;: false}], &quot;short&quot;: false}" data-dots="9"><img class="shot" src="renders/solution-challenge-tika.png" alt="the machine"></div></div><div class="toy-controls"><button type="button" class="go once">Turn the wheel once</button><button type="button" class="go home">Turn until it is home</button><button type="button" class="go reset">Start again</button><span class="turns">Wheel turns: <b>0</b></span></div></div>
+    <div class="play"><div class="toys"><div class="toy" data-kind="machine" data-machine="{&quot;gears&quot;: [{&quot;t&quot;: 36, &quot;part&quot;: &quot;32498.dat&quot;, &quot;n&quot;: 2, &quot;x&quot;: 0.0, &quot;z&quot;: -70.0, &quot;num&quot;: 1, &quot;den&quot;: 9, &quot;way&quot;: &quot;same&quot;, &quot;pushes&quot;: 2, &quot;wheel&quot;: false, &quot;arm&quot;: 2, &quot;short&quot;: true, &quot;role&quot;: &quot;slow hand&quot;}, {&quot;t&quot;: 36, &quot;part&quot;: &quot;32498.dat&quot;, &quot;n&quot;: 1, &quot;x&quot;: -60.0, &quot;z&quot;: -50.0, &quot;num&quot;: 1, &quot;den&quot;: 3, &quot;way&quot;: &quot;reverse&quot;, &quot;pushes&quot;: 1, &quot;wheel&quot;: false, &quot;arm&quot;: 1, &quot;short&quot;: true, &quot;role&quot;: &quot;fast hand&quot;}, {&quot;t&quot;: 12, &quot;part&quot;: &quot;32270.dat&quot;, &quot;n&quot;: 2, &quot;x&quot;: -60.0, &quot;z&quot;: -70.0, &quot;num&quot;: 1, &quot;den&quot;: 3, &quot;way&quot;: &quot;reverse&quot;, &quot;pushes&quot;: 1, &quot;wheel&quot;: false, &quot;arm&quot;: 0, &quot;short&quot;: false, &quot;role&quot;: &quot;&quot;}, {&quot;t&quot;: 12, &quot;part&quot;: &quot;32270.dat&quot;, &quot;n&quot;: 1, &quot;x&quot;: -120.0, &quot;z&quot;: -50.0, &quot;num&quot;: 1, &quot;den&quot;: 1, &quot;way&quot;: &quot;same&quot;, &quot;pushes&quot;: 0, &quot;wheel&quot;: true, &quot;arm&quot;: 0, &quot;short&quot;: false, &quot;role&quot;: &quot;knob&quot;}], &quot;short&quot;: true}" data-dots="1" data-mode="way"><img class="shot" src="part-3/renders/solution-model.png" alt="the machine"></div></div><div class="toy-controls" data-step="0.25"><button type="button" class="go once">Turn the knob a little</button><button type="button" class="go reset">Start again</button></div></div>
     <div class="explain">
       <h2>The math</h2>
-      <ul><li>One turn of the 20-tooth gear turns the 36-tooth gear 5/9 of the way around, the same way.</li><li>After 9 turns of the 20-tooth gear, both are home. The 36-tooth gear went around 5 times.</li></ul>
+      <ul><li>The slow hand turns the same way as the knob.</li><li>From the knob to the slow hand is 2 pushes. Each push turns the next gear the other way. Even, so the same way.</li><li>The fast hand turns the other way from the knob.</li><li>From the knob to the fast hand is 1 push. Each push turns the next gear the other way. Odd, so the other way.</li></ul>
       <h2>What you see</h2>
-      <p>The wheel is now on the 20-tooth gear. One turn pushes 20 of the big gear&#x27;s 36 teeth, which is five ninths of a turn, so the arm creeps most of the way round and is not home. Nine turns bring it home, and by then the arm has gone around 5 times. Two pushes between the wheel and the arm means they turn the same way. Move the knob&#x27;s orange dot under the new wheel.</p>
+      <p>Count the pushes. The knob&#x27;s small gear pushes the first big gear: one push, the other way. The small gear behind that big gear is on the same axle, so it just turns with it: that is not a push. It pushes the second big gear: two pushes, so the slow hand goes the same way as the knob. The fast hand is only one push away, so it goes the other way.</p>
     </div>
   </div>
   <footer>
@@ -895,37 +1269,37 @@
     </div>
   </footer>
 </section>
-<section class="page challenge question kind-why" data-card="6" data-next-label="See the answer" hidden>
+<section class="page challenge question kind-guess" data-card="6" data-next-label="See the answer" hidden>
   <header>
-    <span class="badge card-kind">WHY</span>
-    <h1>Why can&#x27;t the 12-tooth gear sit right next to the 28-tooth gear? Take both off and try them on the board.</h1>
+    <span class="badge card-kind">GUESS</span>
+    <h1>The fast hand is back on its dot every 3 turns. How many turns of the knob until the slow hand is back on its dot?</h1>
     <span class="qmark" aria-hidden="true">?</span>
   </header>
   <div class="qbody">
-    <div class="qart"><img class="qpic" src="renders/solution-model.png" alt="the clock"><div class="gear-strip"><figure class="gear-card"><img src="renders/gear-32270.png" alt="12-tooth gear" style="--s:0.362"><figcaption><b>12</b> teeth</figcaption></figure><figure class="gear-card"><img src="renders/gear-18575.png" alt="20-tooth gear" style="--s:0.574"><figcaption><b>20</b> teeth</figcaption></figure><figure class="gear-card"><img src="renders/gear-46372.png" alt="28-tooth gear" style="--s:0.787"><figcaption><b>28</b> teeth</figcaption></figure></div></div>
-    <div class="guess" data-card="6" data-key="ratio-fit"><p class="guess-title">What do you think?</p><div class="say-bubble"><span>Say it out loud first.</span><button type="button" class="chip said" data-guess="said it">I said it!</button></div><p class="guess-said" aria-live="polite"></p></div>
+    <div class="qart"><img class="qpic" src="part-3/renders/solution-model.png" alt="the clock"><div class="gear-strip"><figure class="gear-card"><img src="part-3/renders/gear-32498.png" alt="36-tooth gear" style="--s:1.000"><figcaption><b>36</b> teeth<span class="gear-role">slow hand</span></figcaption></figure><figure class="gear-card"><img src="part-3/renders/gear-32498.png" alt="36-tooth gear" style="--s:1.000"><figcaption><b>36</b> teeth<span class="gear-role">fast hand</span></figcaption></figure><figure class="gear-card"><img src="part-3/renders/gear-32270.png" alt="12-tooth gear" style="--s:0.362"><figcaption><b>12</b> teeth</figcaption></figure><figure class="gear-card"><img src="part-3/renders/gear-32270.png" alt="12-tooth gear" style="--s:0.362"><figcaption><b>12</b> teeth<span class="gear-role">knob</span></figcaption></figure></div></div>
+    <div class="guess" data-card="6" data-key="compound-count"><p class="guess-title">What do you think?</p><div class="chips"><button type="button" class="chip" data-guess="1" style="--chip:#e63946">1</button><button type="button" class="chip" data-guess="2" style="--chip:#f4a261">2</button><button type="button" class="chip" data-guess="3" style="--chip:#e9c46a">3</button><button type="button" class="chip" data-guess="4" style="--chip:#57cc99">4</button><button type="button" class="chip" data-guess="5" style="--chip:#2a9d8f">5</button><button type="button" class="chip" data-guess="6" style="--chip:#4ea8de">6</button><button type="button" class="chip" data-guess="7" style="--chip:#5e60ce">7</button><button type="button" class="chip" data-guess="8" style="--chip:#c77dff">8</button><button type="button" class="chip" data-guess="9" style="--chip:#f28ab2">9</button><button type="button" class="chip" data-guess="10" style="--chip:#e63946">10</button><button type="button" class="chip" data-guess="11" style="--chip:#f4a261">11</button><button type="button" class="chip" data-guess="12" style="--chip:#e9c46a">12</button></div><p class="guess-said" aria-live="polite"></p></div>
   </div>
   <footer>
-    <p class="check"><strong>Card 6.</strong> Say why. Show it on the clock.</p>
+    <p class="check"><strong>Card 6.</strong> Guess first. Then turn it and see.</p>
     <div class="nav">
       <button type="button" class="back">Back</button>
       <button type="button" class="next">Next</button>
     </div>
   </footer>
 </section>
-<section class="page challenge answer-page kind-why" data-card="6" hidden>
+<section class="page challenge answer-page kind-guess" data-card="6" hidden>
   <header>
     <span class="badge card-kind answer-badge">ANSWER</span>
-    <h1 class="small">Why can&#x27;t the 12-tooth gear sit right next to the 28-tooth gear? Take both off and try them on the board.</h1>
+    <h1 class="small">The fast hand is back on its dot every 3 turns. How many turns of the knob until the slow hand is back on its dot?</h1>
   </header>
-  <p class="your-guess" data-card="6" data-key="ratio-fit"></p>
+  <p class="your-guess" data-card="6" data-key="compound-count"></p>
   <div class="abody">
-    <div class="play"><div class="toys"><div class="toy" data-kind="fit" data-a="12" data-b="28"></div><div class="toy" data-kind="fit" data-a="12" data-b="20"></div></div></div>
+    <div class="play"><div class="toys"><div class="toy" data-kind="machine" data-machine="{&quot;gears&quot;: [{&quot;t&quot;: 36, &quot;part&quot;: &quot;32498.dat&quot;, &quot;n&quot;: 2, &quot;x&quot;: 0.0, &quot;z&quot;: -70.0, &quot;num&quot;: 1, &quot;den&quot;: 9, &quot;way&quot;: &quot;same&quot;, &quot;pushes&quot;: 2, &quot;wheel&quot;: false, &quot;arm&quot;: 2, &quot;short&quot;: true, &quot;role&quot;: &quot;slow hand&quot;}, {&quot;t&quot;: 36, &quot;part&quot;: &quot;32498.dat&quot;, &quot;n&quot;: 1, &quot;x&quot;: -60.0, &quot;z&quot;: -50.0, &quot;num&quot;: 1, &quot;den&quot;: 3, &quot;way&quot;: &quot;reverse&quot;, &quot;pushes&quot;: 1, &quot;wheel&quot;: false, &quot;arm&quot;: 1, &quot;short&quot;: true, &quot;role&quot;: &quot;fast hand&quot;}, {&quot;t&quot;: 12, &quot;part&quot;: &quot;32270.dat&quot;, &quot;n&quot;: 2, &quot;x&quot;: -60.0, &quot;z&quot;: -70.0, &quot;num&quot;: 1, &quot;den&quot;: 3, &quot;way&quot;: &quot;reverse&quot;, &quot;pushes&quot;: 1, &quot;wheel&quot;: false, &quot;arm&quot;: 0, &quot;short&quot;: false, &quot;role&quot;: &quot;&quot;}, {&quot;t&quot;: 12, &quot;part&quot;: &quot;32270.dat&quot;, &quot;n&quot;: 1, &quot;x&quot;: -120.0, &quot;z&quot;: -50.0, &quot;num&quot;: 1, &quot;den&quot;: 1, &quot;way&quot;: &quot;same&quot;, &quot;pushes&quot;: 0, &quot;wheel&quot;: true, &quot;arm&quot;: 0, &quot;short&quot;: false, &quot;role&quot;: &quot;knob&quot;}], &quot;short&quot;: true}" data-dots="0"><img class="shot" src="part-3/renders/solution-model.png" alt="the machine"></div></div><div class="toy-controls"><button type="button" class="go once">Turn the knob once</button><button type="button" class="go home">Turn until it is home</button><button type="button" class="go reset">Start again</button><span class="turns">Knob turns: <b>0</b></span></div></div>
     <div class="explain">
       <h2>The math</h2>
-      <ul><li>12 + 28 = 40 teeth. Every 16 teeth is one stud, so the two axles have to be 2 and a half studs apart.</li><li>The board has a hole every stud, so there is no hole for them. They miss, or they jam.</li><li>12 + 20 = 32 teeth. Every 16 teeth is one stud, so the two axles have to be 2 studs apart.</li><li>The board has a hole every stud, so they fit.</li></ul>
+      <ul><li>One turn of the knob turns the slow hand 1/9 of the way around, the same way.</li><li>After 9 turns of the knob, both are home. The slow hand went around 1 time.</li><li>One turn of the knob turns the fast hand 1/3 of the way around, the other way.</li><li>Turn by turn: 1/3, 2/3, 3/3. 3/3 is all the way round: home.</li><li>After 3 turns of the knob, both are home. The fast hand went around 1 time.</li></ul>
       <h2>What you see</h2>
-      <p>Hold them in holes two apart and the teeth jam. Three apart and they do not touch. 12 plus 28 is 40 teeth, and 40 teeth need two and a half studs. The holes are one stud apart, so there is no hole for them. The pairs that do fit are 32 teeth (2 holes), 48 teeth (3 holes) and 64 teeth (4 holes).</p>
+      <p>9. Each time the fast hand goes all the way round, the slow hand goes a third of the way. Three trips of the fast hand bring the slow hand home: 3, 6, 9 turns.</p>
     </div>
   </div>
   <footer>
@@ -936,37 +1310,37 @@
     </div>
   </footer>
 </section>
-<section class="page challenge question kind-stretch" data-card="7" data-next-label="See the answer" hidden>
+<section class="page challenge question kind-why" data-card="7" data-next-label="See the answer" hidden>
   <header>
-    <span class="badge card-kind">STRETCH</span>
-    <h1>Try to make the arm go the same way as the wheel. Change the middle gears any way you like, but keep them all in the one row. Which way does the arm go?</h1>
+    <span class="badge card-kind">WHY</span>
+    <h1>Why does the slow hand need 9 turns? Use the fast hand to say why.</h1>
     <span class="qmark" aria-hidden="true">?</span>
   </header>
   <div class="qbody">
-    <div class="qart"><img class="qpic" src="renders/solution-model.png" alt="the clock"><div class="gear-strip"><figure class="gear-card"><img src="renders/gear-32498.png" alt="36-tooth gear" style="--s:1.000"><figcaption><b>36</b> teeth<span class="gear-role">arm</span></figcaption></figure><figure class="gear-card"><img src="renders/gear-46372.png" alt="28-tooth gear" style="--s:0.787"><figcaption><b>28</b> teeth</figcaption></figure><figure class="gear-card"><img src="renders/gear-18575.png" alt="20-tooth gear" style="--s:0.574"><figcaption><b>20</b> teeth</figcaption></figure><figure class="gear-card"><img src="renders/gear-32270.png" alt="12-tooth gear" style="--s:0.362"><figcaption><b>12</b> teeth<span class="gear-role">wheel</span></figcaption></figure></div></div>
-    <div class="guess" data-card="7" data-key="ratio-teams"><p class="guess-title">What do you think?</p><div class="chips big"><button type="button" class="chip way" data-guess="the same way"><svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="M 0 -13 A 13 13 0 1 1 -12.4 4" fill="none" stroke="currentColor" stroke-width="4"/><path d="M -18 0 L -12 6 L -6 0 Z" fill="currentColor"/></svg><span>Same way</span></button><button type="button" class="chip way" data-guess="the other way"><svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="M 0 -13 A 13 13 0 1 0 12.4 4" fill="none" stroke="currentColor" stroke-width="4"/><path d="M 18 0 L 12 6 L 6 0 Z" fill="currentColor"/></svg><span>Other way</span></button></div><p class="guess-said" aria-live="polite"></p></div>
+    <div class="qart"><img class="qpic" src="part-3/renders/solution-model.png" alt="the clock"><div class="gear-strip"><figure class="gear-card"><img src="part-3/renders/gear-32498.png" alt="36-tooth gear" style="--s:1.000"><figcaption><b>36</b> teeth<span class="gear-role">slow hand</span></figcaption></figure><figure class="gear-card"><img src="part-3/renders/gear-32498.png" alt="36-tooth gear" style="--s:1.000"><figcaption><b>36</b> teeth<span class="gear-role">fast hand</span></figcaption></figure><figure class="gear-card"><img src="part-3/renders/gear-32270.png" alt="12-tooth gear" style="--s:0.362"><figcaption><b>12</b> teeth</figcaption></figure><figure class="gear-card"><img src="part-3/renders/gear-32270.png" alt="12-tooth gear" style="--s:0.362"><figcaption><b>12</b> teeth<span class="gear-role">knob</span></figcaption></figure></div></div>
+    <div class="guess" data-card="7" data-key="ratio-compound"><p class="guess-title">What do you think?</p><div class="say-bubble"><span>Say it out loud first.</span><button type="button" class="chip said" data-guess="said it">I said it!</button></div><p class="guess-said" aria-live="polite"></p></div>
   </div>
   <footer>
-    <p class="check"><strong>Card 7.</strong> Only if he is still having fun.</p>
+    <p class="check"><strong>Card 7.</strong> Say why. Show it on the clock.</p>
     <div class="nav">
       <button type="button" class="back">Back</button>
       <button type="button" class="next">Next</button>
     </div>
   </footer>
 </section>
-<section class="page challenge answer-page kind-stretch" data-card="7" hidden>
+<section class="page challenge answer-page kind-why" data-card="7" hidden>
   <header>
     <span class="badge card-kind answer-badge">ANSWER</span>
-    <h1 class="small">Try to make the arm go the same way as the wheel. Change the middle gears any way you like, but keep them all in the one row. Which way does the arm go?</h1>
+    <h1 class="small">Why does the slow hand need 9 turns? Use the fast hand to say why.</h1>
   </header>
-  <p class="your-guess" data-card="7" data-key="ratio-teams"></p>
+  <p class="your-guess" data-card="7" data-key="ratio-compound"></p>
   <div class="abody">
-    <div class="play"><div class="toys"><div class="toy" data-kind="machine" data-machine="{&quot;gears&quot;: [{&quot;t&quot;: 36, &quot;part&quot;: &quot;32498.dat&quot;, &quot;x&quot;: 60.0, &quot;num&quot;: 1, &quot;den&quot;: 3, &quot;way&quot;: &quot;reverse&quot;, &quot;wheel&quot;: false, &quot;arm&quot;: true}, {&quot;t&quot;: 28, &quot;part&quot;: &quot;46372.dat&quot;, &quot;x&quot;: -20.0, &quot;num&quot;: 3, &quot;den&quot;: 7, &quot;way&quot;: &quot;same&quot;, &quot;wheel&quot;: false, &quot;arm&quot;: false}, {&quot;t&quot;: 20, &quot;part&quot;: &quot;18575.dat&quot;, &quot;x&quot;: -80.0, &quot;num&quot;: 3, &quot;den&quot;: 5, &quot;way&quot;: &quot;reverse&quot;, &quot;wheel&quot;: false, &quot;arm&quot;: false}, {&quot;t&quot;: 12, &quot;part&quot;: &quot;32270.dat&quot;, &quot;x&quot;: -120.0, &quot;num&quot;: 1, &quot;den&quot;: 1, &quot;way&quot;: &quot;same&quot;, &quot;wheel&quot;: true, &quot;arm&quot;: false}], &quot;short&quot;: false}" data-dots="1" data-mode="way"><img class="shot" src="renders/solution-model.png" alt="the machine"></div><div class="toy-stack"><div class="toy" data-kind="fit" data-a="20" data-b="36"><img class="shot" src="renders/solution-model.png" alt="the machine"></div><div class="toy" data-kind="fit" data-a="12" data-b="28"><img class="shot" src="renders/solution-model.png" alt="the machine"></div></div></div><div class="toy-controls" data-step="0.25"><button type="button" class="go once">Turn the wheel a little</button><button type="button" class="go reset">Start again</button></div></div>
+    <div class="play"><div class="toys"><div class="toy" data-kind="machine" data-machine="{&quot;gears&quot;: [{&quot;t&quot;: 36, &quot;part&quot;: &quot;32498.dat&quot;, &quot;n&quot;: 2, &quot;x&quot;: 0.0, &quot;z&quot;: -70.0, &quot;num&quot;: 1, &quot;den&quot;: 9, &quot;way&quot;: &quot;same&quot;, &quot;pushes&quot;: 2, &quot;wheel&quot;: false, &quot;arm&quot;: 2, &quot;short&quot;: true, &quot;role&quot;: &quot;slow hand&quot;}, {&quot;t&quot;: 36, &quot;part&quot;: &quot;32498.dat&quot;, &quot;n&quot;: 1, &quot;x&quot;: -60.0, &quot;z&quot;: -50.0, &quot;num&quot;: 1, &quot;den&quot;: 3, &quot;way&quot;: &quot;reverse&quot;, &quot;pushes&quot;: 1, &quot;wheel&quot;: false, &quot;arm&quot;: 1, &quot;short&quot;: true, &quot;role&quot;: &quot;fast hand&quot;}, {&quot;t&quot;: 12, &quot;part&quot;: &quot;32270.dat&quot;, &quot;n&quot;: 2, &quot;x&quot;: -60.0, &quot;z&quot;: -70.0, &quot;num&quot;: 1, &quot;den&quot;: 3, &quot;way&quot;: &quot;reverse&quot;, &quot;pushes&quot;: 1, &quot;wheel&quot;: false, &quot;arm&quot;: 0, &quot;short&quot;: false, &quot;role&quot;: &quot;&quot;}, {&quot;t&quot;: 12, &quot;part&quot;: &quot;32270.dat&quot;, &quot;n&quot;: 1, &quot;x&quot;: -120.0, &quot;z&quot;: -50.0, &quot;num&quot;: 1, &quot;den&quot;: 1, &quot;way&quot;: &quot;same&quot;, &quot;pushes&quot;: 0, &quot;wheel&quot;: true, &quot;arm&quot;: 0, &quot;short&quot;: false, &quot;role&quot;: &quot;knob&quot;}], &quot;short&quot;: true}" data-dots="0"><img class="shot" src="part-3/renders/solution-model.png" alt="the machine"></div></div><div class="toy-controls"><button type="button" class="go once">Turn the knob once</button><button type="button" class="go home">Turn until it is home</button><button type="button" class="go reset">Start again</button><span class="turns">Knob turns: <b>0</b></span></div></div>
     <div class="explain">
       <h2>The math</h2>
-      <ul><li>The 36-tooth gear turns the other way from the 12-tooth gear.</li><li>From the 12-tooth gear to the 36-tooth gear is 4 gears in a row. Even, so the other way.</li><li>20 + 36 = 56 teeth. Every 16 teeth is one stud, so the two axles have to be 3 and a half studs apart.</li><li>The board has a hole every stud, so there is no hole for them. They miss, or they jam.</li><li>12 + 28 = 40 teeth. Every 16 teeth is one stud, so the two axles have to be 2 and a half studs apart.</li><li>The board has a hole every stud, so there is no hole for them. They miss, or they jam.</li></ul>
+      <ul><li>One turn of the knob turns the slow hand 1/9 of the way around, the same way.</li><li>After 9 turns of the knob, both are home. The slow hand went around 1 time.</li></ul>
       <h2>What you see</h2>
-      <p>Always the other way. The gears come in two teams: the 12 and the 28 are one team, the 20 and the 36 the other. Only a pair from different teams fits in the row: 12 and 20 is 2 holes, 12 and 36 is 3, 28 and 20 is 3, 28 and 36 is 4. Two from the same team never land on a hole. So the teams take turns along the row, like the colours on the screen. The wheel&#x27;s gear and the arm&#x27;s gear are on different teams, so there is always an even number of gears from one to the other, and even means the other way. He can move the big gear along the row too; anywhere closer than where it started, use the short azure arm.</p>
+      <p>The slow hand&#x27;s gear is turned by a small gear that turns with the fast hand, so the slow hand goes a third of whatever the fast hand goes. One turn of the knob moves the fast hand a third, and the slow hand a third of a third: one ninth. Nine ninths make a whole turn. 1/3 of 1/3 is 1/9, and 3 times 3 is 9.</p>
     </div>
   </div>
   <footer>
@@ -1052,11 +1426,12 @@ function fracText(n, d) {
   const k = g(n, d);
   return `${n / k}/${d / k}`;
 }
-function roundsText(turns, num, den) {
+function roundsText(turns, num, den, who) {
+  who = who || 'The arm';
   const whole = Math.floor(turns * num / den), rem = (turns * num) % den;
-  if (!rem) return whole === 1 ? 'The arm went round <b>1</b> time.' : `The arm went round <b>${whole}</b> times.`;
-  if (!whole) return `The arm went <b>${fracText(rem, den)}</b> of the way round.`;
-  return `The arm went round <b>${whole}</b> and <b>${fracText(rem, den)}</b> times.`;
+  if (!rem) return whole === 1 ? `${who} went round <b>1</b> time.` : `${who} went round <b>${whole}</b> times.`;
+  if (!whole) return `${who} went <b>${fracText(rem, den)}</b> of the way round.`;
+  return `${who} went round <b>${whole}</b> and <b>${fracText(rem, den)}</b> times.`;
 }
 
 function buildRatio(box) {
@@ -1185,147 +1560,192 @@ function turnsText(turns, num, den) {
 }
 
 function buildMachine(box) {
-  // The real gear row from the solution model, seen from the front: the
-  // front row is the wheel and the clock face where they really sit, the
-  // back row is every gear behind the board, drawn as if you could see
-  // through it. How far each gear turns comes from the checker.
-  // A "which way" card draws arrows instead of turn counts, and its face has
-  // only the home dot: thirds or "1/3 turn" would answer the next card.
+  // The real gear train from the solution model, seen from the front: the
+  // front row is the wheel and a clock face per hand where they really
+  // sit; behind the board is every gear, drawn as if you could see through
+  // it. Gears stacked on one axle sit in a second row, joined to their
+  // partner by a dashed axle. How far each gear turns comes from the checker.
+  // A "which way" card draws arrows instead of turn counts, and its faces
+  // have only the home dot: thirds or "1/3 turn" would answer the next card.
   const data = JSON.parse(box.dataset.machine);
-  const gears = data.gears, dots = +box.dataset.dots, way = box.dataset.mode === 'way';
+  const gears = data.gears, way = box.dataset.mode === 'way';
+  const dotsAttr = +box.dataset.dots || 0;
   const s = K / 1.25;
-  const wheelG = gears.find(g => g.wheel), armG = gears.find(g => g.arm);
+  const wheelG = gears.find(g => g.wheel);
+  const hands = gears.filter(g => g.arm).sort((a, b) => a.arm - b.arm);
   const sx = (g) => -g.x * s;
-  const wr = 34, pad = 18;
-  const gap = Math.abs(sx(armG) - sx(wheelG));
-  const R = Math.max(30, Math.min(62, gap - wr - 10));
-  const spans = [[sx(armG) - R, sx(armG) + R], [sx(wheelG) - wr, sx(wheelG) + wr]];
+  const wr = 26, pad = 18;  // the crank and its knob reach about 26 from the axle
+  const fronts = [{ x: sx(wheelG), face: false }, ...hands.map(h => ({ x: sx(h), face: true }))]
+    .sort((a, b) => a.x - b.x);
+  let R = 62;
+  for (let k = 1; k < fronts.length; k++) {
+    const d = fronts[k].x - fronts[k - 1].x;
+    R = Math.min(R, fronts[k].face && fronts[k - 1].face ? d / 2 - 4 : d - wr - 10);
+  }
+  R = Math.max(26, R);
+  const spans = fronts.map(f => [f.x - (f.face ? R : wr), f.x + (f.face ? R : wr)]);
   gears.forEach(g => spans.push([sx(g) - g.t * K - 5, sx(g) + g.t * K + 5]));
   const lo = Math.min(...spans.map(v => v[0])), hi = Math.max(...spans.map(v => v[1]));
   const off = pad - lo, W = hi - lo + 2 * pad;
-  const rmax = Math.max(...gears.map(g => g.t * K));
   const yF = 20 + R + 4 + (way ? 12 : 0);
   const behindY = Math.max(yF + R, yF + wr + 28) + 22;
-  const yB = behindY + 10 + rmax + (way ? 16 : 0);
-  const H = yB + rmax + 40;
+  // One row per layer of gears, the layer nearest the board first.
+  const zs = [...new Set(gears.map(g => g.z))].sort((a, b) => b - a);
+  const rowY = {};
+  let y = behindY + 10;
+  zs.forEach(z => {
+    const r = Math.max(...gears.filter(g => g.z === z).map(g => g.t * K));
+    y += (way ? 16 : 0) + r;
+    rowY[z] = y;
+    y += r + 40;
+  });
+  const H = y;
   box.innerHTML = '';
   const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, class: 'toy-svg', role: 'img',
-    'aria-label': `the wheel on the ${wheelG.t}-tooth gear, the arm on the ${armG.t}-tooth gear` }, box);
-  const label = (x, y, text) => {
-    const t = mk('text', { x, y, 'font-size': 8, 'font-weight': 700, fill: '#8a6d1f',
+    'aria-label': `the knob on the ${wheelG.t}-tooth gear, ` +
+      hands.map(h => `the ${h.role} on a ${h.t}-tooth gear`).join(', ') }, box);
+  const label = (x, ly, text) => {
+    const t = mk('text', { x, y: ly, 'font-size': 8, 'font-weight': 700, fill: '#8a6d1f',
       'font-family': 'Helvetica, Arial, sans-serif', 'letter-spacing': '0.06em' }, svg);
     t.textContent = text;
   };
   label(pad, 12, 'THE FRONT');
   label(pad, behindY, 'BEHIND THE BOARD');
 
-  const xd = sx(armG) + off, xw = sx(wheelG) + off;
-  mk('circle', { cx: xd, cy: yF, r: R, fill: '#fff6dc', stroke: '#e6cf8f', 'stroke-width': 3 }, svg);
-  const dotEls = [];
-  for (let k = 0; k < dots; k++) {
-    const [x, y] = at(R - 11, 180 + k * 360 / dots);
-    if (k === 0) {
-      dotEls.push(mk('circle', { cx: xd + x, cy: yF + y, r: 9, fill: HOME,
-        stroke: '#7a3b0c', 'stroke-width': 1.3, class: 'star' }, svg));
-    } else {
-      dotEls.push(mk('circle', { cx: xd + x, cy: yF + y, r: dots > 5 ? 5.5 : 7, fill: '#fff',
-        stroke: '#222', 'stroke-width': 1.3 }, svg));
-    }
-  }
-  const armSpin = mk('g', {}, mk('g', { transform: `translate(${xd} ${yF})` }, svg));
-  const reach = data.short ? Math.max(18, R * 0.45) : R - 6;
-  if (!data.short) mk('circle', { r: Math.min(24, R * 0.4), fill: '#ffffff', stroke: '#b9b9b9', 'stroke-width': 2 }, armSpin);
-  mk('rect', { x: -6, y: -14, width: 12, height: reach + 14, rx: 6,
-    fill: data.short ? '#4ea8de' : '#1e66d0', stroke: '#0b3a80', 'stroke-width': 1.2 }, armSpin);
-  mk('circle', { cx: 0, cy: reach - 2, r: 7, fill: '#ffffff', stroke: '#0b3a80', 'stroke-width': 1.6 }, armSpin);
-
-  const wheelSpin = mk('g', {}, mk('g', { transform: `translate(${xw} ${yF})` }, svg));
-  mk('circle', { r: wr, fill: '#ffffff', stroke: '#9c9c9c', 'stroke-width': 3 }, wheelSpin);
-  mk('circle', { r: wr - 9, fill: 'none', stroke: '#dddddd', 'stroke-width': 2 }, wheelSpin);
-  mk('circle', { cx: 0, cy: 18, r: 10, fill: '#1f7a43', stroke: '#0d3b1f', 'stroke-width': 1.6 }, wheelSpin);
-  mk('circle', { r: 4, fill: '#f2c94c' }, wheelSpin);
-  const gemY = yF + wr + 16;
-  mk('circle', { cx: xw, cy: gemY, r: 9, fill: HOME, stroke: '#7a3b0c', 'stroke-width': 1.3 }, svg);
   const wayOf = (g) => g.way === 'reverse' ? OTHER : SAME;
-  if (way) {
-    turnArrow(svg, xw, yF, wr + 9, true, SAME);
-    turnArrow(svg, xd, yF, R + 8, armG.way !== 'reverse', wayOf(armG));
-  }
+  const faces = hands.map(h => {
+    const xd = sx(h) + off, dots = dotsAttr || h.den;
+    mk('circle', { cx: xd, cy: yF, r: R, fill: '#fff6dc', stroke: '#e6cf8f', 'stroke-width': 3 }, svg);
+    const dotEls = [];
+    for (let k = 0; k < dots; k++) {
+      const [dx, dy] = at(R - 11, 180 + k * 360 / dots);
+      if (k === 0) {
+        dotEls.push(mk('circle', { cx: xd + dx, cy: yF + dy, r: 9, fill: HOME,
+          stroke: '#7a3b0c', 'stroke-width': 1.3, class: 'star' }, svg));
+      } else {
+        dotEls.push(mk('circle', { cx: xd + dx, cy: yF + dy, r: dots > 5 ? 5.5 : 7, fill: '#fff',
+          stroke: '#222', 'stroke-width': 1.3 }, svg));
+      }
+    }
+    const armSpin = mk('g', {}, mk('g', { transform: `translate(${xd} ${yF})` }, svg));
+    const reach = h.short ? Math.max(18, R * 0.55) : R - 6;
+    if (!h.short) mk('circle', { r: Math.min(24, R * 0.4), fill: '#ffffff', stroke: '#b9b9b9', 'stroke-width': 2 }, armSpin);
+    mk('rect', { x: -6, y: -14, width: 12, height: reach + 14, rx: 6,
+      fill: h.short ? '#4ea8de' : '#1e66d0', stroke: '#0b3a80', 'stroke-width': 1.2 }, armSpin);
+    mk('circle', { cx: 0, cy: reach - 2, r: 7, fill: '#ffffff', stroke: '#0b3a80', 'stroke-width': 1.6 }, armSpin);
+    if (hands.length > 1) {
+      const t = mk('text', { x: xd, y: yF - R - 6, 'text-anchor': 'middle', 'font-size': 9,
+        'font-weight': 800, fill: '#5e60ce', 'font-family': 'Helvetica, Arial, sans-serif' }, svg);
+      t.textContent = h.role.toUpperCase();
+    }
+    if (way) turnArrow(svg, xd, yF, R + 8, h.way !== 'reverse', wayOf(h));
+    return { h, armSpin, dotEls, dots };
+  });
 
-  // Back row, left to right as seen from the front. Each neighbour pair
+  // The crank: the azure 1x2 on the end of the knob's axle, the green
+  // knob on its round hole, pointing down at its home dot.
+  const xw = sx(wheelG) + off;
+  const wheelSpin = mk('g', {}, mk('g', { transform: `translate(${xw} ${yF})` }, svg));
+  mk('rect', { x: -9, y: -9, width: 18, height: 36, rx: 9, fill: '#4ea8de',
+    stroke: '#0b3a80', 'stroke-width': 1.4 }, wheelSpin);
+  mk('circle', { r: 4.5, fill: '#f2c94c', stroke: '#8a6d1f', 'stroke-width': 1 }, wheelSpin);
+  mk('circle', { cx: 0, cy: 18, r: 11, fill: '#1f7a43', stroke: '#0d3b1f', 'stroke-width': 1.6 }, wheelSpin);
+  mk('circle', { cx: xw, cy: yF + wr + 16, r: 9, fill: HOME, stroke: '#7a3b0c', 'stroke-width': 1.3 }, svg);
+  if (way) turnArrow(svg, xw, yF, wr + 2, true, SAME);
+
+  // Axles that carry a gear in more than one row: a dashed line between.
+  const byX = {};
+  gears.forEach(g => { (byX[g.x] = byX[g.x] || []).push(g); });
+  Object.values(byX).forEach(list => {
+    if (list.length < 2) return;
+    const ys = list.map(g => rowY[g.z]);
+    mk('line', { x1: sx(list[0]) + off, x2: sx(list[0]) + off, y1: Math.min(...ys), y2: Math.max(...ys),
+      stroke: '#8a8a8a', 'stroke-width': 4, 'stroke-dasharray': '5 4' }, svg);
+  });
+
+  // Each row, left to right as seen from the front. Each neighbour pair
   // gets its teeth phased so a tooth sits in a gap.
   const drawn = [];
-  let rightIsTooth = true;
-  gears.forEach((g, i) => {
-    const d = drawGear(svg, sx(g) + off, yB, g.t, {});
-    let ph;
-    if (i === 0) ph = phase(g.t, 90, true);
-    else ph = phase(g.t, 270, !rightIsTooth);
-    d.teeth.setAttribute('transform', `rotate(${ph})`);
-    const step = 360 / g.t;
-    rightIsTooth = Math.abs((((90 - ph) % step) + step) % step) < 0.01 ||
-      Math.abs((((90 - ph) % step) + step) % step - step) < 0.01;
-    if (g.wheel || g.arm) {
-      const tag = mk('text', { x: sx(g) + off, y: yB + g.t * K + 28, 'text-anchor': 'middle',
-        'font-size': 9, 'font-weight': 800, fill: '#5e60ce', 'font-family': 'Helvetica, Arial, sans-serif' }, svg);
-      tag.textContent = g.wheel ? 'WHEEL' : 'ARM';
-    }
-    const cap = mk('text', { x: sx(g) + off, y: yB + g.t * K + 16, 'text-anchor': 'middle',
-      'font-size': 9, fill: way ? wayOf(g) : '#555', 'font-weight': way ? 800 : 400,
-      'font-family': 'Helvetica, Arial, sans-serif' }, svg);
-    if (way) turnArrow(svg, sx(g) + off, yB, g.t * K + 2 * K + 8, g.way !== 'reverse', wayOf(g));
-    drawn.push({ g, d, cap });
+  zs.forEach(z => {
+    const layer = gears.filter(g => g.z === z).sort((a, b) => sx(a) - sx(b));
+    const yB = rowY[z];
+    let rightIsTooth = true;
+    layer.forEach((g, i) => {
+      const d = drawGear(svg, sx(g) + off, yB, g.t, {});
+      const ph = i === 0 ? phase(g.t, 90, true) : phase(g.t, 270, !rightIsTooth);
+      d.teeth.setAttribute('transform', `rotate(${ph})`);
+      const step = 360 / g.t;
+      rightIsTooth = Math.abs((((90 - ph) % step) + step) % step) < 0.01 ||
+        Math.abs((((90 - ph) % step) + step) % step - step) < 0.01;
+      if (g.role) {
+        const tag = mk('text', { x: sx(g) + off, y: yB + g.t * K + 28, 'text-anchor': 'middle',
+          'font-size': 9, 'font-weight': 800, fill: '#5e60ce', 'font-family': 'Helvetica, Arial, sans-serif' }, svg);
+        tag.textContent = g.role.toUpperCase();
+      }
+      const cap = mk('text', { x: sx(g) + off, y: yB + g.t * K + 16, 'text-anchor': 'middle',
+        'font-size': 9, fill: way ? wayOf(g) : '#555', 'font-weight': way ? 800 : 400,
+        'font-family': 'Helvetica, Arial, sans-serif' }, svg);
+      if (way) turnArrow(svg, sx(g) + off, yB, g.t * K + 2 * K + 8, g.way !== 'reverse', wayOf(g));
+      drawn.push({ g, d, cap });
+    });
   });
 
   const caption = document.createElement('div');
   caption.className = 'toy-caption';
-  caption.textContent = `The wheel is on the ${wheelG.t}-tooth gear. The arm is on the ${armG.t}-tooth gear.`;
+  caption.textContent = `The knob turns the ${wheelG.t}-tooth gear. ` +
+    hands.map(h => `The ${h.role} is on ${hands.length > 1 ? 'a' : 'the'} ${h.t}-tooth gear.`).join(' ');
   const count = document.createElement('div');
   count.className = 'toy-count';
   box.append(caption, count);
 
-  const row = Math.abs(gears.indexOf(armG) - gears.indexOf(wheelG)) + 1;
-  const armWay = armG.way === 'reverse' ? 'the other way' : 'the same way';
+  const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const wayWord = (g) => g.way === 'reverse' ? 'the other way' : 'the same way';
   const angle = (g, turns) => turns * 360 * (g.num / g.den) * (g.way === 'reverse' ? -1 : 1);
   const toy = {
-    den: armG.den,
+    den: hands.reduce((m, h) => lcm(m, h.den), 1),
     pose(turns) {
       wheelSpin.setAttribute('transform', `rotate(${turns * 360})`);
-      armSpin.setAttribute('transform', `rotate(${angle(armG, turns)})`);
+      faces.forEach(f => f.armSpin.setAttribute('transform', `rotate(${angle(f.h, turns)})`));
       drawn.forEach(({ g, d }) => d.spin.setAttribute('transform', `rotate(${angle(g, turns)})`));
       if (way && turns > 0 && !box.classList.contains('moved')) {
         box.classList.add('moved');
         drawn.forEach(({ g, cap }) => {
           cap.textContent = g.wheel ? 'clock way' : (g.way === 'reverse' ? 'other way' : 'same way');
         });
-        count.innerHTML = `The arm goes <b style="color:${wayOf(armG)}">${armWay}</b>. ` +
-          `From the wheel to the arm is <b>${row}</b> gears: ${row % 2 ? 'odd' : 'even'}, so ${armWay}.`;
+        count.innerHTML = hands.map(h => {
+          const n = h.pushes, word = n === 1 ? 'push' : 'pushes';
+          return `${cap1('the ' + h.role)} goes <b style="color:${wayOf(h)}">${wayWord(h)}</b>. ` +
+            `<b>${n}</b> ${word} from the knob: ${n % 2 ? 'odd' : 'even'}, so ${wayWord(h)}.`;
+        }).join('<br>');
       }
     },
     land(turns) {
       if (way) return false;
-      count.innerHTML = roundsText(turns, armG.num, armG.den) +
-        ` <span style="color:#777">(${wheelG.t * turns} teeth pushed along the row)</span>`;
+      count.innerHTML = hands.map(h => roundsText(turns, h.num, h.den, cap1('the ' + h.role))).join('<br>') +
+        (hands.length === 1 ? ` <span style="color:#777">(${wheelG.t * turns} teeth pushed along the row)</span>` : '');
       drawn.forEach(({ g, cap }) => { cap.textContent = turnsText(turns, g.num, g.den); });
-      const deg = ((angle(armG, turns) % 360) + 360) % 360, step = 360 / dots;
-      const k = Math.round(deg / step) % dots;
-      if (Math.abs(deg - Math.round(deg / step) * step) > 0.5) return false;
-      const dot = dotEls[k];
-      if (k === 0) {
-        if (turns > 0) { dot.classList.remove('home'); void dot.getBBox(); dot.classList.add('home'); return dot; }
-        return false;
-      }
-      dot.setAttribute('fill', DOT_COLORS[k % DOT_COLORS.length]);
-      dot.classList.remove('lit'); void dot.getBBox(); dot.classList.add('lit');
-      return false;
+      let star = false;
+      faces.forEach(f => {
+        const deg = ((angle(f.h, turns) % 360) + 360) % 360, step = 360 / f.dots;
+        const k = Math.round(deg / step) % f.dots;
+        if (Math.abs(deg - Math.round(deg / step) * step) > 0.5) return;
+        const dot = f.dotEls[k];
+        if (k === 0) {
+          if (turns > 0) { dot.classList.remove('home'); void dot.getBBox(); dot.classList.add('home'); star = star || dot; }
+          return;
+        }
+        dot.setAttribute('fill', DOT_COLORS[k % DOT_COLORS.length]);
+        dot.classList.remove('lit'); void dot.getBBox(); dot.classList.add('lit');
+      });
+      return star;
     },
     reset() {
-      dotEls.forEach((d, k) => { if (k) d.setAttribute('fill', '#fff'); d.classList.remove('lit', 'home'); });
+      faces.forEach(f => f.dotEls.forEach((d, k) => { if (k) d.setAttribute('fill', '#fff'); d.classList.remove('lit', 'home'); }));
       box.classList.remove('moved');
       drawn.forEach(({ cap }) => { cap.textContent = way ? '' : '0'; });
       toy.pose(0);
-      count.innerHTML = way ? 'Turn the wheel the way a clock goes. Watch which way each gear goes.'
-        : 'Turn the wheel and watch the arm.';
+      count.innerHTML = way ? 'Turn the knob the way a clock goes. Watch which way each gear goes.'
+        : (hands.length > 1 ? 'Turn the knob and watch both hands.' : 'Turn the knob and watch the arm.');
     },
   };
   toy.reset();
@@ -1445,7 +1865,7 @@ function showGuess(page) {
   // one card's guess on another card's answer.
   const g = sessionStorage.getItem('guess-' + out.dataset.key);
   out.textContent = !g ? '' : (g === 'said it' ? 'You said your answer out loud. Now check it!'
-    : `You guessed: ${g}. Turn the wheel and see!`);
+    : `You guessed: ${g}. Turn the knob and see!`);
 }
 
 document.querySelectorAll('.guess').forEach(panel => {

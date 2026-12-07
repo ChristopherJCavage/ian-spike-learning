@@ -1,0 +1,96 @@
+0 Sully's Slow Clock, part 3 -- two hands
+0 Name: model.ldr
+0 Author: ian-spike-learning
+0 !LICENSE Licensed as content of this repo; parts from LDraw library
+0 !LDRCHECK GROUND 8
+0 !LDRCHECK FRONT +Z
+0 !LDRCHECK CARRIED 1
+0 !LDRCHECK PIVOT 44294.dat +Z
+0 !LDRCHECK PIVOT 32073.dat +Z
+0 !LDRCHECK PIVOT 3706.dat +Z
+0 !LDRCHECK SWEEP 32073.dat +Z 360
+0 !LDRCHECK SWEEP 3706.dat +Z 360
+0 !LDRCHECK SWEEP 44294.dat +Z 360
+0 !LDRCHECK JOINS 15535.dat 61332.dat
+0 !LDRCHECK MESH 32270.dat 32498.dat 60
+0 !LDRCHECK RATIO 32270.dat#1 32498.dat#1 1/3 reverse
+0 !LDRCHECK RATIO 32270.dat#1 32498.dat#2 1/9 same
+0 !PAGES WHEEL 32270.dat#1
+0 !PAGES ARM 32498.dat#1 SHORT
+0 !PAGES ARM 32498.dat#2 SHORT
+
+0 // Pip (12) drives a 36 three studs away, the same as part 1. That 36's
+0 // grey 5M axle carries a second 12 behind it, which drives a second 36
+0 // three studs further on, in a layer further back (z -80..-60). 1/3 of
+0 // 1/3 is 1/9, and two pushes turn the slow hand the same way as the
+0 // knob. The stacked pair is one axle, so it is not a push.
+0 // Both hands are azure 1x2s: the fast one at z 0..20, the slow one a
+0 // bush further out at z 20..40, so they never meet. #1 and #2 are file
+0 // order: Pip's 12 comes before the stacked one, the fast hand's 36
+0 // before the slow hand's.
+
+0 // Step 1 -- what stays from part 2.
+0 // Frame, Pip with the crank and knob, the garden and the knob's dot.
+1 15 0 0 0 1 0 0 0 1 0 0 0 1 92438.dat
+1 10 0 -24 -30 1 0 0 0 1 0 0 0 1 3703.dat
+1 0 -140 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 -60 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 60 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 140 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 14 0 -114 -10 0 0 1 1 0 0 0 1 0 39369.dat
+1 14 -120 -134 10 0 0 -1 0 1 0 1 0 0 44294.dat
+1 71 -120 -134 10 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 -120 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+1 0 -120 -134 -50 1 0 0 0 1 0 0 0 1 32270.dat
+1 71 -120 -134 30 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 -120 -134 50 1 0 0 0 1 0 0 0 1 3713.dat
+1 322 -120 -134 70 -1 0 0 0 0 1 0 1 0 60483.dat
+1 19 -120 -114 80 0 0 -1 0 1 0 1 0 0 6562.dat
+1 288 -120 -114 104 1 0 0 0 0 1 0 -1 0 6143.dat
+1 288 130 0 60 -1 0 0 0 1 0 0 0 -1 33320.dat
+1 10 -150 0 70 1 0 0 0 1 0 0 0 1 15279.dat
+1 10 150 0 -70 1 0 0 0 1 0 0 0 1 15279.dat
+1 0 -120 -34 0 0 0 -1 0 1 0 1 0 0 61332.dat
+1 25 -120 -34 20 1 0 0 0 0 1 0 -1 0 15535.dat
+0 STEP
+0 // Step 2 -- the fast hand's axle.
+0 // Grey 5M axle three holes from Pip's, z -79.5..19.5, bush behind the board.
+1 71 -60 -134 -30 0 0 -1 0 1 0 1 0 0 32073.dat
+1 71 -60 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+0 STEP
+0 // Step 3 -- the first big gear.
+0 // A 36, its teeth in Pip's, z -60..-40.
+1 0 -60 -134 -50 1 0 0 0 1 0 0 0 1 32498.dat
+0 STEP
+0 // Step 4 -- the stacked small gear.
+0 // A second 12 on the same axle, right behind the big gear, z -80..-60.
+1 0 -60 -134 -70 1 0 0 0 1 0 0 0 1 32270.dat
+0 STEP
+0 // Step 5 -- the fast hand.
+0 // Azure 1x2 keyed on the front of the grey axle, pointing down.
+1 322 -60 -134 10 -1 0 0 0 0 1 0 1 0 60483.dat
+0 STEP
+0 // Step 6 -- the slow hand's axle.
+0 // Red 6M axle three holes further on, z -79.5..39.5, with two bushes
+0 // behind the board so its gear sits in the back layer.
+1 4 0 -134 -20 0 0 -1 0 1 0 1 0 0 3706.dat
+1 71 0 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 0 -134 -50 1 0 0 0 1 0 0 0 1 3713.dat
+0 STEP
+0 // Step 7 -- the second big gear.
+0 // A 36 in the back layer, z -80..-60, its teeth in the stacked 12.
+1 0 0 -134 -70 1 0 0 0 1 0 0 0 1 32498.dat
+0 STEP
+0 // Step 8 -- the slow hand.
+0 // A bush on the front, then an azure 1x2 keyed on the axle, pointing
+0 // down, z 20..40: a layer in front of the fast hand.
+1 71 0 -134 10 1 0 0 0 1 0 0 0 1 3713.dat
+1 322 0 -134 30 -1 0 0 0 0 1 0 1 0 60483.dat
+0 STEP
+0 // Step 9 -- the hands' dots.
+0 // A black peg five holes below each hand's axle, an orange tile on each.
+1 0 -60 -34 0 0 0 -1 0 1 0 1 0 0 61332.dat
+1 25 -60 -34 20 1 0 0 0 0 1 0 -1 0 15535.dat
+1 0 0 -34 0 0 0 -1 0 1 0 1 0 0 61332.dat
+1 25 0 -34 20 1 0 0 0 0 1 0 -1 0 15535.dat
+0 STEP

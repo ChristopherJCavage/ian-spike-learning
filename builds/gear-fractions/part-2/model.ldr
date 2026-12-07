@@ -1,0 +1,100 @@
+0 Sully's Slow Clock, part 2 -- four friends in a row
+0 Name: model.ldr
+0 Author: ian-spike-learning
+0 !LICENSE Licensed as content of this repo; parts from LDraw library
+0 !LDRCHECK GROUND 8
+0 !LDRCHECK FRONT +Z
+0 !LDRCHECK CARRIED 1
+0 !LDRCHECK PIVOT 44294.dat +Z
+0 !LDRCHECK PIVOT 3705.dat +Z
+0 !LDRCHECK SWEEP 32524.dat +Z 360
+0 !LDRCHECK SWEEP 44294.dat +Z 360
+0 !LDRCHECK JOINS 15535.dat 61332.dat
+0 !LDRCHECK MESH 32270.dat 18575.dat 40
+0 !LDRCHECK MESH 18575.dat 46372.dat 60
+0 !LDRCHECK MESH 46372.dat 32498.dat 80
+0 !LDRCHECK RATIO 32270.dat 32498.dat 1/3 reverse
+0 !LDRCHECK RATIO 32270.dat 18575.dat 3/5 reverse
+0 !LDRCHECK RATIO 32270.dat 46372.dat 3/7 same
+0 !PAGES WHEEL 32270.dat
+0 !PAGES ARM 32498.dat
+
+0 // Part 1's clock with Sully taken off, then four friends in a row:
+0 // Pip 12, Tika 20, Coco 28, Sully 36. Each pair is (T1 + T2) / 16 studs
+0 // apart: 2, 3, 4. Sully is now 180 from Pip, so the long blue arm fits:
+0 // it reaches 110 and the crank is out at z 60..80 in any case. One turn
+0 // of Pip is still 1/3 turn of Sully, the other way. All four gears sit
+0 // at 0 degrees: at these spacings that phase is a tooth in a gap.
+
+0 // Step 1 -- what stays from part 1.
+0 // Frame, Pip with the crank and knob, the garden and the knob's dot.
+1 15 0 0 0 1 0 0 0 1 0 0 0 1 92438.dat
+1 10 0 -24 -30 1 0 0 0 1 0 0 0 1 3703.dat
+1 0 -140 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 -60 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 60 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 140 -14 -20 0 0 -1 0 1 0 1 0 0 61332.dat
+1 14 0 -114 -10 0 0 1 1 0 0 0 1 0 39369.dat
+1 14 -120 -134 10 0 0 -1 0 1 0 1 0 0 44294.dat
+1 71 -120 -134 10 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 -120 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+1 0 -120 -134 -50 1 0 0 0 1 0 0 0 1 32270.dat
+1 71 -120 -134 30 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 -120 -134 50 1 0 0 0 1 0 0 0 1 3713.dat
+1 322 -120 -134 70 -1 0 0 0 0 1 0 1 0 60483.dat
+1 19 -120 -114 80 0 0 -1 0 1 0 1 0 0 6562.dat
+1 288 -120 -114 104 1 0 0 0 0 1 0 -1 0 6143.dat
+1 288 130 0 60 -1 0 0 0 1 0 0 0 -1 33320.dat
+1 10 -150 0 70 1 0 0 0 1 0 0 0 1 15279.dat
+1 10 150 0 -70 1 0 0 0 1 0 0 0 1 15279.dat
+1 0 -120 -34 0 0 0 -1 0 1 0 1 0 0 61332.dat
+1 25 -120 -34 20 1 0 0 0 0 1 0 -1 0 15535.dat
+0 STEP
+0 // Step 2 -- Tika's axle.
+0 // Black 4M axle two holes from Pip's, bush on the front.
+1 0 -80 -134 -20 0 0 -1 0 1 0 1 0 0 3705.dat
+1 71 -80 -134 10 1 0 0 0 1 0 0 0 1 3713.dat
+0 STEP
+0 // Step 3 -- Tika's gear.
+0 // Tika, 20 teeth, behind the board, bush first.
+1 71 -80 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+1 19 -80 -134 -50 1 0 0 0 1 0 0 0 1 18575.dat
+0 STEP
+0 // Step 4 -- Coco's axle.
+0 // Black 4M axle three holes from Tika's, bush on the front.
+1 0 -20 -134 -20 0 0 -1 0 1 0 1 0 0 3705.dat
+1 71 -20 -134 10 1 0 0 0 1 0 0 0 1 3713.dat
+0 STEP
+0 // Step 5 -- Coco's gear.
+0 // Coco, 28 teeth, behind the board, bush first.
+1 71 -20 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+1 71 -20 -134 -50 1 0 0 0 1 0 0 0 1 46372.dat
+0 STEP
+0 // Step 6 -- Sully's axle.
+0 // Black 4M axle four holes from Coco's. No front bush: the hub goes there.
+1 0 60 -134 -20 0 0 -1 0 1 0 1 0 0 3705.dat
+1 71 60 -134 -30 1 0 0 0 1 0 0 0 1 3713.dat
+0 STEP
+0 // Step 7 -- Sully's gear.
+0 // Sully, 36 teeth, behind the board.
+1 0 60 -134 -50 1 0 0 0 1 0 0 0 1 32498.dat
+0 STEP
+0 // Step 8 -- Sully's hub.
+0 // White 43 mm wheel on Sully's axle, z 0..35.
+1 15 60 -134 17.5 1 0 0 0 1 0 0 0 1 65834.dat
+0 STEP
+0 // Step 9 -- two pegs.
+0 // Black pegs in the hub's holes above and below the middle.
+1 0 60 -114 35 0 0 -1 0 1 0 1 0 0 61332.dat
+1 0 60 -154 35 0 0 -1 0 1 0 1 0 0 61332.dat
+0 STEP
+0 // Step 10 -- Sully's long arm.
+0 // Blue 7M beam on both pegs, hanging straight down. The axle stops
+0 // inside the hub.
+1 1 60 -94 45 -1 0 0 0 0 1 0 1 0 32524.dat
+0 STEP
+0 // Step 11 -- the arm's dot.
+0 // A black peg five holes below Sully's new axle, an orange tile on it.
+1 0 60 -34 0 0 0 -1 0 1 0 1 0 0 61332.dat
+1 25 60 -34 20 1 0 0 0 0 1 0 -1 0 15535.dat
+0 STEP

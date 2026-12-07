@@ -309,6 +309,14 @@ One direction alone needs a closed surface, and LDraw parts have seams:
 filled along X only, the white 43 mm wheel lost a peg out of its hole at
 270 degrees and kept it at 90 (`good-wheel-peg-turned`).
 
+A build told in parts (see `tools/pages.py`, `parts.md`) starts each
+later part from the model the part before left. `0 !LDRCHECK CARRIED 1`
+says step 1 is that carried-over model, not a page of new parts, so the
+page budget skips it; every other check still runs on it
+(`good-steps-carried-over`). Mid-build, a claim about `32498.dat#2` waits
+until a second 32498 is on, the same as a claim about a part not on yet
+(`good-steps-ratio-second-copy`).
+
 ## Kit names versus LDraw names
 
 LEGO's design ID on the box is often not the LDraw file name. The Prime

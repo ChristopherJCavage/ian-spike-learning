@@ -1,6 +1,8 @@
 # Brief -- A fraction of a fraction
 
-Status: **draft**. Not a build yet. Do this after gear-fractions.
+Status: **folded in**. This is now part 3 of `builds/gear-fractions`
+("Two hands"): the same 12-36-12-36 train behind the clock board, with a
+fast hand and a slow hand. Kept as the note of where the idea came from.
 
 ## Idea
 
