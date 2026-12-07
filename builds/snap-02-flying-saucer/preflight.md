@@ -17,9 +17,9 @@ launch tests.
 
 ## Which way flies (the one guess this module depends on)
 
-`circuit.snap` says `lift fwd`: the fan flies when M1's + is at 3E (the
-bottom, current coming in at its + end). Build Case 6 steps 1-8, goggles on,
-hold S2 until it is fast, let go.
+`circuit.snap` says `lift fwd`: the fan flies when M1's + is on 5E (current
+comes in there). The other snap is 5C. Build Case 6, goggles on, hold S2
+until the lamp is on and the fan is fast, let go.
 
 - **It flies:** the guess is right. Done.
 - **It stays on and blows air up at your hand:** the box is the other way.
@@ -32,6 +32,8 @@ hold S2 until it is fast, let go.
 
 ## Table check
 
-- Case 6: it spins while S2 is held; it lifts off when S2 is let go.
-- Case 7: with M1 turned (+ at 3C), it blows air up and never flies.
+- Case 6: while S2 is held, the 3 V lamp is on and the fan spins. Let go
+  and the fan lifts off. The lamp goes out with it.
+- Case 7: with M1 turned (+ at 5C), it blows air up and never flies. The
+  lamp still lights while the button is held.
 - Click through `preview.html` once yourself, with G on, before Ian sees it.

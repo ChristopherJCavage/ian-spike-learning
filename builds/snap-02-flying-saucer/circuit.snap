@@ -1,8 +1,8 @@
 # The UFO Case -- Spark Detectives, Module 2. Snap Circuits Jr. box.
 #
-# The same loop Ian built in Module 1, on the Jr box's big grid, with the Jr
-# pump (B1, 2 AA, 3 V) and the Jr motor (M1) with its fan. Hold the press
-# switch until the motor is fast, let go, and the fan flies off: Elenco's own
+# The button is in front of a split. One path is the motor and fan. The other
+# is the 3 V lamp, beside it, so Ian can see the saucer is ready. Let go and
+# the fan flies. Elenco's own
 # "Flying Saucer" (SC-100 project 4). Turn the motor around and the fan just
 # blows air up at your hand (their project 5). Our layout, our pages.
 #
@@ -10,34 +10,91 @@
 # fails M1 on the Beginner's 4.5 V B3B.
 #
 # `lift fwd`: we GUESS the fan flies when M1 spins forward (current in at its
-# + end, 3E). Chris confirms on the real box (preflight.md); if it is the
+# + end, 5E). Chris confirms on the real box (preflight.md); if it is the
 # other way, change it to `lift rev` and `check` lists every page to fix.
 #
 # Geometry and the Jr parts list are from the 2021 SC-100 manual, unchecked
 # against the box (kits/sc100-jr/parts.txt).
-kits sc100
+kits sc100, scb20
 grid 10x7 grid-big
 lift fwd
 
 step 1: grid
 step 2: B1 at 1A dir=right level=1
 step 3: S2 at 1C dir=down level=1
-step 4: M1 at 3E dir=up level=1
-step 5: wire3 at 1A dir=down level=2
-step 6: wire3 at 1E dir=right level=2
-step 7: wire3 at 3C dir=up level=2
-step 8: fan1 at 3E
+step 4: L1 at 3E dir=up level=1
+step 5: M1 at 5E dir=up level=1
+step 6: wire1 at 5E dir=down level=2
+step 7: wire1 at 5C dir=down level=2
+step 8: wire3 at 1A dir=down level=2
+step 9: wire3 at 1E dir=right level=2
+step 10: wire3 at 3C dir=up level=2
+step 11: wire3 at 3E dir=right level=3
+step 12: wire3 at 3C dir=right level=3
+step 13: fan1 at 5E
 
-# ---- Case 1: The UFO Over the Skate Park
+# ---- Case 6: button, then the water splits. Lamp beside the motor.
 scene spin: S2=pressed
-scene fly: S2=released, launch=4
+scene fly: S2=released, launch=5
 expect S2=pressed: M1 on fwd fly
+expect S2=pressed: L1 on
 expect S2=released: M1 off
+expect S2=released: L1 off
 
-# ---- Case 2: The Fan That Wouldn't Fly (Pip put the motor in backwards)
-change backwards: flip=4
+# ---- Case 7: Pip turns the motor around. + leaves 5E and sits on 5C.
+change backwards: flip=5
 scene blow: base=backwards, S2=pressed
 puzzle m2-a: S2=pressed
 puzzle m2-b: base=backwards, S2=pressed
 puzzle m2-c: base=backwards, S2=released
 expect base=backwards, S2=pressed: M1 on rev blow
+
+# ---- Case 8: the two park lights in one line. The colour light glows, the lamp stays dark.
+change one-line: remove=2, remove=3, remove=4, remove=5, remove=6, remove=7, remove=8, remove=9, remove=10, remove=11, remove=12, remove=13, part=14/B3B@1A/right/1/up, part=15/S1@1C/down/1, part=16/D10@3E/up/1, part=17/L4@1E/right/2, part=18/wire3@1A/down/2, part=19/wire3@3C/up/2
+scene one-line: base=one-line, S1=on
+expect base=one-line, S1=on: D10 on red
+expect base=one-line, S1=on: L4 off
+expect base=one-line, S1=off: D10 off
+expect base=one-line, S1=off: L4 off
+
+# ---- Case 9: same line, glow motor instead of the colour light. Both run weak.
+change slow: base=one-line, swap=16/M7
+scene slow: base=slow, S1=on
+expect base=slow, S1=on: L4 on dim
+expect base=slow, S1=on: M7 on dim
+expect base=slow, S1=off: L4 off
+
+# ---- Case 10: two slide gates. In one line both must be on. Side by side, either will do.
+change both-gates: base=one-line, swap=17/S1, swap=16/L4
+scene both-on: base=both-gates, gate=15/on, gate=17/on
+puzzle and-a: base=both-gates, gate=15/on, gate=17/on
+puzzle and-b: base=both-gates, gate=15/on, gate=17/off
+puzzle and-c: base=both-gates, gate=15/off, gate=17/on
+puzzle and-d: base=both-gates, gate=15/off, gate=17/off
+expect base=both-gates, gate=15/on, gate=17/on: L4 on
+expect base=both-gates, gate=15/on, gate=17/off: L4 off
+expect base=both-gates, gate=15/off, gate=17/on: L4 off
+expect base=both-gates, gate=15/off, gate=17/off: L4 off
+
+change either: base=one-line, remove=15, remove=16, remove=17, remove=18, remove=19, part=21/S1@1C/down/1, part=22/S1@3C/down/1, part=23/L4@5E/up/1, part=24/wire3@1A/down/2, part=25/wire1@3C/down/2, part=26/wire1@5E/down/2, part=27/wire3@1E/right/2, part=28/wire3@1C/right/3, part=29/wire3@3E/right/3, part=30/wire3@5C/up/2, part=33/wire3@5A/left/3
+scene either-on: base=either, gate=21/off, gate=22/on
+puzzle or-a: base=either, gate=21/on, gate=22/on
+puzzle or-b: base=either, gate=21/on, gate=22/off
+puzzle or-c: base=either, gate=21/off, gate=22/on
+puzzle or-d: base=either, gate=21/off, gate=22/off
+expect base=either, gate=21/on, gate=22/on: L4 on
+expect base=either, gate=21/on, gate=22/off: L4 on
+expect base=either, gate=21/off, gate=22/on: L4 on
+expect base=either, gate=21/off, gate=22/off: L4 off
+
+# ---- Case 11: red light on the main gate, white light needs its own gate too.
+change ramp: base=one-line, remove=15, remove=16, remove=17, remove=18, remove=19, part=31/S1@1C/down/1, part=32/D10@3E/up/1, part=33/L4@5E/up/1, part=34/S1@3E/right/2, part=35/wire1@5C/down/2, part=36/wire3@1A/down/2, part=37/wire3@1E/right/3, part=38/wire3@3C/up/2, part=39/wire3@3C/right/3
+scene ramp: base=ramp, gate=31/on, gate=34/on
+mission ramp-light: base=ramp => gate=31/on, gate=34/on: D10 red; gate=31/on, gate=34/on: L4 on; gate=31/on, gate=34/off: L4 off; gate=31/on, gate=34/off: D10 red; gate=31/off, gate=34/on: L4 off; gate=31/off, gate=34/on: D10 off
+mission one-line-again: base=one-line => S1=on: L4 off; S1=on: D10 red
+expect base=ramp, gate=31/on, gate=34/on: D10 red
+expect base=ramp, gate=31/on, gate=34/on: L4 on
+expect base=ramp, gate=31/on, gate=34/off: L4 off
+expect base=ramp, gate=31/on, gate=34/off: D10 red
+expect base=ramp, gate=31/off, gate=34/on: D10 off
+expect base=ramp, gate=31/off, gate=34/on: L4 off

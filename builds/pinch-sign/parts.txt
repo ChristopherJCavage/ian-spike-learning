@@ -1,0 +1,15 @@
+# Parts -- Pinch Sign
+#
+# count | colour | description | kit | element | ldraw part
+#
+# A sign for the grabber to drive up to. Parts are ones Pinch does not
+# use, so the robot and the sign can be on the table together.
+# The two red 2x4 tiles belong to the rainforest drop zone, so this
+# sign is a red brick instead.
+
+1 | White | PLATE 8X16 -- the ground. The drop zone uses the other one | 45345 | 4598523 | 92438.dat
+2 | Bright Orange | TECHNIC BRICK 1X2 -- the feet | 45345 | 6136553 | 3700.dat
+2 | Bright Reddish Violet | TECHNIC 11M BEAM -- the posts | 45345 | 6261634 | 64290.dat
+1 | Bright Red | BRICK 2X4 W/ CROSS HOLE -- the sign the sensor reads | 45681 | 6244918 | 39789.dat
+4 | Black | CONNECTOR PEG W. FRICTION -- feet and the sign | 45678 | 6279875 | 61332.dat
+1 | Bright Red | BALL D16.5 -- set on the plate, not clicked on | 45345 | 4545430 | 54821.dat

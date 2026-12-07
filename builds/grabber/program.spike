@@ -1,0 +1,56 @@
+# Pinch -- Word Blocks. Prime hub, four motors.
+# Left button: drive forward until the colour sensor sees red.
+# Right button: a small spin.
+# Center button: both fingers close together, then open.
+# Colour sensor on port C. When it sees red, driving stops and the
+# fingers close, then open. The sensor only reads about 1 to 2 cm
+# away, so the red sign has to pass right in front of the lens.
+# Each finger has its own small motor, so the center button starts two
+# stacks at the same time: A closes the left finger and B the right one,
+# the same amount, opposite ways. Start with the claw open. The start
+# stack calls that place 0 on both small motors, so opening always comes
+# back to where it began, even after a finger stopped on a ball.
+# Each drive stack sets the pair itself, so a button works
+# even if the start stack has not run yet.
+hub: prime
+canvas: word
+extensions: more-motors
+
+flipperevents_whenProgramStarts
+  flippermoremotor_motorSetDegreeCounted PORT=AB VALUE=0
+  flipperlight_lightDisplayImageOn IMAGE=smile
+
+flipperevents_whenButton BUTTON=left EVENT=pressed
+  flippermove_setMovementPair PAIR=EF
+  flippermove_movementSpeed SPEED=30
+  flippermove_startMove DIRECTION=forward
+
+flipperevents_whenButton BUTTON=right EVENT=pressed
+  flippermove_setMovementPair PAIR=EF
+  flippermove_movementSpeed SPEED=30
+  flippermove_steer STEERING=100 VALUE=8 UNIT=cm
+
+flipperevents_whenButton BUTTON=center EVENT=pressed
+  flipperlight_lightDisplayImageOn IMAGE=focused
+  flippermoremotor_motorGoToRelativePosition PORT=A POSITION=25 SPEED=25
+  control_wait DURATION=0.5
+  flippermoremotor_motorGoToRelativePosition PORT=A POSITION=0 SPEED=25
+  flipperlight_lightDisplayImageOn IMAGE=smile
+
+flipperevents_whenButton BUTTON=center EVENT=pressed
+  flippermoremotor_motorGoToRelativePosition PORT=B POSITION=-25 SPEED=25
+  control_wait DURATION=0.5
+  flippermoremotor_motorGoToRelativePosition PORT=B POSITION=0 SPEED=25
+
+flipperevents_whenColor PORT=C OPTION=red
+  flippermotor_motorStop PORT=EF
+  flipperlight_lightDisplayImageOn IMAGE=focused
+  flippermoremotor_motorGoToRelativePosition PORT=A POSITION=25 SPEED=25
+  control_wait DURATION=0.5
+  flippermoremotor_motorGoToRelativePosition PORT=A POSITION=0 SPEED=25
+  flipperlight_lightDisplayImageOn IMAGE=smile
+
+flipperevents_whenColor PORT=C OPTION=red
+  flippermoremotor_motorGoToRelativePosition PORT=B POSITION=-25 SPEED=25
+  control_wait DURATION=0.5
+  flippermoremotor_motorGoToRelativePosition PORT=B POSITION=0 SPEED=25

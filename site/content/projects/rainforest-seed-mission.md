@@ -37,13 +37,13 @@ Row: Card photo · name · role · one line · parts and steps · links.
 A handheld drone with a color sensor underneath. When it sees red, a motor
 tips its tray and a seed rolls out.
 58 parts · 34 steps · Icon Blocks
-[Open the Build](/builds/seed-drone)
+[Open the Build](/builds/seed-drone) · [Print the PDF](/builds/seed-drone/seed-drone.pdf) · [Click Through the Steps](/builds/seed-drone/steps)
 
 **Rainforest Drop Zone** -- the companion build
 A strip of forest with trees, a frog, a ranger, and a red band where the
 tree used to be. No electronics.
 17 parts · 9 steps · no program
-[Open the Build](/builds/rainforest-drop-zone)
+[Open the Build](/builds/rainforest-drop-zone) · [Print the PDF](/builds/rainforest-drop-zone/rainforest-drop-zone.pdf) · [Click Through the Steps](/builds/rainforest-drop-zone/steps)
 
 ## Talking About It
 
